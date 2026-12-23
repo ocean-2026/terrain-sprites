@@ -344,7 +344,7 @@
    "name": "spire",
    "zh": "尖岩",
    "kind": "rock",
-   "desc": "四根斜刺尖岩簇，最高 74px"
+   "desc": "四根斜刺尖岩簇（装饰尺寸，约 30px）"
   },
   {
    "name": "ribcage",
@@ -3661,7 +3661,7 @@
    "level": 0,
    "variant": 0,
    "zh": "尖岩",
-   "desc": "四根斜刺尖岩簇，最高 74px",
+   "desc": "四根斜刺尖岩簇（装饰尺寸，约 30px）",
    "section": "荒芜物件",
    "col": 7,
    "row": 13,

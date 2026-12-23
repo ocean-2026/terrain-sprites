@@ -1043,7 +1043,7 @@ def obj_frozen_shrub():
 
 NEW_OBJECTS = [
     ("hoodoo", obj_hoodoo, "rock", "风蚀石柱", "层理帽岩石柱（蘑菇岩）+ 风蚀底座碎石"),
-    ("spire", obj_spire, "rock", "尖岩", "四根斜刺尖岩簇，最高 74px"),
+    ("spire", obj_spire, "rock", "尖岩", "四根斜刺尖岩簇（装饰尺寸，约 30px）"),
     ("ribcage", obj_ribcage, "ruin", "巨兽肋骨", "半埋巨兽骨架：脊柱骨节 + 五对肋骨弧"),
     ("skull", obj_skull, "ruin", "角兽颅骨", "带双弯角的巨兽颅骨，黑眼窝与牙列"),
     ("deadtree", obj_deadtree, "tree", "枯树", "扭曲枯树，九支裸枝分叉"),
@@ -1054,6 +1054,34 @@ NEW_OBJECTS = [
     ("ice_boulder", obj_ice_boulder, "rock", "覆雪冰岩", "深蓝冰岩 + 雪帽 + 冰锥"),
     ("frozen_shrub", obj_frozen_shrub, "plant", "冻棘丛", "冰裹枯枝 + 枝梢冰珠 + 雪堆"),
 ]
+
+# 物件=次要装饰：一律绕地面接触点缩成超小道具，把体量让给地形/台地（原高 30–74px → 约 10–28px）
+OBJ_SHRINK = {
+    "crystal_s": 0.44, "crystal_l": 0.46, "shroom_a": 0.42, "shroom_b": 0.42,
+    "tendril": 0.34, "pod": 0.38, "obelisk": 0.38, "spore_grass": 0.34,
+    "hoodoo": 0.38, "spire": 0.40, "ribcage": 0.34, "skull": 0.28, "deadtree": 0.38,
+    "drybush": 0.32, "wreck": 0.36, "boneheap": 0.34, "ice_spike": 0.38,
+    "ice_boulder": 0.34, "frozen_shrub": 0.34,
+}
+OBJ_PIVOT = (32.0, 131.0)
+
+
+def _shrink_obj(arr, em, s, pivot=OBJ_PIVOT):
+    """把物件贴图绕地面接触点 (32,131) 缩成 s 倍（LANCZOS 重采样，alpha 与发光蒙版同步缩）。"""
+    a = arr[..., 3] > 0
+    ys, xs = np.where(a)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+    nw = max(1, int(round((x1 - x0) * s))); nh = max(1, int(round((y1 - y0) * s)))
+    nx0 = int(round(pivot[0] + (x0 - pivot[0]) * s)); ny0 = int(round(pivot[1] + (y0 - pivot[1]) * s))
+    im = Image.fromarray(arr[y0:y1, x0:x1], "RGBA").resize((nw, nh), Image.LANCZOS)
+    out = np.zeros((CELL_H, CELL_W, 4), np.uint8)
+    out[ny0:ny0 + nh, nx0:nx0 + nw] = np.array(im, np.uint8)
+    ems = Image.fromarray((em[y0:y1, x0:x1].astype(np.uint8) * 255), "L").resize((nw, nh), Image.LANCZOS)
+    out_em = np.zeros((CELL_H, CELL_W), bool)
+    out_em[ny0:ny0 + nh, nx0:nx0 + nw] = np.array(ems, np.uint8) > 110
+    out_em &= out[..., 3] > 0
+    return out, out_em
+
 
 THEMES = {
     "alien": {"zh": "异星 · 生物荧光", "mats": ["xmoss", "xash", "xcrys", "xsand", "xbio", "xice"]},
@@ -1102,6 +1130,7 @@ def build_sprites():
         im, dm = fn()
         arr = np.array(im, dtype=np.uint8)
         em = np.array(dm, dtype=np.uint8) > 0
+        arr, em = _shrink_obj(arr, em, OBJ_SHRINK.get(nm, 0.4))
         theme = "荒芜物件" if fn in [o[1] for o in NEW_OBJECTS[:8]] else ("冰层物件" if fn in [o[1] for o in NEW_OBJECTS[8:]] else "异星物件")
         out.append(dict(name=nm, kind="object", objkind=kind, mat="obj", level=0, variant=0, cv=arr, em=em, section=theme,
                         zh=zh, desc=desc))

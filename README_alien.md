@@ -117,3 +117,7 @@ python3 tools/build_alien_demo.py       # → tactical_grid_alien.html
 - URL hash：`#seed=N`、`#night`、`#still`、`#zoom`、`#barren`（荒芜主题）、`#lab`（岸线样张）。
 - 截图：`shots/alien_v2_day.png`、`shots/alien_v2_night.png`、`shots/alien_v2_barren.png`、`shots/alien_v2_lab.png`。
 - 在线 app：app_17mgaz3wss3（已更新为 v2）。
+
+### 8.1 物件尺寸（主次修正）
+
+- 物件一律作为“次要装饰”缩成超小道具：`gen_alien_atlas_v2.py` 里 `OBJ_SHRINK`（各物件 0.28–0.46 倍）+ `_shrink_obj()` 绕地面接触点 (32,131) LANCZOS 重采样（alpha 与发光蒙版同步缩）。骷髅/碎骨/枯灌 ≈0.28–0.34、尖岩/风蚀柱/晶簇 ≈0.38–0.46；原 30–74 px 高 → 约 10–28 px，地形台地/柱体成为绝对主体，物件退为点缀。重生成后 `alien_atlas.png` 与 `alien_atlas_glow.png` 同步更新。
