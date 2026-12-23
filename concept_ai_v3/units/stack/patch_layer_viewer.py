@@ -22,6 +22,19 @@ PRESETS = {
         "title": "盟军建造场 · 图层拆解 · ALLIED CONSTRUCTION YARD (6 LAYERS)",
         "scale_px": 640,
     },
+    "vf": {
+        "rank": "const LAYER_RANK = { L1_base: 0, L2_walls: 1, L3_roof: 2, L4_door: 3, L5_crane: 4, L6_details: 5 };",
+        "label": '''const LAYER_LABEL = {
+  L1_base: "L1 · 基座地台（混凝土板 / 拼缝 / 蓝裙边 / 行车引导线 / 警示条 / 柱脚墩）",
+  L2_walls: "L2 · 三面厂房墙 + 角楼 + 门楣横梁 + 门导轨",
+  L3_roof: "L3 · 平屋顶（女儿墙 / 蓝檐带 / 天窗 / 通风筒 / 空调箱 / 航标灯 / 天线）",
+  L4_door: "L4 · 正面卷帘门（钢帘 ×10 + 警示底缘 + 卷轴箱）",
+  L5_crane: "L5 · 室内天车（行车轨 ×2 + 工字主梁 + 小车 + 吊索吊钩）",
+  L6_details: "L6 · 装配台 / 焊装机械臂 ×2 / 轮胎架 / 工具柜 / 控制台"
+};''',
+        "title": "载具装配厂 · 车厂 · 图层拆解 · VEHICLE ASSEMBLY PLANT (6 LAYERS)",
+        "scale_px": 520,
+    },
     "printer": {
         "rank": "const LAYER_RANK = { L1_base: 0, L2_frame: 1, L3_glass: 2, L4_gantry: 3, L5_bridge: 4, L6_details: 5 };",
         "label": '''const LAYER_LABEL = {

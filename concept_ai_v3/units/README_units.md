@@ -230,3 +230,68 @@ python3 make_unit_sprites.py
   - 单目标页 `anim/printer_anim_viewer_{t}.html`（~5–8 MB，lark 单文件 10MB 上限内，用于在线发布；在线 app：vehicle=`app_17mgbk3087m`，crate=`app_17mhqdm6dpc`，tank=`app_17mhm1tckef`）。
 - 帧目录：`anim/printer_frames/`（tank v1）、`anim/printer_frames_vehicle/`、`anim/printer_frames_crate/`，各含 `frames_meta.json`（`target / zh / n / fps / layers / per_layer / cell_total / frames[{i,phase,layer,n_solid,by,sx,dz,beam,scan_z,grid,cool}]`）。
 - 截图：`shots/printer_v2_vehicle_print.png`、`shots/printer_v2_vehicle_done.png`、`shots/printer_v2_crate_print.png`、`shots/printer_v2_tank_done.png`、`shots/printer_print_sheet_{t}.png`。
+
+---
+
+## 11. 载具装配厂（Vehicle Assembly Plant · 车厂）· 分层 rig
+
+`rigs/vehicle_factory_rig/` · 96×96×80 vx · 6 层 · 80,763 外壳体素 · 画风沿用打印工厂（石墨钢灰 / 蓝腰线 / 琥珀灯 / 青灯带 / 高窗玻璃带）
+查看器：`rigs/vehicle_factory_rig/vehicle_factory_viewer.html`（`stack/patch_layer_viewer.py … vf` 打了 6 层中文名 + 等距 Explode 拆层）→ 在线 app `app_17mj9hzwmcy`（https://4msum3n2hhgn2.doubao.link/app/app_17mj9hzwmcy）。
+
+| 层 | 包围盒 (w×l×h @ offset) | 内容 |
+|---|---|---|
+| L1_base | 93×93×10 @ (2,2,0) | 混凝土地台（拼缝 + 蓝裙边）、青色引导框、两条行车引导虚线（x=35/36、59/60）、装配台虚线圈、前沿琥珀短条、四角柱脚墩 |
+| L2_walls | 87×87×56 @ (5,5,4) | 三面墙 + 正面两段墙（厚 4，门洞 x=22..74, z=5..46）；按高度带涂装：混凝土基座 z4..8 → 竖向压筋钢板 → 蓝腰线 z30..32 → 高窗玻璃带 z40..46（窗宽 9 / 间距 14）→ 檐口青灯带 z47；四角角楼到 z58（蓝带 / 琥珀灯）；正面门楣横梁 z46..53（蓝条 / 琥珀灯 / 青状态灯）；门导轨 ×2 + 卷轴箱 |
+| L3_roof | 82×82×24 @ (7,7,53) | 屋面板 z53 + 女儿墙 z54..58（蓝檐带 z55..57）、中央天窗（玻璃 + 框条）、通风筒 ×2（带扇叶）、空调箱 ×2、角楼航标灯、天线桅（z58..76） |
+| L4_door | 52×9×49 @ (22,80,3) | 正面卷帘门：10 片钢帘板（每片 4 行 z5..44）+ 朝外凸棱 + 底片黄黑斜纹 + 胶条 + 门面中央蓝徽 + 卷轴箱 |
+| L5_crane | 70×70×27 @ (13,13,23) | 室内天车：行车轨 ×2（x13..16 / 79..82）+ 工字主梁（蓝腹板 / 银翼缘，y55..62）+ 两端走行台车 + 小车（青灯 / 琥珀灯 / 卷筒）+ 吊索 ×2 + 滑轮块 + 吊钩（z23..33） |
+| L6_details | 66×66×24 @ (15,16,4) | 装配台（x35..61, y25..67 滚筒面 + 蓝边）、焊装机械臂 ×2（底座 x=30 / 66, y=46，肩 z14）、轮胎架、工具柜、前场控制台（青屏）、警示柱 ×2、地面线槽 |
+
+构建：`stack/build_vehicle_factory_rig.py`（内部按 `PARTS` 逐层建 `VoxelVolume` → 写 slices/normals/emissive/materials.png → `pack_rig_atlas` → `build_rig_viewer`），改色/改造型只需改该脚本后重跑。
+截图：`shots/vehicle_factory_view.png`（默认视角）、`shots/vehicle_factory_explode.png`（Explode 100%）。
+
+## 12. 车厂下线动画（Vehicle Roll-out Animation）
+
+脚本：`stack/render_vf_anim.py`（渲染 124 帧 → `anim/vf_frames/`）+ `stack/assemble_vf_anim.py`（sheet / gif / mp4 / 单文件交互页）。
+
+**动态件逐帧重建**（静态层 = rig 的 L1/L2/L3 + 去掉装配台与焊臂后的 L6，另加 `make_apron()` 门外引道 y92..130）：
+
+| 动态件 | 做法 |
+|---|---|
+| 卷帘门 L4 | `_door_base()` 重建 10 片钢帘，`make_door_vol(shift)` 把行沿 z 上移 shift（裁在 z≤44），shift 0→42 即逐片上卷收进卷轴箱 |
+| 天车 L5 | `VF.build_l5()` 体素卷沿 y 平移 `dy`（缓存），升起阶段 0→+16 让位到门前 |
+| 升降装配台 | `pad_at(zt)`：台面行 zt-1..zt（滚筒条纹 / 蓝边），zt>7 时露出内缩两级伸缩升降柱（G2/G3）；zt 6→12 升起、回落 |
+| 焊装机械臂 | `arm_pose(side,a1,a2)` 两段正解（上臂 10 + 小臂 9 + 焊枪 3.6，t3=a1+a2+22°）；`arm_vol` 按 3° 量化缓存重建（底座柱 / 肩肘关节球 / 大小臂管 / 焊枪 / 2×2×2 琥珀喷嘴 / 腕灯） |
+| 运输车 | `print_jobs.compose_rig_volume(vehicle_unit_rig)` → `resample_volume(v,-2)`（16×38×23）→ 转置 90° 车长沿 y（rgb 要 transpose(0,2,1,3)）；x 居中 48、y0=26，随台面升降 `pos=(0, dy, zveh)` |
+| 辉光叠加 | `glow_overlay`：焊装时近侧焊枪尖端暖白核 + 橙色光晕 + 11 颗随机火花；驶出时车头两盏青色前灯 |
+
+**时间线（12 fps，124 帧 ≈ 10.3 s）**
+
+| 阶段 | 帧 | 内容 |
+|---|---|---|
+| idle 待机 | 0–9 | 卷帘门闭合、装配台 z6、车藏于台面下（不绘制） |
+| open 卷帘门开启 | 10–23 | 帘板 shift 0→42（ease），厂内装配线露出 |
+| lift 装配台升起 | 24–39 | 台面 z6→12 + 车随台面（车底 zt+1），天车 y 0→+16 |
+| weld 焊装 | 40–69 | 焊臂由直立待机位（a1=-15°,a2=-10°）伸到车体近侧翼子板（a1=-15±2.5°, a2=106±9°），尖端 ≈ (39.6, 22) 上下来回，电弧辉光 + 火花，emissive 脉动 |
+| retract 收臂 | 70–77 | 焊臂回到直立待机（枪口朝天） |
+| rollout 驶出厂门 | 78–107 | 车 dy 0→54（ease）沿引导虚线驶出到引道，台面 8 帧内 12→6 回落；离台后车底降到地面 z=5；车头灯亮 |
+| done 下线完成 | 108–123 | 车停在引道末端 y=80..118，定格 |
+
+**相机与画幅**：`YAW=16°, PITCH=23°`（pitch 28 时门楣会遮住室内 z>25 的焊臂，降到 23 后可见到 z≈31）；`fit = camera_extent([全 rig, 引道, 车在终点]) + 2`，`S = 1080/(宽+4)` → 1120×1199。
+
+**产物**
+- `anim/vf_anim_sheet.png`（10 关键帧联系表，含烘焙 HUD）
+- `anim/vf_anim.gif`（480×514，烘焙 HUD）、`anim/vf_anim.mp4`（1120×1198 h264 @12fps）
+- `anim/vf_anim_viewer.html`（~6 MB 单文件：760×814 q60 webp 帧内嵌 + DOM HUD + 播放/拖动/倍速/循环 + 7 阶段跳转 + 进度条阶段刻度；hash `#f=54&paused`）→ 在线 app `app_17mjftmqsja`（https://4msum3n2hhgn2.doubao.link/app/app_17mjftmqsja）
+- `anim/vf_frames/`（124 帧 RGBA + `frames_meta.json`，gitignore / 打包时只留 meta）
+- 截图：`shots/vf_anim_sheet.png`、`shots/vf_anim_viewer_weld.png`、`shots/vf_anim_viewer_done.png`
+
+**复现**：
+```bash
+cd concept_ai_v3/units/stack
+python3 build_vehicle_factory_rig.py                 # rig + atlas + viewer
+python3 patch_layer_viewer.py ../rigs/vehicle_factory_rig/vehicle_factory_viewer.html vf
+python3 render_vf_anim.py --test /tmp/vf_test         # 6 张抽帧
+python3 render_vf_anim.py --frames ../anim/vf_frames  # 124 帧 ~14 分钟
+python3 assemble_vf_anim.py                           # sheet / gif / mp4 / web
+```
