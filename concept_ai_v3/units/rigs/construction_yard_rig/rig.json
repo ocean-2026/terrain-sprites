@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 136,
+    "l": 136,
+    "h": 64
+  },
+  "center": [
+    67.5,
+    67.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "L1_base",
+      "w": 131,
+      "l": 130,
+      "h": 5,
+      "offset": [
+        3.0,
+        3.0,
+        0.0
+      ],
+      "pivot": [
+        68.5,
+        68.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "L1_base_slices.png",
+      "voxels": 80666,
+      "normals": "L1_base_normals.png",
+      "emissive": "L1_base_emissive.png",
+      "materials": "L1_base_materials.png"
+    },
+    {
+      "name": "L2_body",
+      "w": 74,
+      "l": 67,
+      "h": 42,
+      "offset": [
+        27.0,
+        45.0,
+        5.0
+      ],
+      "pivot": [
+        64.0,
+        78.5,
+        5.0
+      ],
+      "axis": null,
+      "slices": "L2_body_slices.png",
+      "voxels": 27025,
+      "normals": "L2_body_normals.png",
+      "emissive": "L2_body_emissive.png",
+      "materials": "L2_body_materials.png"
+    },
+    {
+      "name": "L3_roof",
+      "w": 65,
+      "l": 59,
+      "h": 19,
+      "offset": [
+        34.0,
+        49.0,
+        26.0
+      ],
+      "pivot": [
+        66.5,
+        78.5,
+        26.0
+      ],
+      "axis": null,
+      "slices": "L3_roof_slices.png",
+      "voxels": 12035,
+      "normals": "L3_roof_normals.png",
+      "emissive": "L3_roof_emissive.png",
+      "materials": "L3_roof_materials.png"
+    },
+    {
+      "name": "L4_tower",
+      "w": 33,
+      "l": 27,
+      "h": 30,
+      "offset": [
+        3.0,
+        23.0,
+        5.0
+      ],
+      "pivot": [
+        19.5,
+        36.5,
+        5.0
+      ],
+      "axis": null,
+      "slices": "L4_tower_slices.png",
+      "voxels": 10212,
+      "normals": "L4_tower_normals.png",
+      "emissive": "L4_tower_emissive.png",
+      "materials": "L4_tower_materials.png"
+    },
+    {
+      "name": "L5_boom",
+      "w": 71,
+      "l": 11,
+      "h": 51,
+      "offset": [
+        21.0,
+        31.0,
+        8.0
+      ],
+      "pivot": [
+        56.5,
+        36.5,
+        8.0
+      ],
+      "axis": null,
+      "slices": "L5_boom_slices.png",
+      "voxels": 1904,
+      "normals": "L5_boom_normals.png",
+      "emissive": "L5_boom_emissive.png",
+      "materials": "L5_boom_materials.png"
+    },
+    {
+      "name": "L6_details",
+      "w": 116,
+      "l": 82,
+      "h": 56,
+      "offset": [
+        12.0,
+        28.0,
+        5.0
+      ],
+      "pivot": [
+        70.0,
+        69.0,
+        5.0
+      ],
+      "axis": null,
+      "slices": "L6_details_slices.png",
+      "voxels": 3171,
+      "normals": "L6_details_normals.png",
+      "emissive": "L6_details_emissive.png",
+      "materials": "L6_details_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 6496,
+    "height": 376,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "L1_base": {
+        "y": 0,
+        "w": 131,
+        "l": 130,
+        "h": 5
+      },
+      "L2_body": {
+        "y": 130,
+        "w": 74,
+        "l": 67,
+        "h": 42
+      },
+      "L3_roof": {
+        "y": 197,
+        "w": 65,
+        "l": 59,
+        "h": 19
+      },
+      "L4_tower": {
+        "y": 256,
+        "w": 33,
+        "l": 27,
+        "h": 30
+      },
+      "L5_boom": {
+        "y": 283,
+        "w": 71,
+        "l": 11,
+        "h": 51
+      },
+      "L6_details": {
+        "y": 294,
+        "w": 116,
+        "l": 82,
+        "h": 56
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

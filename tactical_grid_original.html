@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>TACTICAL GRID // FUI</title>
+<style>
+  :root {
+    --topbar-h: 44px;
+    --bottombar-h: 34px;
+    --leftbar-w: 200px;
+    --rightbar-w: 220px;
+
+    --fui-bg: #020a0f;
+    --fui-panel-top: rgba(0,32,44,0.82);
+    --fui-panel-bot: rgba(0,14,22,0.82);
+    --fui-cyan: #00e5ff;
+    --fui-cyan-dim: rgba(0,229,255,0.45);
+    --fui-orange: #ff8a3d;
+    --fui-text: #9fe8f5;
+    --fui-text-dim: rgba(159,232,245,0.42);
+    --fui-line: rgba(0,229,255,0.22);
+  }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--fui-bg); overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ============ FUI 自定义滚动条 ============ */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,229,255,0.35) transparent;
+  }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: rgba(0,229,255,0.05); }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(0,229,255,0.30);
+    border: 1px solid rgba(0,229,255,0.18);
+    border-radius: 0;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.55); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+
+  #app {
+    width: 100vw; height: 100vh;
+    display: grid;
+    grid-template-columns: var(--leftbar-w) 1fr var(--rightbar-w);
+    grid-template-rows: var(--topbar-h) 1fr var(--bottombar-h);
+    grid-template-areas:
+      "top    top    top"
+      "left   view   right"
+      "bottom bottom bottom";
+    gap: 4px;
+    background: var(--fui-bg);
+  }
+
+  #topbar    { grid-area: top; }
+  #bottombar { grid-area: bottom; }
+  #leftbar   { grid-area: left; }
+  #rightbar  { grid-area: right; }
+  #viewport  { grid-area: view; }
+
+  .fui-panel {
+    position: relative;
+    background: linear-gradient(180deg, var(--fui-panel-top), var(--fui-panel-bot));
+    border: 1px solid var(--fui-line);
+    box-shadow: inset 0 0 24px rgba(0,229,255,0.06), 0 0 14px rgba(0,229,255,0.05);
+    color: var(--fui-text);
+    font-size: 11px; letter-spacing: 0.06em;
+    overflow: hidden;
+  }
+  .fui-panel::before, .fui-panel::after {
+    content: ''; position: absolute; width: 10px; height: 10px;
+    border: 1px solid var(--fui-cyan); opacity: 0.65; pointer-events: none;
+  }
+  .fui-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .fui-panel::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+  /* ============ 顶部 ============ */
+  #topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand .glyph { color: var(--fui-cyan); font-size: 14px; text-shadow: 0 0 8px rgba(0,229,255,0.8); }
+  .brand-name { color: var(--fui-cyan); font-size: 13px; font-weight: 600; letter-spacing: 0.18em; }
+  .brand-sub  { color: var(--fui-text-dim); font-size: 10px; letter-spacing: 0.1em; }
+  .top-readouts { display: flex; gap: 18px; }
+  .ro { display: flex; align-items: baseline; gap: 6px; }
+  .ro-k { color: var(--fui-text-dim); font-size: 9px; letter-spacing: 0.12em; }
+  .ro-v { color: var(--fui-cyan); font-size: 12px; min-width: 56px; text-align: right; text-shadow: 0 0 6px rgba(0,229,255,0.4); }
+
+  /* ============ 侧栏 ============ */
+  #leftbar, #rightbar {
+    display: flex; flex-direction: column;
+    padding: 10px 12px; gap: 6px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--fui-cyan); font-size: 10px; letter-spacing: 0.16em;
+    padding-bottom: 5px; border-bottom: 1px solid var(--fui-line); margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .panel-title .tick { width: 3px; height: 10px; background: var(--fui-cyan); box-shadow: 0 0 6px rgba(0,229,255,0.9); }
+  .panel-title + .panel-title, .kv + .panel-title,
+  #minimap-wrap + .panel-title, .build-grid + .panel-title { margin-top: 10px; }
+
+  .type-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 0; }
+  .type-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 6px;
+    border: 1px solid transparent; border-left: 2px solid var(--fui-cyan-dim);
+    background: rgba(0,229,255,0.03);
+  }
+  .type-row .swatch { width: 12px; height: 12px; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+  .type-row .tname  { color: var(--fui-text); font-size: 11px; flex: 1; }
+  .type-row .tid    { color: var(--fui-text-dim); font-size: 9px; }
+
+  .panel-note {
+    color: var(--fui-text-dim); font-size: 9px; letter-spacing: 0.1em;
+    padding-top: 4px; border-top: 1px dashed rgba(0,229,255,0.12);
+  }
+  .kv { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed rgba(0,229,255,0.1); flex-shrink: 0; }
+  .kv .k { color: var(--fui-text-dim); font-size: 10px; letter-spacing: 0.1em; }
+  .kv .v { color: var(--fui-cyan); font-size: 11px; text-shadow: 0 0 5px rgba(0,229,255,0.35); }
+  .kv .v.warn { color: var(--fui-orange); text-shadow: 0 0 5px rgba(255,138,61,0.4); }
+
+  /* ============ 小地图 ============ */
+  #minimap-wrap {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+    border: 1px solid var(--fui-line);
+    background: #05141c;
+    box-shadow: inset 0 0 12px rgba(0,229,255,0.08);
+    overflow: hidden;
+  }
+  #minimap {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  #minimap-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom,
+      rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+  }
+
+  /* ============ 建造栏（空置占位） ============ */
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .build-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 6px;
+    border: 1px dashed rgba(0,229,255,0.18);
+    background: rgba(0,229,255,0.02);
+    color: var(--fui-text-dim);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* ============ 底部 ============ */
+  #bottombar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; font-size: 10px; letter-spacing: 0.1em;
+  }
+  .status { display: flex; align-items: center; gap: 7px; color: var(--fui-cyan); }
+  .pulse { width: 6px; height: 6px; background: var(--fui-cyan); border-radius: 50%; box-shadow: 0 0 8px var(--fui-cyan); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .hint { color: var(--fui-text-dim); }
+  .ver  { color: var(--fui-text-dim); }
+
+  .bot-right { display: flex; align-items: center; gap: 12px; }
+
+  .fui-btn {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid var(--fui-line);
+    color: var(--fui-cyan);
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .fui-btn:hover { background: rgba(0,229,255,0.14); border-color: var(--fui-cyan); }
+  .fui-btn.active {
+    background: rgba(0,229,255,0.2);
+    border-color: var(--fui-cyan);
+    box-shadow: 0 0 10px rgba(0,229,255,0.5);
+    color: #fff;
+  }
+
+  /* ============ 视口 ============ */
+  #viewport {
+    position: relative; overflow: hidden;
+    background: var(--fui-bg);
+    touch-action: none;
+    -ms-touch-action: none;
+  }
+  #viewport canvas { display: block; position: relative; z-index: 0; }
+
+  #viewport::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none; z-index: 7;
+  }
+  #viewport::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(to bottom,
+      rgba(0,229,255,0.035) 0px, rgba(0,229,255,0.035) 1px, transparent 1px, transparent 3px);
+    pointer-events: none; z-index: 8;
+  }
+
+  .fui-overlay { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+  .corner { position: absolute; width: 18px; height: 18px; border: 1px solid rgba(0,229,255,0.55); }
+  .corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  .crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .crosshair::before, .crosshair::after { content: ''; position: absolute; background: rgba(0,229,255,0.18); }
+  .crosshair::before { width: 28px; height: 1px; left: -14px; top: 0; }
+  .crosshair::after  { width: 1px; height: 28px; left: 0; top: -14px; }
+
+  .scanbar {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+    animation: scan 7s linear infinite;
+  }
+  @keyframes scan {
+    0% { top: -2%; opacity: 0; } 8% { opacity: 1; }
+    92% { opacity: 1; } 100% { top: 102%; opacity: 0; }
+  }
+
+  /* ============ 手机方向按钮 ============ */
+  .pad-btn {
+    display: none;
+    position: absolute;
+    width: clamp(38px, 9vmin, 48px);
+    height: clamp(38px, 9vmin, 48px);
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,22,32,0.72);
+    border: 1px solid var(--fui-cyan);
+    color: var(--fui-cyan);
+    font-size: clamp(14px, 3.2vmin, 18px);
+    line-height: 1;
+    z-index: 30;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+    opacity: 0.78;
+    transition: opacity 0.12s, background 0.12s, box-shadow 0.12s;
+    box-shadow: inset 0 0 12px rgba(0,229,255,0.08);
+  }
+  body.mobile .pad-btn { display: flex; }
+
+  .pad-btn.active {
+    opacity: 1;
+    background: rgba(0,229,255,0.28);
+    box-shadow: 0 0 14px rgba(0,229,255,0.7), inset 0 0 12px rgba(0,229,255,0.3);
+    color: #fff;
+  }
+
+  .pad-up    { top: 12px;    left: 50%; transform: translateX(-50%); }
+  .pad-down  { bottom: 12px; left: 50%; transform: translateX(-50%); }
+  .pad-left  { left: 12px;   top: 50%;  transform: translateY(-50%); }
+  .pad-right { right: 12px;  top: 50%;  transform: translateY(-50%); }
+
+  /* 边缘光条（窗口边缘） */
+  .edge-glow {
+    position: fixed; pointer-events: none;
+    z-index: 100; opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .edge-glow.active { opacity: 1; }
+  .edge-glow.top    { top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(180deg, rgba(0,229,255,0.7), transparent); }
+  .edge-glow.bottom { bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(0deg, rgba(0,229,255,0.7), transparent); }
+  .edge-glow.left   { left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(90deg, rgba(0,229,255,0.7), transparent); }
+  .edge-glow.right  { right: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(270deg, rgba(0,229,255,0.7), transparent); }
+
+  /* ============ 窄屏适配 ============ */
+  @media (max-width: 900px) {
+    :root {
+      --leftbar-w: 112px;
+      --rightbar-w: 150px;
+      --topbar-h: 38px;
+      --bottombar-h: 30px;
+    }
+    #leftbar, #rightbar { padding: 6px 6px; gap: 3px; }
+    .panel-title { font-size: 9px; letter-spacing: 0.08em; }
+    .kv .k, .kv .v { font-size: 9px; }
+    .type-row { padding: 3px 4px; gap: 5px; }
+    .type-row .tname { font-size: 9px; }
+    .type-row .tid { font-size: 8px; }
+    .brand-sub { display: none; }
+    .top-readouts { gap: 10px; }
+    .ro-k { font-size: 8px; }
+    .ro-v { font-size: 10px; min-width: 42px; }
+    #bottombar { padding: 0 8px; }
+    .hint { display: none; }
+    .build-empty { font-size: 8px; padding: 9px 4px; }
+  }
+
+  @media (max-width: 600px) {
+    :root {
+      --leftbar-w: 86px;
+      --rightbar-w: 118px;
+    }
+    .ro-v { min-width: 34px; }
+    .panel-note { font-size: 8px; }
+    .build-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar" class="fui-panel">
+    <div class="brand">
+      <span class="glyph">◈</span>
+      <span class="brand-name">TACTICAL GRID</span>
+      <span class="brand-sub">// SECTOR-7G</span>
+    </div>
+    <div class="top-readouts">
+      <div class="ro"><span class="ro-k">ZOOM</span><span class="ro-v" id="ro-zoom">11.75×</span></div>
+      <div class="ro"><span class="ro-k">FPS</span><span class="ro-v" id="ro-fps">60</span></div>
+      <div class="ro"><span class="ro-k">TIME</span><span class="ro-v" id="ro-time">00:00:00</span></div>
+    </div>
+  </header>
+
+  <aside id="leftbar" class="fui-panel">
+    <div class="panel-title"><span class="tick"></span>TILE TYPES</div>
+    <div class="type-list" id="type-list"></div>
+    <div class="panel-note">REGISTERED TYPES // <span id="type-count">0</span></div>
+  </aside>
+
+  <main id="viewport">
+    <div class="fui-overlay">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <div class="crosshair"></div>
+      <div class="scanbar"></div>
+    </div>
+
+    <div class="pad-btn pad-up"    data-dir="top">▲</div>
+    <div class="pad-btn pad-down"  data-dir="bottom">▼</div>
+    <div class="pad-btn pad-left"  data-dir="left">◀</div>
+    <div class="pad-btn pad-right" data-dir="right">▶</div>
+  </main>
+
+  <aside id="rightbar" class="fui-panel">
+    <div class="panel-title"><span class="tick"></span>MINIMAP</div>
+    <div id="minimap-wrap">
+      <canvas id="minimap"></canvas>
+    </div>
+
+    <div class="panel-title"><span class="tick"></span>BUILD</div>
+    <div class="build-grid" id="build-grid">
+      <div class="build-empty">NO BLUEPRINTS</div>
+    </div>
+
+    <div class="panel-title"><span class="tick"></span>MAP DATA</div>
+    <div class="kv"><span class="k">GRID</span><span class="v">256 × 192</span></div>
+    <div class="kv"><span class="k">TILE SIZE</span><span class="v">1.00 u</span></div>
+    <div class="kv"><span class="k">PX / UNIT</span><span class="v">73.2</span></div>
+    <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1</span></div>
+    <div class="kv"><span class="k">PITCH</span><span class="v">30.0°</span></div>
+    <div class="kv"><span class="k">YAW</span><span class="v">45.0°</span></div>
+
+    <div class="panel-title"><span class="tick"></span>TARGET</div>
+    <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
+    <div class="kv"><span class="k">ROW</span><span class="v" id="r-row">--</span></div>
+    <div class="kv"><span class="k">TYPE</span><span class="v" id="r-type">--</span></div>
+    <div class="kv"><span class="k">WALKABLE</span><span class="v" id="r-walk">--</span></div>
+  </aside>
+
+  <footer id="bottombar" class="fui-panel">
+    <span class="status"><i class="pulse"></i>SYSTEM READY</span>
+    <span class="hint">EDGE · SCROLL　　R · RESET　　F · FULLSCREEN</span>
+    <div class="bot-right">
+      <span class="ver">BUILD 0.5.2</span>
+      <button id="btn-fullscreen" class="fui-btn" title="Toggle Fullscreen (F)">⛶ FULLSCREEN</button>
+    </div>
+  </footer>
+</div>
+
+<div class="edge-glow top"    id="eg-top"></div>
+<div class="edge-glow bottom" id="eg-bottom"></div>
+<div class="edge-glow left"   id="eg-left"></div>
+<div class="edge-glow right"  id="eg-right"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+ *  一、Mobile 自检测（不依赖窗口尺寸，避免浏览器缩放误判）
+ * ============================================================
+ *  判据只保留与"窗口大小"无关的三项：
+ *   1) UA 关键词：Android / iPhone / iPad / iPod / Mobile / Windows Phone …
+ *   2) pointer: coarse —— 主输入指针是触摸（手机、平板）
+ *   3) iPadOS 13+ 伪装成 Mac，但 maxTouchPoints > 1
+ *
+ *  不再用 innerWidth / innerHeight 兜底：
+ *   浏览器缩放会改变 CSS 像素尺寸，100% 与 90% 缩放间
+ *   短边可能从 <820 跳到 >820，导致误判。
+ */
+function detectMobile() {
+  const ua = navigator.userAgent || '';
+
+  const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile|Kindle|Silk/i.test(ua);
+
+  // iPadOS 13+ 的 Safari 把 UA 伪装成 Macintosh，
+  // 但触摸点数 > 1（Mac 笔记本触摸屏通常为 0 或只有 1）
+  const iPadOS = /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+
+  // 主指针是触摸（coarse）—— 最可靠的跨设备信号
+  let coarse = false;
+  try {
+    coarse = window.matchMedia('(pointer: coarse)').matches;
+  } catch (_) {}
+
+  return uaMobile || iPadOS || coarse;
+}
+
+function refreshMobileClass() {
+  document.body.classList.toggle('mobile', detectMobile());
+}
+refreshMobileClass();
+
+
+/* ============================================================
+ *  二、地块类型定义系统（预留）
+ * ============================================================ */
+const TileType = {
+  EMPTY: 0,
+  // GRASS: 1, WATER: 2, MOUNTAIN: 3, ROAD: 4,
+};
+
+const TILE_TYPES = {
+  [TileType.EMPTY]: { name: '空', color: '#1e1e22', walkable: true, height: 0 },
+  // [TileType.GRASS]:    { name: '草地', color: '#3a7d44', walkable: true,  height: 0 },
+  // [TileType.WATER]:    { name: '水域', color: '#2b5d8a', walkable: false, height: 0 },
+  // [TileType.MOUNTAIN]: { name: '山地', color: '#6b6b6b', walkable: false, height: 1.2 },
+  // [TileType.ROAD]:     { name: '道路', color: '#4a4a52', walkable: true,  height: 0 },
+};
+
+const DEFAULT_TILE_TYPE = TileType.EMPTY;
+const GRID_LINE_COLOR = 0x3a3a42;
+
+
+/* ============================================================
+ *  三、地图数据
+ * ============================================================ */
+const MAP = {
+  cols: 256,
+  rows: 192,
+  tileSize: 1,
+  tiles: new Uint8Array(256 * 192).fill(DEFAULT_TILE_TYPE),
+};
+
+const HALF_W = (MAP.cols * MAP.tileSize) / 2;
+const HALF_D = (MAP.rows * MAP.tileSize) / 2;
+
+const SQRT1_2 = Math.SQRT1_2;
+
+/* ============================================================
+ *  四、缩放参数（锁定 11.75×）
+ * ============================================================ */
+const LOCKED_ZOOM     = 11.75;
+const PIXELS_PER_UNIT = 73.2;
+
+
+/* ============================================================
+ *  五、数据读写
+ * ============================================================ */
+function idx(col, row) { return row * MAP.cols + col; }
+function inBounds(col, row) { return col >= 0 && col < MAP.cols && row >= 0 && row < MAP.rows; }
+function getTile(col, row) {
+  if (!inBounds(col, row)) return DEFAULT_TILE_TYPE;
+  return MAP.tiles[idx(col, row)];
+}
+
+
+/* ============================================================
+ *  六、场景
+ * ============================================================ */
+const viewport = document.getElementById('viewport');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#020a0f');
+
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1000);
+
+const DIST  = 100;
+const PITCH = THREE.MathUtils.degToRad(30);
+const YAW   = THREE.MathUtils.degToRad(45);
+
+const camOffset = new THREE.Vector3(
+  DIST * Math.cos(PITCH) * Math.sin(YAW),
+  DIST * Math.sin(PITCH),
+  DIST * Math.cos(PITCH) * Math.cos(YAW)
+);
+
+const panTarget = new THREE.Vector3(0, 0, 0);
+
+function updateCamera() {
+  camera.position.copy(panTarget).add(camOffset);
+  camera.lookAt(panTarget);
+  camera.updateMatrixWorld(true);
+}
+updateCamera();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+viewport.appendChild(renderer.domElement);
+
+
+/* ============================================================
+ *  七、InstancedMesh：整张地图 1 个 draw call
+ * ============================================================ */
+const tileGeo = new THREE.PlaneGeometry(MAP.tileSize, MAP.tileSize);
+tileGeo.rotateX(-Math.PI / 2);
+
+const tileMat = new THREE.MeshBasicMaterial({});
+
+const TILE_COUNT = MAP.cols * MAP.rows;
+const tileMesh = new THREE.InstancedMesh(tileGeo, tileMat, TILE_COUNT);
+tileMesh.frustumCulled = false;
+scene.add(tileMesh);
+
+const _dummy = new THREE.Object3D();
+const _color = new THREE.Color();
+
+function applyTileToInstance(col, row, type) {
+  const i = idx(col, row);
+  const def = TILE_TYPES[type] || TILE_TYPES[DEFAULT_TILE_TYPE];
+
+  const x = (col + 0.5) * MAP.tileSize - HALF_W;
+  const z = (row + 0.5) * MAP.tileSize - HALF_D;
+
+  _dummy.position.set(x, def.height || 0, z);
+  _dummy.rotation.set(0, 0, 0);
+  _dummy.scale.set(1, 1, 1);
+  _dummy.updateMatrix();
+
+  tileMesh.setMatrixAt(i, _dummy.matrix);
+  _color.set(def.color);
+  tileMesh.setColorAt(i, _color);
+}
+
+for (let row = 0; row < MAP.rows; row++) {
+  for (let col = 0; col < MAP.cols; col++) {
+    applyTileToInstance(col, row, MAP.tiles[idx(col, row)]);
+  }
+}
+tileMesh.instanceMatrix.needsUpdate = true;
+tileMesh.instanceColor.needsUpdate = true;
+
+function setTile(col, row, type) {
+  if (!inBounds(col, row)) return;
+  MAP.tiles[idx(col, row)] = type;
+  applyTileToInstance(col, row, type);
+  tileMesh.instanceMatrix.needsUpdate = true;
+  tileMesh.instanceColor.needsUpdate = true;
+  updateMinimapPixel(col, row);
+}
+
+
+/* ============================================================
+ *  八、网格分界线
+ * ============================================================ */
+const gridVerts = [];
+const yLine = 0.005;
+
+for (let c = 0; c <= MAP.cols; c++) {
+  const x = c * MAP.tileSize - HALF_W;
+  gridVerts.push(x, yLine, -HALF_D,  x, yLine, HALF_D);
+}
+for (let r = 0; r <= MAP.rows; r++) {
+  const z = r * MAP.tileSize - HALF_D;
+  gridVerts.push(-HALF_W, yLine, z,  HALF_W, yLine, z);
+}
+
+const gridGeo = new THREE.BufferGeometry();
+gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridVerts, 3));
+
+const gridLines = new THREE.LineSegments(
+  gridGeo,
+  new THREE.LineBasicMaterial({ color: GRID_LINE_COLOR })
+);
+scene.add(gridLines);
+
+
+/* ============================================================
+ *  九、格子高亮框
+ * ============================================================ */
+function makeTileBox(color, opacity) {
+  const s = MAP.tileSize / 2;
+  const verts = [
+    -s, 0, -s,  s, 0, -s,
+     s, 0, -s,  s, 0,  s,
+     s, 0,  s, -s, 0,  s,
+    -s, 0,  s, -s, 0, -s,
+  ];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthTest: false });
+  const box = new THREE.LineSegments(geo, mat);
+  box.position.y = 0.02;
+  box.visible = false;
+  box.renderOrder = 5;
+  box.frustumCulled = false;
+  scene.add(box);
+  return box;
+}
+
+const hoverBox = makeTileBox(0x00e5ff, 0.6);
+
+function placeBox(box, tile) {
+  if (!tile) { box.visible = false; return; }
+  box.visible = true;
+  const x = (tile.col + 0.5) * MAP.tileSize - HALF_W;
+  const z = (tile.row + 0.5) * MAP.tileSize - HALF_D;
+  box.position.set(x, 0.02, z);
+}
+
+
+/* ============================================================
+ *  十、拾取（仅读数，无建造逻辑）
+ * ============================================================ */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const hitPoint = new THREE.Vector3();
+
+function screenToGround(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointerNDC, camera);
+  const ok = raycaster.ray.intersectPlane(groundPlane, hitPoint);
+  return ok ? hitPoint.clone() : null;
+}
+
+function groundToTile(p) {
+  if (!p) return null;
+  const col = Math.floor((p.x + HALF_W) / MAP.tileSize);
+  const row = Math.floor((p.z + HALF_D) / MAP.tileSize);
+  if (!inBounds(col, row)) return null;
+  return { col, row };
+}
+
+function setText(id, txt) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = txt;
+}
+
+function updateTargetReadout(tile) {
+  if (!tile) {
+    setText('r-col', '--'); setText('r-row', '--');
+    setText('r-type', '--'); setText('r-walk', '--');
+    return;
+  }
+  const type = getTile(tile.col, tile.row);
+  const def = TILE_TYPES[type] || TILE_TYPES[DEFAULT_TILE_TYPE];
+
+  setText('r-col', tile.col);
+  setText('r-row', tile.row);
+  setText('r-type', def.name);
+  setText('r-walk', def.walkable ? 'YES' : 'NO');
+
+  const walkEl = document.getElementById('r-walk');
+  if (walkEl) walkEl.classList.toggle('warn', !def.walkable);
+}
+
+
+/* ============================================================
+ *  十一、小地图
+ * ============================================================ */
+const minimapCanvas = document.getElementById('minimap');
+const minimapCtx = minimapCanvas.getContext('2d');
+const minimapWrap = document.getElementById('minimap-wrap');
+
+const minimapStatic = document.createElement('canvas');
+const minimapStaticCtx = minimapStatic.getContext('2d');
+
+let minimapW = 0, minimapH = 0;
+
+function buildMinimapStatic() {
+  const iw = MAP.cols, ih = MAP.rows;
+  minimapStatic.width = iw;
+  minimapStatic.height = ih;
+
+  const img = minimapStaticCtx.createImageData(iw, ih);
+  const data = img.data;
+
+  for (let r = 0; r < ih; r++) {
+    for (let c = 0; c < iw; c++) {
+      const def = TILE_TYPES[MAP.tiles[idx(c, r)]] || TILE_TYPES[DEFAULT_TILE_TYPE];
+      const col = new THREE.Color(def.color);
+      const i = (r * iw + c) * 4;
+      data[i]     = Math.round(col.r * 255);
+      data[i + 1] = Math.round(col.g * 255);
+      data[i + 2] = Math.round(col.b * 255);
+      data[i + 3] = 255;
+    }
+  }
+  minimapStaticCtx.putImageData(img, 0, 0);
+}
+
+function updateMinimapPixel(col, row) {
+  if (!minimapStatic.width) return;
+  const def = TILE_TYPES[MAP.tiles[idx(col, row)]] || TILE_TYPES[DEFAULT_TILE_TYPE];
+  minimapStaticCtx.fillStyle = def.color;
+  minimapStaticCtx.fillRect(col, row, 1, 1);
+}
+
+function resizeMinimap() {
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  const cssW = minimapWrap.clientWidth;
+  if (!cssW) return;
+
+  const cssH = Math.round(cssW * (MAP.rows / MAP.cols));
+
+  minimapCanvas.style.width  = cssW + 'px';
+  minimapCanvas.style.height = cssH + 'px';
+  minimapCanvas.width  = Math.round(cssW * dpr);
+  minimapCanvas.height = Math.round(cssH * dpr);
+
+  minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  minimapW = cssW;
+  minimapH = cssH;
+}
+
+function drawMinimap() {
+  if (!minimapW || !minimapH) return;
+
+  minimapCtx.clearRect(0, 0, minimapW, minimapH);
+  minimapCtx.imageSmoothingEnabled = false;
+  minimapCtx.drawImage(minimapStatic, 0, 0, minimapW, minimapH);
+
+  const ndcCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const pts = [];
+
+  for (const [nx, ny] of ndcCorners) {
+    pointerNDC.set(nx, ny);
+    raycaster.setFromCamera(pointerNDC, camera);
+    if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+      const col = (hitPoint.x + HALF_W) / MAP.tileSize;
+      const row = (hitPoint.z + HALF_D) / MAP.tileSize;
+      pts.push([
+        col * minimapW / MAP.cols,
+        row * minimapH / MAP.rows,
+      ]);
+    }
+  }
+
+  if (pts.length === 4) {
+    minimapCtx.beginPath();
+    minimapCtx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < 4; i++) minimapCtx.lineTo(pts[i][0], pts[i][1]);
+    minimapCtx.closePath();
+
+    minimapCtx.fillStyle = 'rgba(0,229,255,0.14)';
+    minimapCtx.fill();
+
+    minimapCtx.strokeStyle = '#00e5ff';
+    minimapCtx.lineWidth = 1.5;
+    minimapCtx.stroke();
+  }
+}
+
+minimapCanvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const rect = minimapCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / rect.width;
+  const my = (e.clientY - rect.top) / rect.height;
+
+  const x = mx * MAP.cols * MAP.tileSize - HALF_W;
+  const z = my * MAP.rows * MAP.tileSize - HALF_D;
+
+  panTarget.x = x;
+  panTarget.z = z;
+  clampPan();
+  updateCamera();
+});
+
+new ResizeObserver(resizeMinimap).observe(minimapWrap);
+window.addEventListener('resize', resizeMinimap);
+
+
+/* ============================================================
+ *  十二、画布交互：仅 hover / 触摸读数
+ * ============================================================ */
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const tile = groundToTile(screenToGround(e));
+  if (e.pointerType !== 'touch') {
+    placeBox(hoverBox, tile);
+  }
+  updateTargetReadout(tile);
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  const tile = groundToTile(screenToGround(e));
+  updateTargetReadout(tile);
+  if (e.pointerType !== 'touch') {
+    placeBox(hoverBox, tile);
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave', () => {
+  placeBox(hoverBox, null);
+  updateTargetReadout(null);
+});
+
+renderer.domElement.addEventListener('pointercancel', () => {
+  placeBox(hoverBox, null);
+  updateTargetReadout(null);
+});
+
+renderer.domElement.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+
+
+/* ============================================================
+ *  十三、边缘滚动
+ * ============================================================ */
+const edge = { top: false, bottom: false, left: false, right: false };
+const padEdge = { top: false, bottom: false, left: false, right: false };
+const EDGE_MARGIN = 24;
+
+const egTop    = document.getElementById('eg-top');
+const egBottom = document.getElementById('eg-bottom');
+const egLeft   = document.getElementById('eg-left');
+const egRight  = document.getElementById('eg-right');
+
+function dirState() {
+  return {
+    top:    edge.top    || padEdge.top,
+    bottom: edge.bottom || padEdge.bottom,
+    left:   edge.left   || padEdge.left,
+    right:  edge.right  || padEdge.right,
+  };
+}
+
+function refreshEdgeIndicators() {
+  const d = dirState();
+  egTop.classList.toggle('active',    d.top);
+  egBottom.classList.toggle('active', d.bottom);
+  egLeft.classList.toggle('active',   d.left);
+  egRight.classList.toggle('active',  d.right);
+}
+
+function updateEdgeFromMouse(e) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  edge.left   = e.clientX < EDGE_MARGIN;
+  edge.right  = e.clientX > w - EDGE_MARGIN;
+  edge.top    = e.clientY < EDGE_MARGIN;
+  edge.bottom = e.clientY > h - EDGE_MARGIN;
+
+  refreshEdgeIndicators();
+}
+
+function clearEdge() {
+  edge.left = edge.right = edge.top = edge.bottom = false;
+  refreshEdgeIndicators();
+}
+
+window.addEventListener('mousemove', updateEdgeFromMouse);
+window.addEventListener('mouseleave', clearEdge);
+document.documentElement.addEventListener('mouseleave', clearEdge);
+document.addEventListener('pointerleave', clearEdge);
+
+document.addEventListener('mouseout', (e) => {
+  if (e.relatedTarget === null) clearEdge();
+});
+
+window.addEventListener('blur', clearEdge);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearEdge();
+});
+
+document.querySelectorAll('.pad-btn').forEach((btn) => {
+  const dir = btn.dataset.dir;
+
+  const set = (v) => {
+    padEdge[dir] = v;
+    btn.classList.toggle('active', v);
+    refreshEdgeIndicators();
+  };
+
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    set(true);
+  });
+
+  btn.addEventListener('pointerup', (e) => {
+    e.preventDefault();
+    set(false);
+  });
+
+  btn.addEventListener('pointercancel', () => set(false));
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+});
+
+const EDGE_SPEED = 6;
+
+function clampPan() {
+  panTarget.x = Math.max(-HALF_W, Math.min(HALF_W, panTarget.x));
+  panTarget.z = Math.max(-HALF_D, Math.min(HALF_D, panTarget.z));
+}
+
+function applyEdgeScroll(dt) {
+  const d = dirState();
+  if (!d.left && !d.right && !d.top && !d.bottom) return;
+
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const up    = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const rightGround = new THREE.Vector3(right.x, 0, right.z).normalize();
+  const upGround    = new THREE.Vector3(up.x,    0, up.z).normalize();
+
+  const step = EDGE_SPEED * dt;
+
+  if (d.left)   panTarget.addScaledVector(rightGround, -step);
+  if (d.right)  panTarget.addScaledVector(rightGround,  step);
+  if (d.top)    panTarget.addScaledVector(upGround,     step * 2);
+  if (d.bottom) panTarget.addScaledVector(upGround,    -step * 2);
+
+  clampPan();
+  updateCamera();
+}
+
+
+/* ============================================================
+ *  十四、尺寸适配
+ * ============================================================ */
+function resize() {
+  const w = viewport.clientWidth;
+  const h = viewport.clientHeight;
+  if (!w || !h) return;
+
+  const worldW = w / PIXELS_PER_UNIT;
+  const worldH = h / PIXELS_PER_UNIT;
+
+  camera.left   = -worldW / 2;
+  camera.right  =  worldW / 2;
+  camera.top    =  worldH / 2;
+  camera.bottom = -worldH / 2;
+  camera.zoom   = 1;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(w, h);
+}
+
+new ResizeObserver(resize).observe(viewport);
+window.addEventListener('resize', () => {
+  refreshMobileClass();
+  resize();
+  resizeMinimap();
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    refreshMobileClass();
+    resize();
+    resizeMinimap();
+  }, 120);
+});
+resize();
+
+
+/* ============================================================
+ *  十五、全屏
+ * ============================================================ */
+const btnFullscreen = document.getElementById('btn-fullscreen');
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function toggleFullscreen() {
+  if (!isFullscreen()) {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const p = req.call(el);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) {
+      try {
+        const p = exit.call(document);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+  }
+}
+
+function refreshFullscreenButton() {
+  if (!btnFullscreen) return;
+  const fs = isFullscreen();
+  btnFullscreen.textContent = fs ? '⛶ EXIT FULLSCREEN' : '⛶ FULLSCREEN';
+  btnFullscreen.classList.toggle('active', fs);
+  requestAnimationFrame(() => {
+    refreshMobileClass();
+    resize();
+    resizeMinimap();
+  });
+}
+
+btnFullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', refreshFullscreenButton);
+document.addEventListener('webkitfullscreenchange', refreshFullscreenButton);
+refreshFullscreenButton();
+
+
+/* ============================================================
+ *  十六、键盘：R 重置 / F 全屏
+ * ============================================================ */
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') {
+    panTarget.set(0, 0, 0);
+    updateCamera();
+  } else if (e.key === 'f' || e.key === 'F') {
+    if (!e.repeat) toggleFullscreen();
+  }
+});
+
+
+/* ============================================================
+ *  十七、渲染循环
+ * ============================================================ */
+let frameCount = 0;
+let fpsTimer = 0;
+let lastTime = performance.now();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min((t - lastTime) / 1000, 0.05);
+  lastTime = t;
+
+  applyEdgeScroll(dt);
+
+  frameCount++;
+  if (t - fpsTimer > 500) {
+    const fps = Math.round(frameCount * 1000 / (t - fpsTimer));
+    setText('ro-fps', fps);
+    frameCount = 0;
+    fpsTimer = t;
+  }
+
+  renderer.render(scene, camera);
+  drawMinimap();
+}
+requestAnimationFrame(animate);
+
+
+/* ============================================================
+ *  十八、初始化 & FUI 读数
+ * ============================================================ */
+buildMinimapStatic();
+resizeMinimap();
+
+(function renderTypeList() {
+  const listEl = document.getElementById('type-list');
+  const entries = Object.entries(TILE_TYPES);
+
+  for (const [id, def] of entries) {
+    const row = document.createElement('div');
+    row.className = 'type-row';
+
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.style.background = def.color;
+
+    const name = document.createElement('span');
+    name.className = 'tname';
+    name.textContent = def.name;
+
+    const tid = document.createElement('span');
+    tid.className = 'tid';
+    tid.textContent = '#' + id;
+
+    row.append(sw, name, tid);
+    listEl.appendChild(row);
+  }
+
+  document.getElementById('type-count').textContent = entries.length;
+})();
+
+setText('ro-zoom', LOCKED_ZOOM.toFixed(2) + '×');
+
+function updateClock() {
+  const d = new Date();
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  const ss = String(d.getUTCSeconds()).padStart(2, '0');
+  setText('ro-time', `${hh}:${mm}:${ss}`);
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

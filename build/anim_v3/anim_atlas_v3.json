@@ -1,0 +1,1546 @@
+{
+ "version": "3.1.0",
+ "generator": "tools/gen_v3_atlas.py",
+ "kind": "full-frame-sprite-animation",
+ "note": "每帧均为该类型在同一 4× 超采样 + 38 色吸附管线下的整帧重绘（含接触阴影），运行时动画层叠在静态底图之上完全覆盖、无残影；帧在 atlas 内横向排布（行内连续），aFrame 取整即可采样。帧内阵营带为占位色（#e6eaec/#eef1f2/#d0d6da），运行时由 v3_ext.js 动画层着色器按实例 aFaction 实时替换为蓝/红方色；离线可用 v3_pal.apply_faction 派生 blue/red。",
+ "atlas": {
+  "image": "anim_atlas_v3.png",
+  "width": 3864,
+  "height": 5964,
+  "md5": "7564d74ffe0d783640d2e077f0a246b1",
+  "stripDir": "strips/",
+  "sequences": 68,
+  "frames": 408,
+  "oneByOneFrameSize": "128x(top+64)",
+  "twoByTwoFrameSize": "256x(top+128)"
+ },
+ "teamColor": {
+  "mode": "placeholder+shader-swap",
+  "teamColorKey": "#e6eaec",
+  "teamColorKeys": [
+   "#e6eaec",
+   "#eef1f2",
+   "#d0d6da"
+  ],
+  "factions": {
+   "blue": {
+    "base": "#2f8fd8",
+    "light": "#4aa8ec",
+    "dark": "#20639e"
+   },
+   "red": {
+    "base": "#d84a3a",
+    "light": "#f0705e",
+    "dark": "#9c2f24"
+   }
+  },
+  "minRegionsPerSprite": 2,
+  "note": "每帧至少 2 处占位色区域（与静态精灵同 source 的 a.tm）；着色器精确匹配三档占位色（不透明像素）→ 替换。"
+ },
+ "sequences": {
+  "mobile_base": {
+   "idle": {
+    "frames": 6,
+    "fps": 8,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     252
+    ],
+    "atlasRect": [
+     1032,
+     3812,
+     1536,
+     252
+    ],
+    "strip": "strips/mobile_base_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     252
+    ],
+    "atlasRect": [
+     2056,
+     3556,
+     1536,
+     252
+    ],
+    "strip": "strips/mobile_base_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     252
+    ],
+    "atlasRect": [
+     4,
+     3556,
+     2048,
+     252
+    ],
+    "strip": "strips/mobile_base_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     252
+    ],
+    "atlasRect": [
+     4,
+     3812,
+     1024,
+     252
+    ],
+    "strip": "strips/mobile_base_dmg.png"
+   }
+  },
+  "fusion_ring": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     148
+    ],
+    "atlasRect": [
+     2320,
+     5664,
+     768,
+     148
+    ],
+    "strip": "strips/fusion_ring_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     148
+    ],
+    "atlasRect": [
+     1032,
+     5664,
+     768,
+     148
+    ],
+    "strip": "strips/fusion_ring_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     148
+    ],
+    "atlasRect": [
+     4,
+     5664,
+     1024,
+     148
+    ],
+    "strip": "strips/fusion_ring_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 5,
+    "loop": true,
+    "dmgLevel": 2,
+    "frameSize": [
+     128,
+     148
+    ],
+    "atlasRect": [
+     1804,
+     5664,
+     512,
+     148
+    ],
+    "strip": "strips/fusion_ring_dmg.png"
+   }
+  },
+  "fusion_titan": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     264
+    ],
+    "atlasRect": [
+     1032,
+     2760,
+     1536,
+     264
+    ],
+    "strip": "strips/fusion_titan_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     264
+    ],
+    "atlasRect": [
+     2056,
+     2492,
+     1536,
+     264
+    ],
+    "strip": "strips/fusion_titan_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     264
+    ],
+    "atlasRect": [
+     4,
+     2492,
+     2048,
+     264
+    ],
+    "strip": "strips/fusion_titan_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 5,
+    "loop": true,
+    "dmgLevel": 2,
+    "frameSize": [
+     256,
+     264
+    ],
+    "atlasRect": [
+     4,
+     2760,
+     1024,
+     264
+    ],
+    "strip": "strips/fusion_titan_dmg.png"
+   }
+  },
+  "comms_station": {
+   "idle": {
+    "frames": 6,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     176
+    ],
+    "atlasRect": [
+     4,
+     4968,
+     768,
+     176
+    ],
+    "strip": "strips/comms_station_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 14,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     176
+    ],
+    "atlasRect": [
+     2320,
+     4772,
+     768,
+     176
+    ],
+    "strip": "strips/comms_station_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     176
+    ],
+    "atlasRect": [
+     1292,
+     4772,
+     1024,
+     176
+    ],
+    "strip": "strips/comms_station_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     176
+    ],
+    "atlasRect": [
+     3092,
+     4772,
+     512,
+     176
+    ],
+    "strip": "strips/comms_station_dmg.png"
+   }
+  },
+  "quantum_center": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     1032,
+     336,
+     1536,
+     328
+    ],
+    "strip": "strips/quantum_center_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     2056,
+     4,
+     1536,
+     328
+    ],
+    "strip": "strips/quantum_center_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     4,
+     4,
+     2048,
+     328
+    ],
+    "strip": "strips/quantum_center_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     4,
+     336,
+     1024,
+     328
+    ],
+    "strip": "strips/quantum_center_dmg.png"
+   }
+  },
+  "resource_plant": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     260
+    ],
+    "atlasRect": [
+     1032,
+     3292,
+     1536,
+     260
+    ],
+    "strip": "strips/resource_plant_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     260
+    ],
+    "atlasRect": [
+     2056,
+     3028,
+     1536,
+     260
+    ],
+    "strip": "strips/resource_plant_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     260
+    ],
+    "atlasRect": [
+     4,
+     3028,
+     2048,
+     260
+    ],
+    "strip": "strips/resource_plant_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     260
+    ],
+    "atlasRect": [
+     4,
+     3292,
+     1024,
+     260
+    ],
+    "strip": "strips/resource_plant_dmg.png"
+   }
+  },
+  "printer_factory": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     268
+    ],
+    "atlasRect": [
+     1032,
+     2220,
+     1536,
+     268
+    ],
+    "strip": "strips/printer_factory_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     268
+    ],
+    "atlasRect": [
+     2056,
+     1948,
+     1536,
+     268
+    ],
+    "strip": "strips/printer_factory_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     268
+    ],
+    "atlasRect": [
+     4,
+     1948,
+     2048,
+     268
+    ],
+    "strip": "strips/printer_factory_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     268
+    ],
+    "atlasRect": [
+     4,
+     2220,
+     1024,
+     268
+    ],
+    "strip": "strips/printer_factory_dmg.png"
+   }
+  },
+  "laser_tower": {
+   "idle": {
+    "frames": 6,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     204
+    ],
+    "atlasRect": [
+     1292,
+     4564,
+     768,
+     204
+    ],
+    "strip": "strips/laser_tower_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     204
+    ],
+    "atlasRect": [
+     4,
+     4564,
+     768,
+     204
+    ],
+    "strip": "strips/laser_tower_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     204
+    ],
+    "atlasRect": [
+     2572,
+     4316,
+     1024,
+     204
+    ],
+    "strip": "strips/laser_tower_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     204
+    ],
+    "atlasRect": [
+     776,
+     4564,
+     512,
+     204
+    ],
+    "strip": "strips/laser_tower_dmg.png"
+   }
+  },
+  "railgun": {
+   "idle": {
+    "frames": 6,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     2320,
+     5320,
+     768,
+     168
+    ],
+    "strip": "strips/railgun_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1032,
+     5320,
+     768,
+     168
+    ],
+    "strip": "strips/railgun_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     4,
+     5320,
+     1024,
+     168
+    ],
+    "strip": "strips/railgun_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1804,
+     5320,
+     512,
+     168
+    ],
+    "strip": "strips/railgun_dmg.png"
+   }
+  },
+  "drone_nest": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     192
+    ],
+    "atlasRect": [
+     520,
+     4772,
+     768,
+     192
+    ],
+    "strip": "strips/drone_nest_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     192
+    ],
+    "atlasRect": [
+     3092,
+     4564,
+     768,
+     192
+    ],
+    "strip": "strips/drone_nest_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     192
+    ],
+    "atlasRect": [
+     2064,
+     4564,
+     1024,
+     192
+    ],
+    "strip": "strips/drone_nest_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     192
+    ],
+    "atlasRect": [
+     4,
+     4772,
+     512,
+     192
+    ],
+    "strip": "strips/drone_nest_dmg.png"
+   }
+  },
+  "repair_dome": {
+   "idle": {
+    "frames": 6,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     144
+    ],
+    "atlasRect": [
+     2320,
+     5816,
+     768,
+     144
+    ],
+    "strip": "strips/repair_dome_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     144
+    ],
+    "atlasRect": [
+     1032,
+     5816,
+     768,
+     144
+    ],
+    "strip": "strips/repair_dome_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     144
+    ],
+    "atlasRect": [
+     4,
+     5816,
+     1024,
+     144
+    ],
+    "strip": "strips/repair_dome_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     144
+    ],
+    "atlasRect": [
+     1804,
+     5816,
+     512,
+     144
+    ],
+    "strip": "strips/repair_dome_dmg.png"
+   }
+  },
+  "emp_tower": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     172
+    ],
+    "atlasRect": [
+     3092,
+     4968,
+     768,
+     172
+    ],
+    "strip": "strips/emp_tower_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     172
+    ],
+    "atlasRect": [
+     1804,
+     4968,
+     768,
+     172
+    ],
+    "strip": "strips/emp_tower_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     172
+    ],
+    "atlasRect": [
+     776,
+     4968,
+     1024,
+     172
+    ],
+    "strip": "strips/emp_tower_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     172
+    ],
+    "atlasRect": [
+     2576,
+     4968,
+     512,
+     172
+    ],
+    "strip": "strips/emp_tower_dmg.png"
+   }
+  },
+  "containment_ring": {
+   "idle": {
+    "frames": 6,
+    "fps": 8,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     244
+    ],
+    "atlasRect": [
+     1032,
+     4316,
+     1536,
+     244
+    ],
+    "strip": "strips/containment_ring_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     244
+    ],
+    "atlasRect": [
+     2056,
+     4068,
+     1536,
+     244
+    ],
+    "strip": "strips/containment_ring_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     244
+    ],
+    "atlasRect": [
+     4,
+     4068,
+     2048,
+     244
+    ],
+    "strip": "strips/containment_ring_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     244
+    ],
+    "atlasRect": [
+     4,
+     4316,
+     1024,
+     244
+    ],
+    "strip": "strips/containment_ring_dmg.png"
+   }
+  },
+  "skyhook": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     1032,
+     1000,
+     1536,
+     328
+    ],
+    "strip": "strips/skyhook_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     2056,
+     668,
+     1536,
+     328
+    ],
+    "strip": "strips/skyhook_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     4,
+     668,
+     2048,
+     328
+    ],
+    "strip": "strips/skyhook_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     328
+    ],
+    "atlasRect": [
+     4,
+     1000,
+     1024,
+     328
+    ],
+    "strip": "strips/skyhook_dmg.png"
+   }
+  },
+  "silo": {
+   "idle": {
+    "frames": 6,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     2320,
+     5492,
+     768,
+     168
+    ],
+    "strip": "strips/silo_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 9,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1032,
+     5492,
+     768,
+     168
+    ],
+    "strip": "strips/silo_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     4,
+     5492,
+     1024,
+     168
+    ],
+    "strip": "strips/silo_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1804,
+     5492,
+     512,
+     168
+    ],
+    "strip": "strips/silo_dmg.png"
+   }
+  },
+  "molecular_cracker": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     2320,
+     5148,
+     768,
+     168
+    ],
+    "strip": "strips/molecular_cracker_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1032,
+     5148,
+     768,
+     168
+    ],
+    "strip": "strips/molecular_cracker_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     4,
+     5148,
+     1024,
+     168
+    ],
+    "strip": "strips/molecular_cracker_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     128,
+     168
+    ],
+    "atlasRect": [
+     1804,
+     5148,
+     512,
+     168
+    ],
+    "strip": "strips/molecular_cracker_dmg.png"
+   }
+  },
+  "antimatter_reactor": {
+   "idle": {
+    "frames": 6,
+    "fps": 7,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     304
+    ],
+    "atlasRect": [
+     1032,
+     1640,
+     1536,
+     304
+    ],
+    "strip": "strips/antimatter_reactor_idle.png"
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11,
+    "loop": true,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     304
+    ],
+    "atlasRect": [
+     2056,
+     1332,
+     1536,
+     304
+    ],
+    "strip": "strips/antimatter_reactor_active.png"
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8,
+    "loop": false,
+    "dmgLevel": 0,
+    "frameSize": [
+     256,
+     304
+    ],
+    "atlasRect": [
+     4,
+     1332,
+     2048,
+     304
+    ],
+    "strip": "strips/antimatter_reactor_action.png"
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "dmgLevel": 1,
+    "frameSize": [
+     256,
+     304
+    ],
+    "atlasRect": [
+     4,
+     1640,
+     1024,
+     304
+    ],
+    "strip": "strips/antimatter_reactor_dmg.png"
+   }
+  }
+ },
+ "types": {
+  "mobile_base": {
+   "idle": {
+    "frames": 6,
+    "fps": 8
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "fusion_ring": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 5
+   }
+  },
+  "fusion_titan": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 5
+   }
+  },
+  "comms_station": {
+   "idle": {
+    "frames": 6,
+    "fps": 6
+   },
+   "active": {
+    "frames": 6,
+    "fps": 14
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "quantum_center": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "resource_plant": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "printer_factory": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "laser_tower": {
+   "idle": {
+    "frames": 6,
+    "fps": 6
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "railgun": {
+   "idle": {
+    "frames": 6,
+    "fps": 6
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "drone_nest": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "repair_dome": {
+   "idle": {
+    "frames": 6,
+    "fps": 6
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "emp_tower": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "containment_ring": {
+   "idle": {
+    "frames": 6,
+    "fps": 8
+   },
+   "active": {
+    "frames": 6,
+    "fps": 12
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "skyhook": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "silo": {
+   "idle": {
+    "frames": 6,
+    "fps": 6
+   },
+   "active": {
+    "frames": 6,
+    "fps": 9
+   },
+   "action": {
+    "frames": 8,
+    "fps": 9
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "molecular_cracker": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  },
+  "antimatter_reactor": {
+   "idle": {
+    "frames": 6,
+    "fps": 7
+   },
+   "active": {
+    "frames": 6,
+    "fps": 11
+   },
+   "action": {
+    "frames": 8,
+    "fps": 8
+   },
+   "dmg": {
+    "frames": 4,
+    "fps": 6
+   }
+  }
+ },
+ "semantics": {
+  "idle": "待机循环（演示页默认）",
+  "active": "工作/强化循环",
+  "action": "一次性动作（开火/蓄力发射/弹射/开井/展开…）",
+  "dmg": "受损循环（冒烟/电弧/闪烁；聚变用 L2 损坏外观）"
+ }
+}

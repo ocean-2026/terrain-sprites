@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 13,
+    "l": 11,
+    "h": 12
+  },
+  "center": [
+    6.0,
+    5.0,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "crate",
+      "w": 13,
+      "l": 11,
+      "h": 12,
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        6.0,
+        5.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "crate_slices.png",
+      "voxels": 1708,
+      "normals": "crate_normals.png",
+      "emissive": "crate_emissive.png",
+      "materials": "crate_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 156,
+    "height": 11,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "crate": {
+        "y": 0,
+        "w": 13,
+        "l": 11,
+        "h": 12
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

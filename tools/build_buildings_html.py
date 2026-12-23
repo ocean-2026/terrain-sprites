@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""合成建筑演示页 tactical_grid_buildings.html：
+  原版 tactical_grid HTML 外壳 + terrain v6 图集/脚本（demo_script.js，全部地形能力）
+  + 建筑图集（building_atlas.png / building_atlas.json）+ buildings_ext.js（建筑层）
+"""
+import base64
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_HTML = os.path.join(ROOT, "tactical_grid_original.html")
+BUILD = os.path.join(ROOT, "build")
+OUT = os.path.join(ROOT, "tactical_grid_buildings.html")
+
+
+def must_replace(s, old, new, count=1):
+    n = s.count(old)
+    if n < count:
+        raise SystemExit(f"build_buildings_html: anchor not found ({n}<{count}): {old[:70]!r}")
+    return s.replace(old, new)
+
+
+with open(SRC_HTML, encoding="utf-8") as f:
+    html = f.read()
+head, _ = html.split('<script type="importmap">', 1)
+
+# ---- 地形图集 / 元数据 ----
+with open(os.path.join(BUILD, "terrain_atlas.png"), "rb") as f:
+    terrain_b64 = base64.b64encode(f.read()).decode("ascii")
+with open(os.path.join(BUILD, "terrain_atlas.json"), encoding="utf-8") as f:
+    meta = json.load(f)
+with open(os.path.join(BUILD, "building_atlas.png"), "rb") as f:
+    bld_png_bytes = f.read()
+    bld_b64 = base64.b64encode(bld_png_bytes).decode("ascii")
+with open(os.path.join(BUILD, "building_atlas.json"), encoding="utf-8") as f:
+    bmeta = json.load(f)
+
+index = {e["name"]: [e["col"], e["row"]] for e in meta["sprites"]}
+
+
+def _flat_s0(m):
+    sp = m.get("sprites", {})
+    if "any" in sp:
+        return [sp["any"]]
+    fl = sp.get("flat")
+    if isinstance(fl, dict):
+        v = fl.get("s0") or next(iter(fl.values()))
+        if v and isinstance(v[0], list):
+            v = v[0]
+        return v or []
+    if fl and isinstance(fl[0], list):
+        return fl[0]
+    return fl or []
+
+
+mats = []
+for m in meta["materials"]:
+    mats.append({
+        "key": m["key"], "id": m["id"], "name": m["name"], "color": m["color"], "walkable": m["walkable"],
+        "elevatable": bool(m.get("elevatable", False)), "flat": _flat_s0(m),
+    })
+_merge = ((meta.get("cover") or {}).get("pond") or {}).get("merge") or {}
+demo_meta = {
+    "index": index, "materials": mats, "objects": [o["name"] for o in meta["objects"]],
+    "heightStep": meta["heightStepWorld"], "maxLevel": len(meta["heightLevels"]) - 1,
+    "cols": meta["columns"], "rows": meta["rows"], "heightTint": meta.get("heightTint"),
+    "slopes": {"materials": meta["slope"]["materials"], "dirs": meta["slope"]["dirs"], "baseLevels": meta["slope"]["baseLevels"]},
+    "cover": {
+        "snowMaterials": meta["cover"]["snow"]["materials"], "pondMaterials": meta["cover"]["pond"]["materials"],
+        "states": meta["cover"]["states"], "snowObjectMap": meta["cover"]["snowObjects"]["map"], "snowObjects": meta["cover"]["snowObjects"]["sprites"],
+    },
+    "styles": meta.get("styles", {}), "merge": {"connectProbability": _merge.get("connectProbability", 0.68)}, "variants": meta.get("variants", {}),
+}
+
+# ---- HTML 文案 / 样式 ----
+head = must_replace(head, "<title>TACTICAL GRID // FUI</title>", "<title>TACTICAL GRID // BUILDINGS v1</title>")
+# 建筑页右栏紧凑样式
+BLD_CSS = """
+  /* ===== BUILDINGS v1 ===== */
+  #rightbar { padding: 7px 10px 2px; gap: 1px; }
+  #rightbar .kv { padding: 1px 0; }
+  #rightbar .panel-title { padding-bottom: 2px; margin-top: 1px; }
+  #rightbar .panel-title + .panel-title, #rightbar .kv + .panel-title,
+  #rightbar #minimap-wrap + .panel-title, #rightbar .build-grid + .panel-title,
+  #rightbar .build-ctrl + .panel-title, #rightbar .bld-stats + .panel-title { margin-top: 5px; }
+  #minimap-wrap { width: 78%; margin: 0 auto; }
+  .build-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; flex-shrink: 0; }
+  .build-item { display: flex; align-items: center; gap: 3px; padding: 2px 3px; min-width: 0; height: 34px;
+    background: rgba(0,229,255,0.035); border: 1px solid rgba(0,229,255,0.16); color: var(--fui-text);
+    font-family: inherit; cursor: pointer; text-align: left; transition: background .12s, border-color .12s, box-shadow .12s; }
+  .build-item:hover { background: rgba(0,229,255,0.10); border-color: rgba(0,229,255,0.5); }
+  .build-item.active { background: rgba(0,229,255,0.16); border-color: var(--fui-cyan);
+    box-shadow: inset 0 0 8px rgba(0,229,255,0.28), 0 0 6px rgba(0,229,255,0.25); }
+  .build-item .bi-ic { width: 30px; height: 30px; flex-shrink: 0; image-rendering: pixelated;
+    background: rgba(0,10,16,0.55); border: 1px solid rgba(0,229,255,0.14); }
+  .build-item .bi-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .build-item .bi-tx b { font-size: 9px; font-weight: 600; color: #d7f3f7; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; letter-spacing: 0.01em; }
+  .build-item .bi-tx i { font-style: normal; font-size: 7.5px; color: var(--fui-text-dim); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em; }
+  .build-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex-shrink: 0; margin-top: 2px; }
+  .build-ctrl .fui-btn { padding: 3px 2px; font-size: 8.5px; letter-spacing: 0.05em; }
+  .build-ctrl .fui-btn#btn-reset { grid-column: 1 / -1; }
+  .fui-btn.active { background: rgba(255,138,61,0.18); border-color: var(--fui-orange); color: var(--fui-orange);
+    box-shadow: 0 0 6px rgba(255,138,61,0.35); }
+  #build-mode-tag { color: var(--fui-orange); font-size: 8px; margin-left: auto; letter-spacing: 0.06em; }
+  .kv.bld-kv { flex-direction: column; align-items: flex-start; gap: 1px; padding: 2px 0 3px; }
+  .kv.bld-kv .k { font-size: 8px; letter-spacing: 0.12em; }
+  .kv.bld-kv .v { max-width: 100%; width: 100%; text-align: left; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bld-stats { display: flex; flex-direction: column; flex-shrink: 0; }
+  @media (max-width: 900px) {
+    #rightbar { padding: 5px 6px 4px; gap: 2px; }
+    #minimap-wrap { width: 100%; }
+    .build-item .bi-tx i { display: none; }
+    .kv.bld-kv .v { font-size: 9px; }
+  }
+  @media (max-width: 600px) {
+    .build-grid { grid-template-columns: 1fr; }
+    .build-item { height: 30px; }
+    .build-ctrl { grid-template-columns: 1fr; }
+    .build-ctrl .fui-btn#btn-reset { grid-column: auto; }
+    .kv.bld-kv .v { font-size: 9px; }
+    #topbar { padding: 0 8px; }
+    .brand { gap: 4px; }
+    .brand .glyph { font-size: 11px; }
+    .brand-name { font-size: 10.5px; letter-spacing: 0.08em; }
+    .top-readouts { gap: 6px; }
+    .ro { gap: 2px; }
+    .ro-k { font-size: 6.5px; letter-spacing: 0.04em; }
+    .ro-v { font-size: 9.5px; min-width: 0; }
+    #leftbar { padding: 5px 4px; }
+    .type-row { padding: 3px 3px; gap: 4px; }
+    .type-row .tname { white-space: nowrap; font-size: 8.5px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+    .type-row .tid { font-size: 7px; }
+    #bottombar .status { white-space: nowrap; overflow: hidden; min-width: 0; }
+    #ro-status { display: inline-block; vertical-align: bottom; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #bottombar .ver { white-space: nowrap; }
+    /* 手机端右栏读数：label/value 留间距、过长值折行右对齐，统计行改为上下两行卡片，避免串字 */
+    #rightbar .kv { gap: 5px; align-items: flex-start; }
+    #rightbar .kv .k { font-size: 8px; letter-spacing: 0.03em; flex-shrink: 0; line-height: 1.25; }
+    #rightbar .kv .v { font-size: 8.5px; min-width: 0; text-align: right; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+    .bld-stats .kv { flex-direction: column; gap: 1px; }
+    .bld-stats .kv .v { text-align: left; font-size: 9px; }
+    .kv.bld-kv .k { font-size: 7.5px; }
+    .kv.bld-kv .v { font-size: 8.5px; white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>"""
+head = must_replace(head, "</style>", BLD_CSS)
+head = must_replace(head, '<span class="brand-sub">// SECTOR-7G</span>', '<span class="brand-sub">// SECTOR-7G · BASE OPS</span>')
+head = must_replace(head, '<span class="tick"></span>TILE TYPES</div>', '<span class="tick"></span>MATERIALS</div>')
+
+# 整个右栏重建（保留 minimap canvas / 所有地形读数 id）
+bmeta_atlas = bmeta["atlas"]
+NEW_RIGHTBAR = f'''<aside id="rightbar" class="fui-panel">
+    <div class="panel-title"><span class="tick"></span>MINIMAP</div>
+    <div id="minimap-wrap">
+      <canvas id="minimap"></canvas>
+    </div>
+
+    <div class="panel-title"><span class="tick"></span>BUILD<span id="build-mode-tag"></span></div>
+    <div class="build-grid" id="build-grid"></div>
+    <div class="build-ctrl">
+      <button id="btn-state" class="fui-btn" title="切换全部建筑 intact / damaged">STATE · INTACT</button>
+      <button id="btn-demolish" class="fui-btn" title="拆除模式：点击建筑拆除（或直接右键建筑）">DEMOLISH</button>
+      <button id="btn-reset" class="fui-btn" title="恢复预置基地">RESET BASE</button>
+    </div>
+
+    <div class="bld-stats">
+      <div class="kv"><span class="k">BUILDINGS</span><span class="v" id="ro-buildings">--</span></div>
+      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
+    </div>
+
+    <div class="panel-title"><span class="tick"></span>MAP DATA</div>
+    <div class="kv"><span class="k">GRID</span><span class="v">256 × 192</span></div>
+    <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1 · 30/45°</span></div>
+    <div class="kv"><span class="k">TERRAIN</span><span class="v">{meta["columns"]}×{meta["rows"]} · {meta["spriteCount"]} SPR</span></div>
+    <div class="kv"><span class="k">BLD ATLAS</span><span class="v">{bmeta_atlas["width"]}×{bmeta_atlas["height"]} · {bmeta_atlas["spriteCount"]} SPR</span></div>
+    <div class="kv"><span class="k">FOOTPRINT</span><span class="v">128×64 / 256×128</span></div>
+
+    <div class="panel-title"><span class="tick"></span>TARGET</div>
+    <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
+    <div class="kv"><span class="k">ROW</span><span class="v" id="r-row">--</span></div>
+    <div class="kv"><span class="k">TYPE</span><span class="v" id="r-type">--</span></div>
+    <div class="kv"><span class="k">HEIGHT</span><span class="v" id="r-walk">--</span></div>
+    <div class="kv"><span class="k">OBJECTS</span><span class="v" id="r-obj">--</span></div>
+    <div class="kv bld-kv"><span class="k">BUILDING</span><span class="v" id="r-bld">--</span></div>
+    <div class="kv bld-kv"><span class="k">STATE</span><span class="v" id="r-bldstate">--</span></div>
+    <div class="kv bld-kv"><span class="k">FOOTPRINT</span><span class="v" id="r-bldfp">--</span></div>
+  </aside>'''
+head, n_sub = re.subn(r'<aside id="rightbar" class="fui-panel">.*?</aside>', lambda m: NEW_RIGHTBAR, head, count=1, flags=re.S)
+if n_sub != 1:
+    raise SystemExit("build_buildings_html: rightbar block not found")
+
+head = must_replace(
+    head,
+    '<span class="status"><i class="pulse"></i>SYSTEM READY</span>',
+    '<span class="status"><i class="pulse"></i><span id="ro-status">SYSTEM READY</span></span>',
+)
+head = must_replace(head, '<span class="ver">BUILD 0.5.2</span>', '<span class="ver">BUILD 2.0.0</span>')
+head = must_replace(
+    head,
+    '<span class="hint">EDGE · SCROLL　　R · RESET　　F · FULLSCREEN</span>',
+    '<span class="hint">EDGE · SCROLL　　R · RESET VIEW　　F · FULLSCREEN　　CLICK · PLACE　　RMB · DEMOLISH　　ESC · CANCEL</span>',
+)
+
+# ---- 脚本合并：demo_script.js（注入地形 meta）+ buildings_ext.js ----
+with open(os.path.join(ROOT, "tools", "demo_script.js"), encoding="utf-8") as f:
+    script = f.read()
+if "__ATLAS_META__" not in script:
+    raise SystemExit("demo_script.js missing __ATLAS_META__ placeholder")
+script = script.replace("__ATLAS_META__", json.dumps(demo_meta, separators=(",", ":"), ensure_ascii=False))
+with open(os.path.join(ROOT, "tools", "buildings_ext.js"), encoding="utf-8") as f:
+    ext = f.read()
+
+importmap = '''<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+'''
+
+out = (
+    head
+    + '<script>window.__ATLAS_URL__ = "data:image/png;base64,' + terrain_b64 + '";</script>\n'
+    + '<script>window.__BUILDING_META__ = ' + json.dumps(bmeta, separators=(",", ":"), ensure_ascii=False) + ';</script>\n'
+    + '<script>window.__BUILDINGS_ATLAS_URL__ = "data:image/png;base64,' + bld_b64 + '";</script>\n'
+    + importmap
+    + '<script type="module">\n'
+    + script
+    + "\n/* ===== buildings extension ===== */\n"
+    + ext
+    + "\n</script>\n</body>\n</html>\n"
+)
+with open(OUT, "w", encoding="utf-8") as f:
+    f.write(out)
+print("wrote", OUT, len(out), "bytes; terrain sprites:", len(index), "; building sprites:", bmeta_atlas["spriteCount"], "; building atlas:", bmeta_atlas["width"], "x", bmeta_atlas["height"])

@@ -1,0 +1,159 @@
+{
+ "suite": "offline_check_fusion_v1",
+ "time": "2026-12-21 14:19:47",
+ "passed": 30,
+ "total": 30,
+ "failed": [],
+ "items": [
+  {
+   "id": "T01.artifacts_exist",
+   "ok": true,
+   "detail": "atlas/labeled/previews/ply2d present"
+  },
+  {
+   "id": "T02.png_rgba",
+   "ok": true,
+   "detail": "mode=RGBA"
+  },
+  {
+   "id": "T02.png_dims",
+   "ok": true,
+   "detail": "png=1040x392 json=1040x392"
+  },
+  {
+   "id": "T02.md5_matches",
+   "ok": true,
+   "detail": "file=a64302c2d0ebe53bca01d680c42aa4b5 json=a64302c2d0ebe53bca01d680c42aa4b5"
+  },
+  {
+   "id": "T03.meta_projection",
+   "ok": true,
+   "detail": "version=1.0.0 name=TACTICAL GRID // FUSION proj=isometric-2:1"
+  },
+  {
+   "id": "T03.scale_2x",
+   "ok": true,
+   "detail": "scale=2"
+  },
+  {
+   "id": "T03.world_per_atlas_px",
+   "ok": true,
+   "detail": "0.01104854"
+  },
+  {
+   "id": "T03.shading_convention",
+   "ok": true,
+   "detail": "top=1.13 SW=0.84 SE=0.6 shadow=True"
+  },
+  {
+   "id": "T04.categories",
+   "ok": true,
+   "detail": "['power']"
+  },
+  {
+   "id": "T04.sprite_count",
+   "ok": true,
+   "detail": "sprites=8"
+  },
+  {
+   "id": "T04.type_list_exact",
+   "ok": true,
+   "detail": "['fusion_ring', 'fusion_titan']"
+  },
+  {
+   "id": "T04.every_type_has_4_states",
+   "ok": true,
+   "detail": "2 types x 4 states = 8; bad=[]"
+  },
+  {
+   "id": "T04.ids_unique",
+   "ok": true,
+   "detail": "8 ids"
+  },
+  {
+   "id": "T04.required_fields",
+   "ok": true,
+   "detail": "[] empty=[]"
+  },
+  {
+   "id": "T05.rects_inside_atlas",
+   "ok": true,
+   "detail": "8 rects"
+  },
+  {
+   "id": "T05.rects_no_overlap",
+   "ok": true,
+   "detail": "overlaps=[]"
+  },
+  {
+   "id": "T05.rect_padding_ge_4",
+   "ok": true,
+   "detail": "min horizontal gap=4px"
+  },
+  {
+   "id": "T05.geometry_anchor_footprint",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "T06.non_empty_coverage",
+   "ok": true,
+   "detail": "min cover=0.485; bad=[]"
+  },
+  {
+   "id": "T06.localBBox_tight",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "T06.alpha_union_consistent",
+   "ok": true,
+   "detail": "alpha px outside rects=0"
+  },
+  {
+   "id": "T07.intact_vs_damaged_distinct",
+   "ok": true,
+   "detail": "diff>=20% intact~L3; L1/L2/L3 pairwise>2%; bad=[]"
+  },
+  {
+   "id": "T07.damaged_darker_and_warm",
+   "ok": true,
+   "detail": "damaged darker + fire>intact + ice>15%; bad=[]"
+  },
+  {
+   "id": "T07.damaged_dark_core",
+   "ok": true,
+   "detail": "dark neutral px>=5%; bad=[]"
+  },
+  {
+   "id": "T08.labeled_png",
+   "ok": true,
+   "detail": "(968, 1288) RGB"
+  },
+  {
+   "id": "T08.preview_1x",
+   "ok": true,
+   "detail": "(1040, 392) RGB"
+  },
+  {
+   "id": "T08.preview_2x",
+   "ok": true,
+   "detail": "(2080, 784) RGB"
+  },
+  {
+   "id": "T09.ply2d_stacks",
+   "ok": true,
+   "detail": "8 stacks; bad=[]"
+  },
+  {
+   "id": "T10.legacy_artifacts_untouched",
+   "ok": true,
+   "detail": "v6 + buildings v1 + zips md5 unchanged"
+  },
+  {
+   "id": "T11.source_archives_present",
+   "ok": true,
+   "detail": "ring/titan source html archived"
+  }
+ ]
+}

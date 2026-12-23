@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+concept_ai_v3/units/anim/printer_frames*/
+concept_ai_v3/units/anim/grasp_frames/
+concept_ai_v3/units/anim/vehicle_frames/
+*.log

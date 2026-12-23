@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 96,
+    "l": 42,
+    "h": 54
+  },
+  "center": [
+    47.5,
+    20.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "body",
+      "w": 78,
+      "l": 33,
+      "h": 39,
+      "offset": [
+        11.0,
+        4.0,
+        8.0
+      ],
+      "pivot": [
+        48.0,
+        20.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "body_slices.png",
+      "voxels": 50757,
+      "normals": "body_normals.png",
+      "emissive": "body_emissive.png",
+      "materials": "body_materials.png"
+    },
+    {
+      "name": "wheel_front_l",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        62.0,
+        5.0,
+        0.0
+      ],
+      "pivot": [
+        70.0,
+        7.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_front_l_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_front_l_normals.png",
+      "emissive": "wheel_front_l_emissive.png",
+      "materials": "wheel_front_l_materials.png"
+    },
+    {
+      "name": "wheel_front_r",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        62.0,
+        30.0,
+        0.0
+      ],
+      "pivot": [
+        70.0,
+        32.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_front_r_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_front_r_normals.png",
+      "emissive": "wheel_front_r_emissive.png",
+      "materials": "wheel_front_r_materials.png"
+    },
+    {
+      "name": "wheel_mid_l",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        39.0,
+        5.0,
+        0.0
+      ],
+      "pivot": [
+        47.0,
+        7.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_mid_l_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_mid_l_normals.png",
+      "emissive": "wheel_mid_l_emissive.png",
+      "materials": "wheel_mid_l_materials.png"
+    },
+    {
+      "name": "wheel_mid_r",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        39.0,
+        30.0,
+        0.0
+      ],
+      "pivot": [
+        47.0,
+        32.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_mid_r_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_mid_r_normals.png",
+      "emissive": "wheel_mid_r_emissive.png",
+      "materials": "wheel_mid_r_materials.png"
+    },
+    {
+      "name": "wheel_rear_l",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        16.0,
+        5.0,
+        0.0
+      ],
+      "pivot": [
+        24.0,
+        7.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_rear_l_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_rear_l_normals.png",
+      "emissive": "wheel_rear_l_emissive.png",
+      "materials": "wheel_rear_l_materials.png"
+    },
+    {
+      "name": "wheel_rear_r",
+      "w": 17,
+      "l": 6,
+      "h": 18,
+      "offset": [
+        16.0,
+        30.0,
+        0.0
+      ],
+      "pivot": [
+        24.0,
+        32.5,
+        8.5
+      ],
+      "axis": "y",
+      "slices": "wheel_rear_r_slices.png",
+      "voxels": 1404,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_rear_r_normals.png",
+      "emissive": "wheel_rear_r_emissive.png",
+      "materials": "wheel_rear_r_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 3042,
+    "height": 69,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "body": {
+        "y": 0,
+        "w": 78,
+        "l": 33,
+        "h": 39
+      },
+      "wheel_front_l": {
+        "y": 33,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      },
+      "wheel_front_r": {
+        "y": 39,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      },
+      "wheel_mid_l": {
+        "y": 45,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      },
+      "wheel_mid_r": {
+        "y": 51,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      },
+      "wheel_rear_l": {
+        "y": 57,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      },
+      "wheel_rear_r": {
+        "y": 63,
+        "w": 17,
+        "l": 6,
+        "h": 18
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

@@ -1,0 +1,5446 @@
+{
+ "name": "XENO TERRAIN atlas",
+ "version": "2.0.0",
+ "themes": {
+  "alien": {
+   "zh": "异星 · 生物荧光",
+   "mats": [
+    "xmoss",
+    "xash",
+    "xcrys",
+    "xsand",
+    "xbio",
+    "xice"
+   ]
+  },
+  "barren": {
+   "zh": "荒芜异星",
+   "mats": [
+    "xrock",
+    "xdust",
+    "xrust",
+    "xbone",
+    "xslag",
+    "xice"
+   ]
+  }
+ },
+ "model": "平地(材质×4变体) + 柱体(材质×LV1..5) + 水体(xacid/xwater 各4帧) + 物件 + 岸线过渡(11材质×4边 陆地侧 / 水侧 foam+ice ×4边)；v6 投影契约：菱形 64×32 逻辑 / 128×64 图集，单元格 64×144 / 128×288，锚点 (64,256)，LV 抬升 32 图集 px",
+ "size": [
+  1024,
+  6336
+ ],
+ "cell": [
+  128,
+  288
+ ],
+ "anchor": [
+  64,
+  256
+ ],
+ "diamond": [
+  128,
+  64
+ ],
+ "cols": 8,
+ "rows": 22,
+ "count": 173,
+ "liftPerLevel": [
+  0,
+  32,
+  64,
+  96,
+  128,
+  160
+ ],
+ "heightTint": [
+  1.0,
+  1.05,
+  1.1,
+  1.15,
+  1.21,
+  1.28
+ ],
+ "image": "alien_atlas.png",
+ "glowImage": "alien_atlas_glow.png",
+ "materials": {
+  "xmoss": {
+   "zh": "紫苔原",
+   "en": "XENO MOSS",
+   "desc": "紫靛色异星苔原：发光青苔簇 + 粉色孢子花 + 淡紫浮游孢子点",
+   "flats": [
+    "xmoss_v0",
+    "xmoss_v1",
+    "xmoss_v2",
+    "xmoss_v3"
+   ],
+   "columns": [
+    "xmoss_h1",
+    "xmoss_h2",
+    "xmoss_h3",
+    "xmoss_h4",
+    "xmoss_h5"
+   ]
+  },
+  "xash": {
+   "zh": "灰烬壳",
+   "en": "ASH CRUST",
+   "desc": "火山灰结壳：冷灰玄武岩壳夹熔岩裂纹（余烬发光）+ 浮石粉尘",
+   "flats": [
+    "xash_v0",
+    "xash_v1",
+    "xash_v2",
+    "xash_v3"
+   ],
+   "columns": [
+    "xash_h1",
+    "xash_h2",
+    "xash_h3",
+    "xash_h4",
+    "xash_h5"
+   ]
+  },
+  "xcrys": {
+   "zh": "晶岩地",
+   "en": "CRYSTAL BED",
+   "desc": "暗紫晶岩基岩：棱面碎块 + 青/紫晶簇碎屑（晶芯发光）",
+   "flats": [
+    "xcrys_v0",
+    "xcrys_v1",
+    "xcrys_v2",
+    "xcrys_v3"
+   ],
+   "columns": [
+    "xcrys_h1",
+    "xcrys_h2",
+    "xcrys_h3",
+    "xcrys_h4",
+    "xcrys_h5"
+   ]
+  },
+  "xsand": {
+   "zh": "赤砂",
+   "en": "RUST SAND",
+   "desc": "赭红赤砂：风成波纹 + 青绿矿砂粒 + 深色砾石与玻璃珠反光",
+   "flats": [
+    "xsand_v0",
+    "xsand_v1",
+    "xsand_v2",
+    "xsand_v3"
+   ],
+   "columns": [
+    "xsand_h1",
+    "xsand_h2",
+    "xsand_h3",
+    "xsand_h4",
+    "xsand_h5"
+   ]
+  },
+  "xbio": {
+   "zh": "菌毯",
+   "en": "MYCO MAT",
+   "desc": "青蓝色菌毯：膜胞格纹 + 发光脉络与荧光囊（粉/琥珀/青）",
+   "flats": [
+    "xbio_v0",
+    "xbio_v1",
+    "xbio_v2",
+    "xbio_v3"
+   ],
+   "columns": [
+    "xbio_h1",
+    "xbio_h2",
+    "xbio_h3",
+    "xbio_h4",
+    "xbio_h5"
+   ]
+  },
+  "xice": {
+   "zh": "冰层",
+   "en": "GLACIER ICE",
+   "desc": "蓝白冰盖：冰裂纹与雪斑 + 冰下气泡 + 晶面反光（夜间弱荧光）",
+   "flats": [
+    "xice_v0",
+    "xice_v1",
+    "xice_v2",
+    "xice_v3"
+   ],
+   "columns": [
+    "xice_h1",
+    "xice_h2",
+    "xice_h3",
+    "xice_h4",
+    "xice_h5"
+   ]
+  },
+  "xrock": {
+   "zh": "风蚀岩漠",
+   "en": "WIND-CUT ROCK",
+   "desc": "风蚀岩漠：层状砂岩 + 斜向风蚀沟槽 + 裂缝与砾石",
+   "flats": [
+    "xrock_v0",
+    "xrock_v1",
+    "xrock_v2",
+    "xrock_v3"
+   ],
+   "columns": [
+    "xrock_h1",
+    "xrock_h2",
+    "xrock_h3",
+    "xrock_h4",
+    "xrock_h5"
+   ]
+  },
+  "xdust": {
+   "zh": "尘漠",
+   "en": "DUST FLAT",
+   "desc": "尘漠：浅赭色粉尘波纹 + 砾石 + 碎骨屑 + 干裂细纹",
+   "flats": [
+    "xdust_v0",
+    "xdust_v1",
+    "xdust_v2",
+    "xdust_v3"
+   ],
+   "columns": [
+    "xdust_h1",
+    "xdust_h2",
+    "xdust_h3",
+    "xdust_h4",
+    "xdust_h5"
+   ]
+  },
+  "xrust": {
+   "zh": "锈壤",
+   "en": "RUST SOIL",
+   "desc": "锈壤：暗红锈土干裂网格 + 亮锈斑 + 暗铁粒",
+   "flats": [
+    "xrust_v0",
+    "xrust_v1",
+    "xrust_v2",
+    "xrust_v3"
+   ],
+   "columns": [
+    "xrust_h1",
+    "xrust_h2",
+    "xrust_h3",
+    "xrust_h4",
+    "xrust_h5"
+   ]
+  },
+  "xbone": {
+   "zh": "骨原",
+   "en": "BONE BARRENS",
+   "desc": "骨原：钙质骨白硬壳 + 骨片碎屑 + 干裂与小孔洞",
+   "flats": [
+    "xbone_v0",
+    "xbone_v1",
+    "xbone_v2",
+    "xbone_v3"
+   ],
+   "columns": [
+    "xbone_h1",
+    "xbone_h2",
+    "xbone_h3",
+    "xbone_h4",
+    "xbone_h5"
+   ]
+  },
+  "xslag": {
+   "zh": "熔渣地",
+   "en": "SLAG GLASS",
+   "desc": "熔渣地：黑玻璃质棱面 + 余烬裂纹（发光）+ 玻璃渣亮点",
+   "flats": [
+    "xslag_v0",
+    "xslag_v1",
+    "xslag_v2",
+    "xslag_v3"
+   ],
+   "columns": [
+    "xslag_h1",
+    "xslag_h2",
+    "xslag_h3",
+    "xslag_h4",
+    "xslag_h5"
+   ]
+  }
+ },
+ "liquid": {
+  "xacid": {
+   "zh": "酸液池",
+   "frames": [
+    "xacid_f0",
+    "xacid_f1",
+    "xacid_f2",
+    "xacid_f3"
+   ],
+   "fps": 6
+  },
+  "xwater": {
+   "zh": "异星水体",
+   "frames": [
+    "xwater_f0",
+    "xwater_f1",
+    "xwater_f2",
+    "xwater_f3"
+   ],
+   "fps": 6
+  }
+ },
+ "objects": [
+  {
+   "name": "crystal_s",
+   "zh": "小晶簇",
+   "kind": "rock",
+   "desc": "3 根青/紫小晶柱，晶芯发光"
+  },
+  {
+   "name": "crystal_l",
+   "zh": "晶柱群",
+   "kind": "rock",
+   "desc": "5 根高晶柱簇（最高 64px），晶芯发光 + 浮空辉点"
+  },
+  {
+   "name": "shroom_a",
+   "zh": "发光菇",
+   "kind": "tree",
+   "desc": "3 朵青/紫发光小蘑菇，菌盖斑点发光"
+  },
+  {
+   "name": "shroom_b",
+   "zh": "巨菇树",
+   "kind": "tree",
+   "desc": "粗菌柄 + 洋红大菌盖的巨菇，青色发光斑"
+  },
+  {
+   "name": "tendril",
+   "zh": "卷须",
+   "kind": "plant",
+   "desc": "3 根螺旋卷须，吸盘与顶端发光球"
+  },
+  {
+   "name": "pod",
+   "zh": "孢子荚",
+   "kind": "plant",
+   "desc": "3 枚半埋孢子荚（琥珀/青绿），发光裂缝"
+  },
+  {
+   "name": "obelisk",
+   "zh": "异星碑",
+   "kind": "ruin",
+   "desc": "斜立黑曜石碑，青/粉发光符文与裂纹"
+  },
+  {
+   "name": "spore_grass",
+   "zh": "孢草簇",
+   "kind": "plant",
+   "desc": "8 根细茎 + 发光孢球（粉/青/琥珀）"
+  },
+  {
+   "name": "hoodoo",
+   "zh": "风蚀石柱",
+   "kind": "rock",
+   "desc": "层理帽岩石柱（蘑菇岩）+ 风蚀底座碎石"
+  },
+  {
+   "name": "spire",
+   "zh": "尖岩",
+   "kind": "rock",
+   "desc": "四根斜刺尖岩簇，最高 74px"
+  },
+  {
+   "name": "ribcage",
+   "zh": "巨兽肋骨",
+   "kind": "ruin",
+   "desc": "半埋巨兽骨架：脊柱骨节 + 五对肋骨弧"
+  },
+  {
+   "name": "skull",
+   "zh": "角兽颅骨",
+   "kind": "ruin",
+   "desc": "带双弯角的巨兽颅骨，黑眼窝与牙列"
+  },
+  {
+   "name": "deadtree",
+   "zh": "枯树",
+   "kind": "tree",
+   "desc": "扭曲枯树，九支裸枝分叉"
+  },
+  {
+   "name": "drybush",
+   "zh": "风滚枯灌",
+   "kind": "plant",
+   "desc": "枯黄枝团（风滚草）+ 散落枯枝"
+  },
+  {
+   "name": "wreck",
+   "zh": "坠毁残骸",
+   "kind": "ruin",
+   "desc": "斜插船壳板（橙警示条）+ 破口 + 断支架与碎块"
+  },
+  {
+   "name": "boneheap",
+   "zh": "碎骨堆",
+   "kind": "ruin",
+   "desc": "交叉长骨 + 半埋肋骨弧 + 骨片"
+  },
+  {
+   "name": "ice_spike",
+   "zh": "冰锥簇",
+   "kind": "rock",
+   "desc": "五根蓝白冰锥（尖端亮点）"
+  },
+  {
+   "name": "ice_boulder",
+   "zh": "覆雪冰岩",
+   "kind": "rock",
+   "desc": "深蓝冰岩 + 雪帽 + 冰锥"
+  },
+  {
+   "name": "frozen_shrub",
+   "zh": "冻棘丛",
+   "kind": "plant",
+   "desc": "冰裹枯枝 + 枝梢冰珠 + 雪堆"
+  }
+ ],
+ "shores": {
+  "xmoss": {
+   "zh": "紫苔原岸线",
+   "kind": "moss",
+   "edges": {
+    "nw": "xmoss_sh_nw",
+    "ne": "xmoss_sh_ne",
+    "sw": "xmoss_sh_sw",
+    "se": "xmoss_sh_se"
+   }
+  },
+  "xash": {
+   "zh": "灰烬壳岸线",
+   "kind": "ash",
+   "edges": {
+    "nw": "xash_sh_nw",
+    "ne": "xash_sh_ne",
+    "sw": "xash_sh_sw",
+    "se": "xash_sh_se"
+   }
+  },
+  "xcrys": {
+   "zh": "晶岩地岸线",
+   "kind": "crys",
+   "edges": {
+    "nw": "xcrys_sh_nw",
+    "ne": "xcrys_sh_ne",
+    "sw": "xcrys_sh_sw",
+    "se": "xcrys_sh_se"
+   }
+  },
+  "xsand": {
+   "zh": "赤砂岸线",
+   "kind": "sand",
+   "edges": {
+    "nw": "xsand_sh_nw",
+    "ne": "xsand_sh_ne",
+    "sw": "xsand_sh_sw",
+    "se": "xsand_sh_se"
+   }
+  },
+  "xbio": {
+   "zh": "菌毯岸线",
+   "kind": "bio",
+   "edges": {
+    "nw": "xbio_sh_nw",
+    "ne": "xbio_sh_ne",
+    "sw": "xbio_sh_sw",
+    "se": "xbio_sh_se"
+   }
+  },
+  "xice": {
+   "zh": "冰层岸线",
+   "kind": "ice",
+   "edges": {
+    "nw": "xice_sh_nw",
+    "ne": "xice_sh_ne",
+    "sw": "xice_sh_sw",
+    "se": "xice_sh_se"
+   }
+  },
+  "xrock": {
+   "zh": "风蚀岩漠岸线",
+   "kind": "pebble",
+   "edges": {
+    "nw": "xrock_sh_nw",
+    "ne": "xrock_sh_ne",
+    "sw": "xrock_sh_sw",
+    "se": "xrock_sh_se"
+   }
+  },
+  "xdust": {
+   "zh": "尘漠岸线",
+   "kind": "dust",
+   "edges": {
+    "nw": "xdust_sh_nw",
+    "ne": "xdust_sh_ne",
+    "sw": "xdust_sh_sw",
+    "se": "xdust_sh_se"
+   }
+  },
+  "xrust": {
+   "zh": "锈壤岸线",
+   "kind": "rust",
+   "edges": {
+    "nw": "xrust_sh_nw",
+    "ne": "xrust_sh_ne",
+    "sw": "xrust_sh_sw",
+    "se": "xrust_sh_se"
+   }
+  },
+  "xbone": {
+   "zh": "骨原岸线",
+   "kind": "bone",
+   "edges": {
+    "nw": "xbone_sh_nw",
+    "ne": "xbone_sh_ne",
+    "sw": "xbone_sh_sw",
+    "se": "xbone_sh_se"
+   }
+  },
+  "xslag": {
+   "zh": "熔渣地岸线",
+   "kind": "slag",
+   "edges": {
+    "nw": "xslag_sh_nw",
+    "ne": "xslag_sh_ne",
+    "sw": "xslag_sh_sw",
+    "se": "xslag_sh_se"
+   }
+  }
+ },
+ "waterEdges": {
+  "foam": {
+   "nw": "xwater_foam_nw",
+   "ne": "xwater_foam_ne",
+   "sw": "xwater_foam_sw",
+   "se": "xwater_foam_se"
+  },
+  "ice": {
+   "nw": "xwater_ice_nw",
+   "ne": "xwater_ice_ne",
+   "sw": "xwater_ice_sw",
+   "se": "xwater_ice_se"
+  }
+ },
+ "edgeNames": [
+  "nw",
+  "ne",
+  "sw",
+  "se"
+ ],
+ "sections": [
+  "异星平地",
+  "异星柱体",
+  "荒芜平地",
+  "荒芜柱体",
+  "冰层",
+  "水体",
+  "异星物件",
+  "荒芜物件",
+  "冰层物件",
+  "岸线过渡"
+ ],
+ "tiles": [
+  {
+   "name": "xmoss_v0",
+   "kind": "flat",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原 · 纹样 A",
+   "section": "异星平地",
+   "col": 0,
+   "row": 0,
+   "cell": [
+    0,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    256
+   ],
+   "footprint": [
+    0,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_v1",
+   "kind": "flat",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 1,
+   "zh": "紫苔原",
+   "desc": "紫苔原 · 纹样 B",
+   "section": "异星平地",
+   "col": 1,
+   "row": 0,
+   "cell": [
+    128,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    256
+   ],
+   "footprint": [
+    128,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_v2",
+   "kind": "flat",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 2,
+   "zh": "紫苔原",
+   "desc": "紫苔原 · 纹样 C",
+   "section": "异星平地",
+   "col": 2,
+   "row": 0,
+   "cell": [
+    256,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    256
+   ],
+   "footprint": [
+    256,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_v3",
+   "kind": "flat",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 3,
+   "zh": "紫苔原",
+   "desc": "紫苔原 · 纹样 D",
+   "section": "异星平地",
+   "col": 3,
+   "row": 0,
+   "cell": [
+    384,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    256
+   ],
+   "footprint": [
+    384,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_v0",
+   "kind": "flat",
+   "material": "xash",
+   "level": 0,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳 · 纹样 A",
+   "section": "异星平地",
+   "col": 4,
+   "row": 0,
+   "cell": [
+    512,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    256
+   ],
+   "footprint": [
+    512,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_v1",
+   "kind": "flat",
+   "material": "xash",
+   "level": 0,
+   "variant": 1,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳 · 纹样 B",
+   "section": "异星平地",
+   "col": 5,
+   "row": 0,
+   "cell": [
+    640,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    256
+   ],
+   "footprint": [
+    640,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_v2",
+   "kind": "flat",
+   "material": "xash",
+   "level": 0,
+   "variant": 2,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳 · 纹样 C",
+   "section": "异星平地",
+   "col": 6,
+   "row": 0,
+   "cell": [
+    768,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    256
+   ],
+   "footprint": [
+    768,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_v3",
+   "kind": "flat",
+   "material": "xash",
+   "level": 0,
+   "variant": 3,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳 · 纹样 D",
+   "section": "异星平地",
+   "col": 7,
+   "row": 0,
+   "cell": [
+    896,
+    0,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    256
+   ],
+   "footprint": [
+    896,
+    224,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_v0",
+   "kind": "flat",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地 · 纹样 A",
+   "section": "异星平地",
+   "col": 0,
+   "row": 1,
+   "cell": [
+    0,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    544
+   ],
+   "footprint": [
+    0,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_v1",
+   "kind": "flat",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 1,
+   "zh": "晶岩地",
+   "desc": "晶岩地 · 纹样 B",
+   "section": "异星平地",
+   "col": 1,
+   "row": 1,
+   "cell": [
+    128,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    544
+   ],
+   "footprint": [
+    128,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_v2",
+   "kind": "flat",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 2,
+   "zh": "晶岩地",
+   "desc": "晶岩地 · 纹样 C",
+   "section": "异星平地",
+   "col": 2,
+   "row": 1,
+   "cell": [
+    256,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    544
+   ],
+   "footprint": [
+    256,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_v3",
+   "kind": "flat",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 3,
+   "zh": "晶岩地",
+   "desc": "晶岩地 · 纹样 D",
+   "section": "异星平地",
+   "col": 3,
+   "row": 1,
+   "cell": [
+    384,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    544
+   ],
+   "footprint": [
+    384,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xsand_v0",
+   "kind": "flat",
+   "material": "xsand",
+   "level": 0,
+   "variant": 0,
+   "zh": "赤砂",
+   "desc": "赤砂 · 纹样 A",
+   "section": "异星平地",
+   "col": 4,
+   "row": 1,
+   "cell": [
+    512,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    544
+   ],
+   "footprint": [
+    512,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xsand_v1",
+   "kind": "flat",
+   "material": "xsand",
+   "level": 0,
+   "variant": 1,
+   "zh": "赤砂",
+   "desc": "赤砂 · 纹样 B",
+   "section": "异星平地",
+   "col": 5,
+   "row": 1,
+   "cell": [
+    640,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    544
+   ],
+   "footprint": [
+    640,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xsand_v2",
+   "kind": "flat",
+   "material": "xsand",
+   "level": 0,
+   "variant": 2,
+   "zh": "赤砂",
+   "desc": "赤砂 · 纹样 C",
+   "section": "异星平地",
+   "col": 6,
+   "row": 1,
+   "cell": [
+    768,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    544
+   ],
+   "footprint": [
+    768,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xsand_v3",
+   "kind": "flat",
+   "material": "xsand",
+   "level": 0,
+   "variant": 3,
+   "zh": "赤砂",
+   "desc": "赤砂 · 纹样 D",
+   "section": "异星平地",
+   "col": 7,
+   "row": 1,
+   "cell": [
+    896,
+    288,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    544
+   ],
+   "footprint": [
+    896,
+    512,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_v0",
+   "kind": "flat",
+   "material": "xbio",
+   "level": 0,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯 · 纹样 A",
+   "section": "异星平地",
+   "col": 0,
+   "row": 2,
+   "cell": [
+    0,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    832
+   ],
+   "footprint": [
+    0,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_v1",
+   "kind": "flat",
+   "material": "xbio",
+   "level": 0,
+   "variant": 1,
+   "zh": "菌毯",
+   "desc": "菌毯 · 纹样 B",
+   "section": "异星平地",
+   "col": 1,
+   "row": 2,
+   "cell": [
+    128,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    832
+   ],
+   "footprint": [
+    128,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_v2",
+   "kind": "flat",
+   "material": "xbio",
+   "level": 0,
+   "variant": 2,
+   "zh": "菌毯",
+   "desc": "菌毯 · 纹样 C",
+   "section": "异星平地",
+   "col": 2,
+   "row": 2,
+   "cell": [
+    256,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    832
+   ],
+   "footprint": [
+    256,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_v3",
+   "kind": "flat",
+   "material": "xbio",
+   "level": 0,
+   "variant": 3,
+   "zh": "菌毯",
+   "desc": "菌毯 · 纹样 D",
+   "section": "异星平地",
+   "col": 3,
+   "row": 2,
+   "cell": [
+    384,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    832
+   ],
+   "footprint": [
+    384,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_h1",
+   "kind": "column",
+   "material": "xmoss",
+   "level": 1,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原台地 LV1",
+   "section": "异星柱体",
+   "col": 4,
+   "row": 2,
+   "cell": [
+    512,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    832
+   ],
+   "footprint": [
+    512,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_h2",
+   "kind": "column",
+   "material": "xmoss",
+   "level": 2,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原台地 LV2",
+   "section": "异星柱体",
+   "col": 5,
+   "row": 2,
+   "cell": [
+    640,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    832
+   ],
+   "footprint": [
+    640,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_h3",
+   "kind": "column",
+   "material": "xmoss",
+   "level": 3,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原台地 LV3",
+   "section": "异星柱体",
+   "col": 6,
+   "row": 2,
+   "cell": [
+    768,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    832
+   ],
+   "footprint": [
+    768,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_h4",
+   "kind": "column",
+   "material": "xmoss",
+   "level": 4,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原台地 LV4",
+   "section": "异星柱体",
+   "col": 7,
+   "row": 2,
+   "cell": [
+    896,
+    576,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    832
+   ],
+   "footprint": [
+    896,
+    800,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_h5",
+   "kind": "column",
+   "material": "xmoss",
+   "level": 5,
+   "variant": 0,
+   "zh": "紫苔原",
+   "desc": "紫苔原台地 LV5",
+   "section": "异星柱体",
+   "col": 0,
+   "row": 3,
+   "cell": [
+    0,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    1120
+   ],
+   "footprint": [
+    0,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_h1",
+   "kind": "column",
+   "material": "xash",
+   "level": 1,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳台地 LV1",
+   "section": "异星柱体",
+   "col": 1,
+   "row": 3,
+   "cell": [
+    128,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    1120
+   ],
+   "footprint": [
+    128,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_h2",
+   "kind": "column",
+   "material": "xash",
+   "level": 2,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳台地 LV2",
+   "section": "异星柱体",
+   "col": 2,
+   "row": 3,
+   "cell": [
+    256,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    1120
+   ],
+   "footprint": [
+    256,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_h3",
+   "kind": "column",
+   "material": "xash",
+   "level": 3,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳台地 LV3",
+   "section": "异星柱体",
+   "col": 3,
+   "row": 3,
+   "cell": [
+    384,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    1120
+   ],
+   "footprint": [
+    384,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_h4",
+   "kind": "column",
+   "material": "xash",
+   "level": 4,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳台地 LV4",
+   "section": "异星柱体",
+   "col": 4,
+   "row": 3,
+   "cell": [
+    512,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    1120
+   ],
+   "footprint": [
+    512,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xash_h5",
+   "kind": "column",
+   "material": "xash",
+   "level": 5,
+   "variant": 0,
+   "zh": "灰烬壳",
+   "desc": "灰烬壳台地 LV5",
+   "section": "异星柱体",
+   "col": 5,
+   "row": 3,
+   "cell": [
+    640,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    1120
+   ],
+   "footprint": [
+    640,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_h1",
+   "kind": "column",
+   "material": "xcrys",
+   "level": 1,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地台地 LV1",
+   "section": "异星柱体",
+   "col": 6,
+   "row": 3,
+   "cell": [
+    768,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    1120
+   ],
+   "footprint": [
+    768,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_h2",
+   "kind": "column",
+   "material": "xcrys",
+   "level": 2,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地台地 LV2",
+   "section": "异星柱体",
+   "col": 7,
+   "row": 3,
+   "cell": [
+    896,
+    864,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    1120
+   ],
+   "footprint": [
+    896,
+    1088,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_h3",
+   "kind": "column",
+   "material": "xcrys",
+   "level": 3,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地台地 LV3",
+   "section": "异星柱体",
+   "col": 0,
+   "row": 4,
+   "cell": [
+    0,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    1408
+   ],
+   "footprint": [
+    0,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_h4",
+   "kind": "column",
+   "material": "xcrys",
+   "level": 4,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地台地 LV4",
+   "section": "异星柱体",
+   "col": 1,
+   "row": 4,
+   "cell": [
+    128,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    1408
+   ],
+   "footprint": [
+    128,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xcrys_h5",
+   "kind": "column",
+   "material": "xcrys",
+   "level": 5,
+   "variant": 0,
+   "zh": "晶岩地",
+   "desc": "晶岩地台地 LV5",
+   "section": "异星柱体",
+   "col": 2,
+   "row": 4,
+   "cell": [
+    256,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    1408
+   ],
+   "footprint": [
+    256,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_h1",
+   "kind": "column",
+   "material": "xbio",
+   "level": 1,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯台地 LV1",
+   "section": "异星柱体",
+   "col": 3,
+   "row": 4,
+   "cell": [
+    384,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    1408
+   ],
+   "footprint": [
+    384,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_h2",
+   "kind": "column",
+   "material": "xbio",
+   "level": 2,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯台地 LV2",
+   "section": "异星柱体",
+   "col": 4,
+   "row": 4,
+   "cell": [
+    512,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    1408
+   ],
+   "footprint": [
+    512,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_h3",
+   "kind": "column",
+   "material": "xbio",
+   "level": 3,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯台地 LV3",
+   "section": "异星柱体",
+   "col": 5,
+   "row": 4,
+   "cell": [
+    640,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    1408
+   ],
+   "footprint": [
+    640,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_h4",
+   "kind": "column",
+   "material": "xbio",
+   "level": 4,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯台地 LV4",
+   "section": "异星柱体",
+   "col": 6,
+   "row": 4,
+   "cell": [
+    768,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    1408
+   ],
+   "footprint": [
+    768,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbio_h5",
+   "kind": "column",
+   "material": "xbio",
+   "level": 5,
+   "variant": 0,
+   "zh": "菌毯",
+   "desc": "菌毯台地 LV5",
+   "section": "异星柱体",
+   "col": 7,
+   "row": 4,
+   "cell": [
+    896,
+    1152,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    1408
+   ],
+   "footprint": [
+    896,
+    1376,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_v0",
+   "kind": "flat",
+   "material": "xrock",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠 · 纹样 A",
+   "section": "荒芜平地",
+   "col": 0,
+   "row": 5,
+   "cell": [
+    0,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    1696
+   ],
+   "footprint": [
+    0,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_v1",
+   "kind": "flat",
+   "material": "xrock",
+   "level": 0,
+   "variant": 1,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠 · 纹样 B",
+   "section": "荒芜平地",
+   "col": 1,
+   "row": 5,
+   "cell": [
+    128,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    1696
+   ],
+   "footprint": [
+    128,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_v2",
+   "kind": "flat",
+   "material": "xrock",
+   "level": 0,
+   "variant": 2,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠 · 纹样 C",
+   "section": "荒芜平地",
+   "col": 2,
+   "row": 5,
+   "cell": [
+    256,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    1696
+   ],
+   "footprint": [
+    256,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_v3",
+   "kind": "flat",
+   "material": "xrock",
+   "level": 0,
+   "variant": 3,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠 · 纹样 D",
+   "section": "荒芜平地",
+   "col": 3,
+   "row": 5,
+   "cell": [
+    384,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    1696
+   ],
+   "footprint": [
+    384,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_v0",
+   "kind": "flat",
+   "material": "xdust",
+   "level": 0,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠 · 纹样 A",
+   "section": "荒芜平地",
+   "col": 4,
+   "row": 5,
+   "cell": [
+    512,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    1696
+   ],
+   "footprint": [
+    512,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_v1",
+   "kind": "flat",
+   "material": "xdust",
+   "level": 0,
+   "variant": 1,
+   "zh": "尘漠",
+   "desc": "尘漠 · 纹样 B",
+   "section": "荒芜平地",
+   "col": 5,
+   "row": 5,
+   "cell": [
+    640,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    1696
+   ],
+   "footprint": [
+    640,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_v2",
+   "kind": "flat",
+   "material": "xdust",
+   "level": 0,
+   "variant": 2,
+   "zh": "尘漠",
+   "desc": "尘漠 · 纹样 C",
+   "section": "荒芜平地",
+   "col": 6,
+   "row": 5,
+   "cell": [
+    768,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    1696
+   ],
+   "footprint": [
+    768,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_v3",
+   "kind": "flat",
+   "material": "xdust",
+   "level": 0,
+   "variant": 3,
+   "zh": "尘漠",
+   "desc": "尘漠 · 纹样 D",
+   "section": "荒芜平地",
+   "col": 7,
+   "row": 5,
+   "cell": [
+    896,
+    1440,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    1696
+   ],
+   "footprint": [
+    896,
+    1664,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_v0",
+   "kind": "flat",
+   "material": "xrust",
+   "level": 0,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤 · 纹样 A",
+   "section": "荒芜平地",
+   "col": 0,
+   "row": 6,
+   "cell": [
+    0,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    1984
+   ],
+   "footprint": [
+    0,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_v1",
+   "kind": "flat",
+   "material": "xrust",
+   "level": 0,
+   "variant": 1,
+   "zh": "锈壤",
+   "desc": "锈壤 · 纹样 B",
+   "section": "荒芜平地",
+   "col": 1,
+   "row": 6,
+   "cell": [
+    128,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    1984
+   ],
+   "footprint": [
+    128,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_v2",
+   "kind": "flat",
+   "material": "xrust",
+   "level": 0,
+   "variant": 2,
+   "zh": "锈壤",
+   "desc": "锈壤 · 纹样 C",
+   "section": "荒芜平地",
+   "col": 2,
+   "row": 6,
+   "cell": [
+    256,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    1984
+   ],
+   "footprint": [
+    256,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_v3",
+   "kind": "flat",
+   "material": "xrust",
+   "level": 0,
+   "variant": 3,
+   "zh": "锈壤",
+   "desc": "锈壤 · 纹样 D",
+   "section": "荒芜平地",
+   "col": 3,
+   "row": 6,
+   "cell": [
+    384,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    1984
+   ],
+   "footprint": [
+    384,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_v0",
+   "kind": "flat",
+   "material": "xbone",
+   "level": 0,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原 · 纹样 A",
+   "section": "荒芜平地",
+   "col": 4,
+   "row": 6,
+   "cell": [
+    512,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    1984
+   ],
+   "footprint": [
+    512,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_v1",
+   "kind": "flat",
+   "material": "xbone",
+   "level": 0,
+   "variant": 1,
+   "zh": "骨原",
+   "desc": "骨原 · 纹样 B",
+   "section": "荒芜平地",
+   "col": 5,
+   "row": 6,
+   "cell": [
+    640,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    1984
+   ],
+   "footprint": [
+    640,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_v2",
+   "kind": "flat",
+   "material": "xbone",
+   "level": 0,
+   "variant": 2,
+   "zh": "骨原",
+   "desc": "骨原 · 纹样 C",
+   "section": "荒芜平地",
+   "col": 6,
+   "row": 6,
+   "cell": [
+    768,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    1984
+   ],
+   "footprint": [
+    768,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_v3",
+   "kind": "flat",
+   "material": "xbone",
+   "level": 0,
+   "variant": 3,
+   "zh": "骨原",
+   "desc": "骨原 · 纹样 D",
+   "section": "荒芜平地",
+   "col": 7,
+   "row": 6,
+   "cell": [
+    896,
+    1728,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    1984
+   ],
+   "footprint": [
+    896,
+    1952,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_v0",
+   "kind": "flat",
+   "material": "xslag",
+   "level": 0,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地 · 纹样 A",
+   "section": "荒芜平地",
+   "col": 0,
+   "row": 7,
+   "cell": [
+    0,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    2272
+   ],
+   "footprint": [
+    0,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_v1",
+   "kind": "flat",
+   "material": "xslag",
+   "level": 0,
+   "variant": 1,
+   "zh": "熔渣地",
+   "desc": "熔渣地 · 纹样 B",
+   "section": "荒芜平地",
+   "col": 1,
+   "row": 7,
+   "cell": [
+    128,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    2272
+   ],
+   "footprint": [
+    128,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_v2",
+   "kind": "flat",
+   "material": "xslag",
+   "level": 0,
+   "variant": 2,
+   "zh": "熔渣地",
+   "desc": "熔渣地 · 纹样 C",
+   "section": "荒芜平地",
+   "col": 2,
+   "row": 7,
+   "cell": [
+    256,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    2272
+   ],
+   "footprint": [
+    256,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_v3",
+   "kind": "flat",
+   "material": "xslag",
+   "level": 0,
+   "variant": 3,
+   "zh": "熔渣地",
+   "desc": "熔渣地 · 纹样 D",
+   "section": "荒芜平地",
+   "col": 3,
+   "row": 7,
+   "cell": [
+    384,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    2272
+   ],
+   "footprint": [
+    384,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_h1",
+   "kind": "column",
+   "material": "xrock",
+   "level": 1,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠台地 LV1",
+   "section": "荒芜柱体",
+   "col": 4,
+   "row": 7,
+   "cell": [
+    512,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    2272
+   ],
+   "footprint": [
+    512,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_h2",
+   "kind": "column",
+   "material": "xrock",
+   "level": 2,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠台地 LV2",
+   "section": "荒芜柱体",
+   "col": 5,
+   "row": 7,
+   "cell": [
+    640,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    2272
+   ],
+   "footprint": [
+    640,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_h3",
+   "kind": "column",
+   "material": "xrock",
+   "level": 3,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠台地 LV3",
+   "section": "荒芜柱体",
+   "col": 6,
+   "row": 7,
+   "cell": [
+    768,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    2272
+   ],
+   "footprint": [
+    768,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_h4",
+   "kind": "column",
+   "material": "xrock",
+   "level": 4,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠台地 LV4",
+   "section": "荒芜柱体",
+   "col": 7,
+   "row": 7,
+   "cell": [
+    896,
+    2016,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    2272
+   ],
+   "footprint": [
+    896,
+    2240,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrock_h5",
+   "kind": "column",
+   "material": "xrock",
+   "level": 5,
+   "variant": 0,
+   "zh": "风蚀岩漠",
+   "desc": "风蚀岩漠台地 LV5",
+   "section": "荒芜柱体",
+   "col": 0,
+   "row": 8,
+   "cell": [
+    0,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    2560
+   ],
+   "footprint": [
+    0,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_h1",
+   "kind": "column",
+   "material": "xdust",
+   "level": 1,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠台地 LV1",
+   "section": "荒芜柱体",
+   "col": 1,
+   "row": 8,
+   "cell": [
+    128,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    2560
+   ],
+   "footprint": [
+    128,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_h2",
+   "kind": "column",
+   "material": "xdust",
+   "level": 2,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠台地 LV2",
+   "section": "荒芜柱体",
+   "col": 2,
+   "row": 8,
+   "cell": [
+    256,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    2560
+   ],
+   "footprint": [
+    256,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_h3",
+   "kind": "column",
+   "material": "xdust",
+   "level": 3,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠台地 LV3",
+   "section": "荒芜柱体",
+   "col": 3,
+   "row": 8,
+   "cell": [
+    384,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    2560
+   ],
+   "footprint": [
+    384,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_h4",
+   "kind": "column",
+   "material": "xdust",
+   "level": 4,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠台地 LV4",
+   "section": "荒芜柱体",
+   "col": 4,
+   "row": 8,
+   "cell": [
+    512,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    2560
+   ],
+   "footprint": [
+    512,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xdust_h5",
+   "kind": "column",
+   "material": "xdust",
+   "level": 5,
+   "variant": 0,
+   "zh": "尘漠",
+   "desc": "尘漠台地 LV5",
+   "section": "荒芜柱体",
+   "col": 5,
+   "row": 8,
+   "cell": [
+    640,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    2560
+   ],
+   "footprint": [
+    640,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_h1",
+   "kind": "column",
+   "material": "xrust",
+   "level": 1,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤台地 LV1",
+   "section": "荒芜柱体",
+   "col": 6,
+   "row": 8,
+   "cell": [
+    768,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    2560
+   ],
+   "footprint": [
+    768,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_h2",
+   "kind": "column",
+   "material": "xrust",
+   "level": 2,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤台地 LV2",
+   "section": "荒芜柱体",
+   "col": 7,
+   "row": 8,
+   "cell": [
+    896,
+    2304,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    2560
+   ],
+   "footprint": [
+    896,
+    2528,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_h3",
+   "kind": "column",
+   "material": "xrust",
+   "level": 3,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤台地 LV3",
+   "section": "荒芜柱体",
+   "col": 0,
+   "row": 9,
+   "cell": [
+    0,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    2848
+   ],
+   "footprint": [
+    0,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_h4",
+   "kind": "column",
+   "material": "xrust",
+   "level": 4,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤台地 LV4",
+   "section": "荒芜柱体",
+   "col": 1,
+   "row": 9,
+   "cell": [
+    128,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    2848
+   ],
+   "footprint": [
+    128,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xrust_h5",
+   "kind": "column",
+   "material": "xrust",
+   "level": 5,
+   "variant": 0,
+   "zh": "锈壤",
+   "desc": "锈壤台地 LV5",
+   "section": "荒芜柱体",
+   "col": 2,
+   "row": 9,
+   "cell": [
+    256,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    2848
+   ],
+   "footprint": [
+    256,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_h1",
+   "kind": "column",
+   "material": "xbone",
+   "level": 1,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原台地 LV1",
+   "section": "荒芜柱体",
+   "col": 3,
+   "row": 9,
+   "cell": [
+    384,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    2848
+   ],
+   "footprint": [
+    384,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_h2",
+   "kind": "column",
+   "material": "xbone",
+   "level": 2,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原台地 LV2",
+   "section": "荒芜柱体",
+   "col": 4,
+   "row": 9,
+   "cell": [
+    512,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    2848
+   ],
+   "footprint": [
+    512,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_h3",
+   "kind": "column",
+   "material": "xbone",
+   "level": 3,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原台地 LV3",
+   "section": "荒芜柱体",
+   "col": 5,
+   "row": 9,
+   "cell": [
+    640,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    2848
+   ],
+   "footprint": [
+    640,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_h4",
+   "kind": "column",
+   "material": "xbone",
+   "level": 4,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原台地 LV4",
+   "section": "荒芜柱体",
+   "col": 6,
+   "row": 9,
+   "cell": [
+    768,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    2848
+   ],
+   "footprint": [
+    768,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xbone_h5",
+   "kind": "column",
+   "material": "xbone",
+   "level": 5,
+   "variant": 0,
+   "zh": "骨原",
+   "desc": "骨原台地 LV5",
+   "section": "荒芜柱体",
+   "col": 7,
+   "row": 9,
+   "cell": [
+    896,
+    2592,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    2848
+   ],
+   "footprint": [
+    896,
+    2816,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_h1",
+   "kind": "column",
+   "material": "xslag",
+   "level": 1,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地台地 LV1",
+   "section": "荒芜柱体",
+   "col": 0,
+   "row": 10,
+   "cell": [
+    0,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    3136
+   ],
+   "footprint": [
+    0,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_h2",
+   "kind": "column",
+   "material": "xslag",
+   "level": 2,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地台地 LV2",
+   "section": "荒芜柱体",
+   "col": 1,
+   "row": 10,
+   "cell": [
+    128,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    3136
+   ],
+   "footprint": [
+    128,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_h3",
+   "kind": "column",
+   "material": "xslag",
+   "level": 3,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地台地 LV3",
+   "section": "荒芜柱体",
+   "col": 2,
+   "row": 10,
+   "cell": [
+    256,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    3136
+   ],
+   "footprint": [
+    256,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_h4",
+   "kind": "column",
+   "material": "xslag",
+   "level": 4,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地台地 LV4",
+   "section": "荒芜柱体",
+   "col": 3,
+   "row": 10,
+   "cell": [
+    384,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    3136
+   ],
+   "footprint": [
+    384,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xslag_h5",
+   "kind": "column",
+   "material": "xslag",
+   "level": 5,
+   "variant": 0,
+   "zh": "熔渣地",
+   "desc": "熔渣地台地 LV5",
+   "section": "荒芜柱体",
+   "col": 4,
+   "row": 10,
+   "cell": [
+    512,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    3136
+   ],
+   "footprint": [
+    512,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_v0",
+   "kind": "flat",
+   "material": "xice",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层 · 纹样 A",
+   "section": "冰层",
+   "col": 5,
+   "row": 10,
+   "cell": [
+    640,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    3136
+   ],
+   "footprint": [
+    640,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_v1",
+   "kind": "flat",
+   "material": "xice",
+   "level": 0,
+   "variant": 1,
+   "zh": "冰层",
+   "desc": "冰层 · 纹样 B",
+   "section": "冰层",
+   "col": 6,
+   "row": 10,
+   "cell": [
+    768,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    3136
+   ],
+   "footprint": [
+    768,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_v2",
+   "kind": "flat",
+   "material": "xice",
+   "level": 0,
+   "variant": 2,
+   "zh": "冰层",
+   "desc": "冰层 · 纹样 C",
+   "section": "冰层",
+   "col": 7,
+   "row": 10,
+   "cell": [
+    896,
+    2880,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    3136
+   ],
+   "footprint": [
+    896,
+    3104,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_v3",
+   "kind": "flat",
+   "material": "xice",
+   "level": 0,
+   "variant": 3,
+   "zh": "冰层",
+   "desc": "冰层 · 纹样 D",
+   "section": "冰层",
+   "col": 0,
+   "row": 11,
+   "cell": [
+    0,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    3424
+   ],
+   "footprint": [
+    0,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_h1",
+   "kind": "column",
+   "material": "xice",
+   "level": 1,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层台地 LV1",
+   "section": "冰层",
+   "col": 1,
+   "row": 11,
+   "cell": [
+    128,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    3424
+   ],
+   "footprint": [
+    128,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_h2",
+   "kind": "column",
+   "material": "xice",
+   "level": 2,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层台地 LV2",
+   "section": "冰层",
+   "col": 2,
+   "row": 11,
+   "cell": [
+    256,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    3424
+   ],
+   "footprint": [
+    256,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_h3",
+   "kind": "column",
+   "material": "xice",
+   "level": 3,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层台地 LV3",
+   "section": "冰层",
+   "col": 3,
+   "row": 11,
+   "cell": [
+    384,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    3424
+   ],
+   "footprint": [
+    384,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_h4",
+   "kind": "column",
+   "material": "xice",
+   "level": 4,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层台地 LV4",
+   "section": "冰层",
+   "col": 4,
+   "row": 11,
+   "cell": [
+    512,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    3424
+   ],
+   "footprint": [
+    512,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xice_h5",
+   "kind": "column",
+   "material": "xice",
+   "level": 5,
+   "variant": 0,
+   "zh": "冰层",
+   "desc": "冰层台地 LV5",
+   "section": "冰层",
+   "col": 5,
+   "row": 11,
+   "cell": [
+    640,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    3424
+   ],
+   "footprint": [
+    640,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xacid_f0",
+   "kind": "liquid",
+   "material": "xacid",
+   "level": 0,
+   "variant": 0,
+   "zh": "酸液池",
+   "desc": "酸液池 · 第 1/4 帧",
+   "section": "水体",
+   "col": 6,
+   "row": 11,
+   "cell": [
+    768,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    3424
+   ],
+   "footprint": [
+    768,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xacid_f1",
+   "kind": "liquid",
+   "material": "xacid",
+   "level": 0,
+   "variant": 1,
+   "zh": "酸液池",
+   "desc": "酸液池 · 第 2/4 帧",
+   "section": "水体",
+   "col": 7,
+   "row": 11,
+   "cell": [
+    896,
+    3168,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    3424
+   ],
+   "footprint": [
+    896,
+    3392,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xacid_f2",
+   "kind": "liquid",
+   "material": "xacid",
+   "level": 0,
+   "variant": 2,
+   "zh": "酸液池",
+   "desc": "酸液池 · 第 3/4 帧",
+   "section": "水体",
+   "col": 0,
+   "row": 12,
+   "cell": [
+    0,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    3712
+   ],
+   "footprint": [
+    0,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xacid_f3",
+   "kind": "liquid",
+   "material": "xacid",
+   "level": 0,
+   "variant": 3,
+   "zh": "酸液池",
+   "desc": "酸液池 · 第 4/4 帧",
+   "section": "水体",
+   "col": 1,
+   "row": 12,
+   "cell": [
+    128,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    3712
+   ],
+   "footprint": [
+    128,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xwater_f0",
+   "kind": "liquid",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "异星水体",
+   "desc": "异星水体（冷蓝）· 第 1/4 帧",
+   "section": "水体",
+   "col": 2,
+   "row": 12,
+   "cell": [
+    256,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    3712
+   ],
+   "footprint": [
+    256,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xwater_f1",
+   "kind": "liquid",
+   "material": "xwater",
+   "level": 0,
+   "variant": 1,
+   "zh": "异星水体",
+   "desc": "异星水体（冷蓝）· 第 2/4 帧",
+   "section": "水体",
+   "col": 3,
+   "row": 12,
+   "cell": [
+    384,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    3712
+   ],
+   "footprint": [
+    384,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xwater_f2",
+   "kind": "liquid",
+   "material": "xwater",
+   "level": 0,
+   "variant": 2,
+   "zh": "异星水体",
+   "desc": "异星水体（冷蓝）· 第 3/4 帧",
+   "section": "水体",
+   "col": 4,
+   "row": 12,
+   "cell": [
+    512,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    3712
+   ],
+   "footprint": [
+    512,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xwater_f3",
+   "kind": "liquid",
+   "material": "xwater",
+   "level": 0,
+   "variant": 3,
+   "zh": "异星水体",
+   "desc": "异星水体（冷蓝）· 第 4/4 帧",
+   "section": "水体",
+   "col": 5,
+   "row": 12,
+   "cell": [
+    640,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    3712
+   ],
+   "footprint": [
+    640,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "crystal_s",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "小晶簇",
+   "desc": "3 根青/紫小晶柱，晶芯发光",
+   "section": "异星物件",
+   "col": 6,
+   "row": 12,
+   "cell": [
+    768,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    3712
+   ],
+   "footprint": [
+    768,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "crystal_l",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶柱群",
+   "desc": "5 根高晶柱簇（最高 64px），晶芯发光 + 浮空辉点",
+   "section": "异星物件",
+   "col": 7,
+   "row": 12,
+   "cell": [
+    896,
+    3456,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    3712
+   ],
+   "footprint": [
+    896,
+    3680,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "shroom_a",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "发光菇",
+   "desc": "3 朵青/紫发光小蘑菇，菌盖斑点发光",
+   "section": "异星物件",
+   "col": 0,
+   "row": 13,
+   "cell": [
+    0,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    4000
+   ],
+   "footprint": [
+    0,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "shroom_b",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "巨菇树",
+   "desc": "粗菌柄 + 洋红大菌盖的巨菇，青色发光斑",
+   "section": "异星物件",
+   "col": 1,
+   "row": 13,
+   "cell": [
+    128,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    4000
+   ],
+   "footprint": [
+    128,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "tendril",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "卷须",
+   "desc": "3 根螺旋卷须，吸盘与顶端发光球",
+   "section": "异星物件",
+   "col": 2,
+   "row": 13,
+   "cell": [
+    256,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    4000
+   ],
+   "footprint": [
+    256,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "pod",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "孢子荚",
+   "desc": "3 枚半埋孢子荚（琥珀/青绿），发光裂缝",
+   "section": "异星物件",
+   "col": 3,
+   "row": 13,
+   "cell": [
+    384,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    4000
+   ],
+   "footprint": [
+    384,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "obelisk",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "异星碑",
+   "desc": "斜立黑曜石碑，青/粉发光符文与裂纹",
+   "section": "异星物件",
+   "col": 4,
+   "row": 13,
+   "cell": [
+    512,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    4000
+   ],
+   "footprint": [
+    512,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "spore_grass",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "孢草簇",
+   "desc": "8 根细茎 + 发光孢球（粉/青/琥珀）",
+   "section": "异星物件",
+   "col": 5,
+   "row": 13,
+   "cell": [
+    640,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    4000
+   ],
+   "footprint": [
+    640,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "hoodoo",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀石柱",
+   "desc": "层理帽岩石柱（蘑菇岩）+ 风蚀底座碎石",
+   "section": "荒芜物件",
+   "col": 6,
+   "row": 13,
+   "cell": [
+    768,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    4000
+   ],
+   "footprint": [
+    768,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "spire",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "尖岩",
+   "desc": "四根斜刺尖岩簇，最高 74px",
+   "section": "荒芜物件",
+   "col": 7,
+   "row": 13,
+   "cell": [
+    896,
+    3744,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    4000
+   ],
+   "footprint": [
+    896,
+    3968,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "ribcage",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "巨兽肋骨",
+   "desc": "半埋巨兽骨架：脊柱骨节 + 五对肋骨弧",
+   "section": "荒芜物件",
+   "col": 0,
+   "row": 14,
+   "cell": [
+    0,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    4288
+   ],
+   "footprint": [
+    0,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "skull",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "角兽颅骨",
+   "desc": "带双弯角的巨兽颅骨，黑眼窝与牙列",
+   "section": "荒芜物件",
+   "col": 1,
+   "row": 14,
+   "cell": [
+    128,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    4288
+   ],
+   "footprint": [
+    128,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "deadtree",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "枯树",
+   "desc": "扭曲枯树，九支裸枝分叉",
+   "section": "荒芜物件",
+   "col": 2,
+   "row": 14,
+   "cell": [
+    256,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    4288
+   ],
+   "footprint": [
+    256,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "drybush",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "风滚枯灌",
+   "desc": "枯黄枝团（风滚草）+ 散落枯枝",
+   "section": "荒芜物件",
+   "col": 3,
+   "row": 14,
+   "cell": [
+    384,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    4288
+   ],
+   "footprint": [
+    384,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "wreck",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "坠毁残骸",
+   "desc": "斜插船壳板（橙警示条）+ 破口 + 断支架与碎块",
+   "section": "荒芜物件",
+   "col": 4,
+   "row": 14,
+   "cell": [
+    512,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    4288
+   ],
+   "footprint": [
+    512,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "boneheap",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "碎骨堆",
+   "desc": "交叉长骨 + 半埋肋骨弧 + 骨片",
+   "section": "荒芜物件",
+   "col": 5,
+   "row": 14,
+   "cell": [
+    640,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    4288
+   ],
+   "footprint": [
+    640,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "ice_spike",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰锥簇",
+   "desc": "五根蓝白冰锥（尖端亮点）",
+   "section": "冰层物件",
+   "col": 6,
+   "row": 14,
+   "cell": [
+    768,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    4288
+   ],
+   "footprint": [
+    768,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "ice_boulder",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "覆雪冰岩",
+   "desc": "深蓝冰岩 + 雪帽 + 冰锥",
+   "section": "冰层物件",
+   "col": 7,
+   "row": 14,
+   "cell": [
+    896,
+    4032,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    4288
+   ],
+   "footprint": [
+    896,
+    4256,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "frozen_shrub",
+   "kind": "object",
+   "material": "obj",
+   "level": 0,
+   "variant": 0,
+   "zh": "冻棘丛",
+   "desc": "冰裹枯枝 + 枝梢冰珠 + 雪堆",
+   "section": "冰层物件",
+   "col": 0,
+   "row": 15,
+   "cell": [
+    0,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    4576
+   ],
+   "footprint": [
+    0,
+    4544,
+    128,
+    64
+   ]
+  },
+  {
+   "name": "xmoss_sh_nw",
+   "kind": "shore",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 0,
+   "zh": "紫苔原·岸线",
+   "desc": "紫苔原 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 15,
+   "cell": [
+    128,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    4576
+   ],
+   "footprint": [
+    128,
+    4544,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xmoss_sh_ne",
+   "kind": "shore",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 0,
+   "zh": "紫苔原·岸线",
+   "desc": "紫苔原 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 15,
+   "cell": [
+    256,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    4576
+   ],
+   "footprint": [
+    256,
+    4544,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xmoss_sh_sw",
+   "kind": "shore",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 0,
+   "zh": "紫苔原·岸线",
+   "desc": "紫苔原 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 15,
+   "cell": [
+    384,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    4576
+   ],
+   "footprint": [
+    384,
+    4544,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xmoss_sh_se",
+   "kind": "shore",
+   "material": "xmoss",
+   "level": 0,
+   "variant": 0,
+   "zh": "紫苔原·岸线",
+   "desc": "紫苔原 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 15,
+   "cell": [
+    512,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    4576
+   ],
+   "footprint": [
+    512,
+    4544,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xash_sh_nw",
+   "kind": "shore",
+   "material": "xash",
+   "level": 0,
+   "variant": 0,
+   "zh": "灰烬壳·岸线",
+   "desc": "灰烬壳 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 15,
+   "cell": [
+    640,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    4576
+   ],
+   "footprint": [
+    640,
+    4544,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xash_sh_ne",
+   "kind": "shore",
+   "material": "xash",
+   "level": 0,
+   "variant": 0,
+   "zh": "灰烬壳·岸线",
+   "desc": "灰烬壳 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 15,
+   "cell": [
+    768,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    4576
+   ],
+   "footprint": [
+    768,
+    4544,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xash_sh_sw",
+   "kind": "shore",
+   "material": "xash",
+   "level": 0,
+   "variant": 0,
+   "zh": "灰烬壳·岸线",
+   "desc": "灰烬壳 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 15,
+   "cell": [
+    896,
+    4320,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    4576
+   ],
+   "footprint": [
+    896,
+    4544,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xash_sh_se",
+   "kind": "shore",
+   "material": "xash",
+   "level": 0,
+   "variant": 0,
+   "zh": "灰烬壳·岸线",
+   "desc": "灰烬壳 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 16,
+   "cell": [
+    0,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    4864
+   ],
+   "footprint": [
+    0,
+    4832,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xcrys_sh_nw",
+   "kind": "shore",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶岩地·岸线",
+   "desc": "晶岩地 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 16,
+   "cell": [
+    128,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    4864
+   ],
+   "footprint": [
+    128,
+    4832,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xcrys_sh_ne",
+   "kind": "shore",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶岩地·岸线",
+   "desc": "晶岩地 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 16,
+   "cell": [
+    256,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    4864
+   ],
+   "footprint": [
+    256,
+    4832,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xcrys_sh_sw",
+   "kind": "shore",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶岩地·岸线",
+   "desc": "晶岩地 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 16,
+   "cell": [
+    384,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    4864
+   ],
+   "footprint": [
+    384,
+    4832,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xcrys_sh_se",
+   "kind": "shore",
+   "material": "xcrys",
+   "level": 0,
+   "variant": 0,
+   "zh": "晶岩地·岸线",
+   "desc": "晶岩地 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 16,
+   "cell": [
+    512,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    4864
+   ],
+   "footprint": [
+    512,
+    4832,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xsand_sh_nw",
+   "kind": "shore",
+   "material": "xsand",
+   "level": 0,
+   "variant": 0,
+   "zh": "赤砂·岸线",
+   "desc": "赤砂 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 16,
+   "cell": [
+    640,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    4864
+   ],
+   "footprint": [
+    640,
+    4832,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xsand_sh_ne",
+   "kind": "shore",
+   "material": "xsand",
+   "level": 0,
+   "variant": 0,
+   "zh": "赤砂·岸线",
+   "desc": "赤砂 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 16,
+   "cell": [
+    768,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    4864
+   ],
+   "footprint": [
+    768,
+    4832,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xsand_sh_sw",
+   "kind": "shore",
+   "material": "xsand",
+   "level": 0,
+   "variant": 0,
+   "zh": "赤砂·岸线",
+   "desc": "赤砂 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 16,
+   "cell": [
+    896,
+    4608,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    4864
+   ],
+   "footprint": [
+    896,
+    4832,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xsand_sh_se",
+   "kind": "shore",
+   "material": "xsand",
+   "level": 0,
+   "variant": 0,
+   "zh": "赤砂·岸线",
+   "desc": "赤砂 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 17,
+   "cell": [
+    0,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    5152
+   ],
+   "footprint": [
+    0,
+    5120,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xbio_sh_nw",
+   "kind": "shore",
+   "material": "xbio",
+   "level": 0,
+   "variant": 0,
+   "zh": "菌毯·岸线",
+   "desc": "菌毯 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 17,
+   "cell": [
+    128,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    5152
+   ],
+   "footprint": [
+    128,
+    5120,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xbio_sh_ne",
+   "kind": "shore",
+   "material": "xbio",
+   "level": 0,
+   "variant": 0,
+   "zh": "菌毯·岸线",
+   "desc": "菌毯 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 17,
+   "cell": [
+    256,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    5152
+   ],
+   "footprint": [
+    256,
+    5120,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xbio_sh_sw",
+   "kind": "shore",
+   "material": "xbio",
+   "level": 0,
+   "variant": 0,
+   "zh": "菌毯·岸线",
+   "desc": "菌毯 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 17,
+   "cell": [
+    384,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    5152
+   ],
+   "footprint": [
+    384,
+    5120,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xbio_sh_se",
+   "kind": "shore",
+   "material": "xbio",
+   "level": 0,
+   "variant": 0,
+   "zh": "菌毯·岸线",
+   "desc": "菌毯 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 17,
+   "cell": [
+    512,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    5152
+   ],
+   "footprint": [
+    512,
+    5120,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xice_sh_nw",
+   "kind": "shore",
+   "material": "xice",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰层·岸线",
+   "desc": "冰层 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 17,
+   "cell": [
+    640,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    5152
+   ],
+   "footprint": [
+    640,
+    5120,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xice_sh_ne",
+   "kind": "shore",
+   "material": "xice",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰层·岸线",
+   "desc": "冰层 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 17,
+   "cell": [
+    768,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    5152
+   ],
+   "footprint": [
+    768,
+    5120,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xice_sh_sw",
+   "kind": "shore",
+   "material": "xice",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰层·岸线",
+   "desc": "冰层 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 17,
+   "cell": [
+    896,
+    4896,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    5152
+   ],
+   "footprint": [
+    896,
+    5120,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xice_sh_se",
+   "kind": "shore",
+   "material": "xice",
+   "level": 0,
+   "variant": 0,
+   "zh": "冰层·岸线",
+   "desc": "冰层 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 18,
+   "cell": [
+    0,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    5440
+   ],
+   "footprint": [
+    0,
+    5408,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xrock_sh_nw",
+   "kind": "shore",
+   "material": "xrock",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀岩漠·岸线",
+   "desc": "风蚀岩漠 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 18,
+   "cell": [
+    128,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    5440
+   ],
+   "footprint": [
+    128,
+    5408,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xrock_sh_ne",
+   "kind": "shore",
+   "material": "xrock",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀岩漠·岸线",
+   "desc": "风蚀岩漠 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 18,
+   "cell": [
+    256,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    5440
+   ],
+   "footprint": [
+    256,
+    5408,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xrock_sh_sw",
+   "kind": "shore",
+   "material": "xrock",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀岩漠·岸线",
+   "desc": "风蚀岩漠 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 18,
+   "cell": [
+    384,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    5440
+   ],
+   "footprint": [
+    384,
+    5408,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xrock_sh_se",
+   "kind": "shore",
+   "material": "xrock",
+   "level": 0,
+   "variant": 0,
+   "zh": "风蚀岩漠·岸线",
+   "desc": "风蚀岩漠 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 18,
+   "cell": [
+    512,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    5440
+   ],
+   "footprint": [
+    512,
+    5408,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xdust_sh_nw",
+   "kind": "shore",
+   "material": "xdust",
+   "level": 0,
+   "variant": 0,
+   "zh": "尘漠·岸线",
+   "desc": "尘漠 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 18,
+   "cell": [
+    640,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    5440
+   ],
+   "footprint": [
+    640,
+    5408,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xdust_sh_ne",
+   "kind": "shore",
+   "material": "xdust",
+   "level": 0,
+   "variant": 0,
+   "zh": "尘漠·岸线",
+   "desc": "尘漠 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 18,
+   "cell": [
+    768,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    5440
+   ],
+   "footprint": [
+    768,
+    5408,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xdust_sh_sw",
+   "kind": "shore",
+   "material": "xdust",
+   "level": 0,
+   "variant": 0,
+   "zh": "尘漠·岸线",
+   "desc": "尘漠 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 18,
+   "cell": [
+    896,
+    5184,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    5440
+   ],
+   "footprint": [
+    896,
+    5408,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xdust_sh_se",
+   "kind": "shore",
+   "material": "xdust",
+   "level": 0,
+   "variant": 0,
+   "zh": "尘漠·岸线",
+   "desc": "尘漠 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 19,
+   "cell": [
+    0,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    5728
+   ],
+   "footprint": [
+    0,
+    5696,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xrust_sh_nw",
+   "kind": "shore",
+   "material": "xrust",
+   "level": 0,
+   "variant": 0,
+   "zh": "锈壤·岸线",
+   "desc": "锈壤 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 19,
+   "cell": [
+    128,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    5728
+   ],
+   "footprint": [
+    128,
+    5696,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xrust_sh_ne",
+   "kind": "shore",
+   "material": "xrust",
+   "level": 0,
+   "variant": 0,
+   "zh": "锈壤·岸线",
+   "desc": "锈壤 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 19,
+   "cell": [
+    256,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    5728
+   ],
+   "footprint": [
+    256,
+    5696,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xrust_sh_sw",
+   "kind": "shore",
+   "material": "xrust",
+   "level": 0,
+   "variant": 0,
+   "zh": "锈壤·岸线",
+   "desc": "锈壤 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 19,
+   "cell": [
+    384,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    5728
+   ],
+   "footprint": [
+    384,
+    5696,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xrust_sh_se",
+   "kind": "shore",
+   "material": "xrust",
+   "level": 0,
+   "variant": 0,
+   "zh": "锈壤·岸线",
+   "desc": "锈壤 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 19,
+   "cell": [
+    512,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    5728
+   ],
+   "footprint": [
+    512,
+    5696,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xbone_sh_nw",
+   "kind": "shore",
+   "material": "xbone",
+   "level": 0,
+   "variant": 0,
+   "zh": "骨原·岸线",
+   "desc": "骨原 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 19,
+   "cell": [
+    640,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    5728
+   ],
+   "footprint": [
+    640,
+    5696,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xbone_sh_ne",
+   "kind": "shore",
+   "material": "xbone",
+   "level": 0,
+   "variant": 0,
+   "zh": "骨原·岸线",
+   "desc": "骨原 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 19,
+   "cell": [
+    768,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    5728
+   ],
+   "footprint": [
+    768,
+    5696,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xbone_sh_sw",
+   "kind": "shore",
+   "material": "xbone",
+   "level": 0,
+   "variant": 0,
+   "zh": "骨原·岸线",
+   "desc": "骨原 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 19,
+   "cell": [
+    896,
+    5472,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    5728
+   ],
+   "footprint": [
+    896,
+    5696,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xbone_sh_se",
+   "kind": "shore",
+   "material": "xbone",
+   "level": 0,
+   "variant": 0,
+   "zh": "骨原·岸线",
+   "desc": "骨原 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 20,
+   "cell": [
+    0,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    6016
+   ],
+   "footprint": [
+    0,
+    5984,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xslag_sh_nw",
+   "kind": "shore",
+   "material": "xslag",
+   "level": 0,
+   "variant": 0,
+   "zh": "熔渣地·岸线",
+   "desc": "熔渣地 与水的交界（NW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 20,
+   "cell": [
+    128,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    6016
+   ],
+   "footprint": [
+    128,
+    5984,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xslag_sh_ne",
+   "kind": "shore",
+   "material": "xslag",
+   "level": 0,
+   "variant": 0,
+   "zh": "熔渣地·岸线",
+   "desc": "熔渣地 与水的交界（NE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 20,
+   "cell": [
+    256,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    6016
+   ],
+   "footprint": [
+    256,
+    5984,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xslag_sh_sw",
+   "kind": "shore",
+   "material": "xslag",
+   "level": 0,
+   "variant": 0,
+   "zh": "熔渣地·岸线",
+   "desc": "熔渣地 与水的交界（SW 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 20,
+   "cell": [
+    384,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    6016
+   ],
+   "footprint": [
+    384,
+    5984,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xslag_sh_se",
+   "kind": "shore",
+   "material": "xslag",
+   "level": 0,
+   "variant": 0,
+   "zh": "熔渣地·岸线",
+   "desc": "熔渣地 与水的交界（SE 边，陆地侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 20,
+   "cell": [
+    512,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    6016
+   ],
+   "footprint": [
+    512,
+    5984,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xwater_foam_nw",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "浪沫边",
+   "desc": "水侧浪沫线 + 气泡（NW 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 5,
+   "row": 20,
+   "cell": [
+    640,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    704,
+    6016
+   ],
+   "footprint": [
+    640,
+    5984,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xwater_foam_ne",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "浪沫边",
+   "desc": "水侧浪沫线 + 气泡（NE 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 6,
+   "row": 20,
+   "cell": [
+    768,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    832,
+    6016
+   ],
+   "footprint": [
+    768,
+    5984,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xwater_foam_sw",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "浪沫边",
+   "desc": "水侧浪沫线 + 气泡（SW 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 7,
+   "row": 20,
+   "cell": [
+    896,
+    5760,
+    128,
+    288
+   ],
+   "anchor": [
+    960,
+    6016
+   ],
+   "footprint": [
+    896,
+    5984,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xwater_foam_se",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "浪沫边",
+   "desc": "水侧浪沫线 + 气泡（SE 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 0,
+   "row": 21,
+   "cell": [
+    0,
+    6048,
+    128,
+    288
+   ],
+   "anchor": [
+    64,
+    6304
+   ],
+   "footprint": [
+    0,
+    6272,
+    128,
+    64
+   ],
+   "edge": "se"
+  },
+  {
+   "name": "xwater_ice_nw",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "碎冰边",
+   "desc": "水侧浮冰/碎冰 + 冰渣线（NW 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 1,
+   "row": 21,
+   "cell": [
+    128,
+    6048,
+    128,
+    288
+   ],
+   "anchor": [
+    192,
+    6304
+   ],
+   "footprint": [
+    128,
+    6272,
+    128,
+    64
+   ],
+   "edge": "nw"
+  },
+  {
+   "name": "xwater_ice_ne",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "碎冰边",
+   "desc": "水侧浮冰/碎冰 + 冰渣线（NE 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 2,
+   "row": 21,
+   "cell": [
+    256,
+    6048,
+    128,
+    288
+   ],
+   "anchor": [
+    320,
+    6304
+   ],
+   "footprint": [
+    256,
+    6272,
+    128,
+    64
+   ],
+   "edge": "ne"
+  },
+  {
+   "name": "xwater_ice_sw",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "碎冰边",
+   "desc": "水侧浮冰/碎冰 + 冰渣线（SW 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 3,
+   "row": 21,
+   "cell": [
+    384,
+    6048,
+    128,
+    288
+   ],
+   "anchor": [
+    448,
+    6304
+   ],
+   "footprint": [
+    384,
+    6272,
+    128,
+    64
+   ],
+   "edge": "sw"
+  },
+  {
+   "name": "xwater_ice_se",
+   "kind": "wateredge",
+   "material": "xwater",
+   "level": 0,
+   "variant": 0,
+   "zh": "碎冰边",
+   "desc": "水侧浮冰/碎冰 + 冰渣线（SE 边，水侧叠加层）",
+   "section": "岸线过渡",
+   "col": 4,
+   "row": 21,
+   "cell": [
+    512,
+    6048,
+    128,
+    288
+   ],
+   "anchor": [
+    576,
+    6304
+   ],
+   "footprint": [
+    512,
+    6272,
+    128,
+    64
+   ],
+   "edge": "se"
+  }
+ ]
+}

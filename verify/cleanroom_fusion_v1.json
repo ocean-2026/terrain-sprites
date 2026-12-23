@@ -1,0 +1,39 @@
+{
+ "run": {
+  "ok": true,
+  "gen_rc": 0,
+  "build_rc": 0,
+  "gen_err_tail": "",
+  "gen_warn_lines": 0
+ },
+ "build/fusion_atlas.png": {
+  "ok": true,
+  "project": "a64302c2d0ebe53bca01d680c42aa4b5",
+  "repro": "a64302c2d0ebe53bca01d680c42aa4b5"
+ },
+ "build/fusion_atlas.json": {
+  "ok": true,
+  "project": "36fdff641717f358b66485a03971ca38",
+  "repro": "36fdff641717f358b66485a03971ca38"
+ },
+ "build/fusion_atlas_labeled.png": {
+  "ok": true,
+  "project": "dcc16c7b58c86cd84d88b4cab987ba46",
+  "repro": "dcc16c7b58c86cd84d88b4cab987ba46"
+ },
+ "build/fusion_preview_1x.png": {
+  "ok": true,
+  "project": "dac0f26cea94beb9c75cefee279c65ec",
+  "repro": "dac0f26cea94beb9c75cefee279c65ec"
+ },
+ "build/fusion_preview_2x.png": {
+  "ok": true,
+  "project": "68abe0779fb797f80d9241b8f377b406",
+  "repro": "68abe0779fb797f80d9241b8f377b406"
+ },
+ "tactical_grid_fusion.html": {
+  "ok": true,
+  "project": "c92679be1a7cb3176b1acdf0b732dd22",
+  "repro": "c92679be1a7cb3176b1acdf0b732dd22"
+ }
+}

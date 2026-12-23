@@ -1,0 +1,4842 @@
+{
+ "version": "3.1.0-draft1",
+ "name": "TACTICAL GRID // BUILDINGS v3.1 DRAFT-1 (5 BUILDINGS · UNIFIED PALETTE · TEAM COLOR SLOTS · THEORY-DRIVEN SILHOUETTES)",
+ "generator": "tools/gen_v3_draft.py",
+ "status": "draft_v1_for_user_review",
+ "atlas": {
+  "image": "draft_atlas_v1.png",
+  "width": 3972,
+  "height": 538,
+  "scale": 2,
+  "packing": "shelf",
+  "padPx": 6,
+  "spriteCount": 36,
+  "typeCount": 6,
+  "md5": "2902b594ecc8661aa5653aa044c3478a"
+ },
+ "projection": {
+  "type": "isometric-2:1",
+  "pitchDeg": 30,
+  "yawDeg": 45,
+  "ppu": 73.2,
+  "logicalCell": [
+   64,
+   32
+  ],
+  "atlasScale": 2,
+  "atlasCell": [
+   128,
+   64
+  ],
+  "worldPerAtlasPx": 0.01104854,
+  "note": "与 terrain v6 / building v1-v2 / v3 同投影同契约；anchor=底菱形中心。"
+ },
+ "palette": {
+  "version": "3.1-draft1",
+  "neutrals": {
+   "graphite": [
+    "#1c2126",
+    "#252b31",
+    "#2b3138",
+    "#333a42",
+    "#3d454e",
+    "#48515b"
+   ],
+   "steel": [
+    "#5f6870",
+    "#6f7880",
+    "#7d868e",
+    "#8b949c",
+    "#99a2a9",
+    "#a6aeb5"
+   ],
+   "alloy": [
+    "#aab2b8",
+    "#b6bec4",
+    "#c2c9ce",
+    "#c9d0d4",
+    "#d5dade",
+    "#dfe3e6"
+   ]
+  },
+  "energy": {
+   "cyan": [
+    "#0e5f73",
+    "#1b90a8",
+    "#2fb7cc",
+    "#4fd8e8",
+    "#8fe9f3",
+    "#d8f8fc",
+    "#f4fdff"
+   ]
+  },
+  "warning": {
+   "amber": [
+    "#8a5a1c",
+    "#c4842a",
+    "#e8a33a",
+    "#f6c26a",
+    "#ffe2a8"
+   ]
+  },
+  "antimatter": {
+   "purple": [
+    "#4b2f96",
+    "#7048c8",
+    "#9a6bf0",
+    "#bfa0f8",
+    "#e4d6ff"
+   ]
+  },
+  "teamColorKey": "#e6eaec",
+  "teamShades": {
+   "base": "#e6eaec",
+   "light": "#eef1f2",
+   "dark": "#d0d6da"
+  },
+  "factions": {
+   "blue": {
+    "base": "#2f8fd8",
+    "light": "#4aa8ec",
+    "dark": "#20639e"
+   },
+   "red": {
+    "base": "#d84a3a",
+    "light": "#f0705e",
+    "dark": "#9c2f24"
+   }
+  },
+  "allColors": [
+   "#1c2126",
+   "#252b31",
+   "#2b3138",
+   "#333a42",
+   "#3d454e",
+   "#48515b",
+   "#5f6870",
+   "#6f7880",
+   "#7d868e",
+   "#8b949c",
+   "#99a2a9",
+   "#a6aeb5",
+   "#aab2b8",
+   "#b6bec4",
+   "#c2c9ce",
+   "#c9d0d4",
+   "#d5dade",
+   "#dfe3e6",
+   "#0e5f73",
+   "#1b90a8",
+   "#2fb7cc",
+   "#4fd8e8",
+   "#8fe9f3",
+   "#d8f8fc",
+   "#f4fdff",
+   "#8a5a1c",
+   "#c4842a",
+   "#e8a33a",
+   "#f6c26a",
+   "#ffe2a8",
+   "#4b2f96",
+   "#7048c8",
+   "#9a6bf0",
+   "#bfa0f8",
+   "#e4d6ff",
+   "#e6eaec",
+   "#eef1f2",
+   "#d0d6da"
+  ],
+  "rules": {
+   "neutrals": "结构金属仅三档中性色：graphite(~#2b3138 暗面) / steel(~#8b949c 中面) / alloy(~#c9d0d4 亮面)，各 6 级柔和色带",
+   "energy": "等离子体/光束/电弧/灯带/指示灯统一青色 ~#4fd8e8（带柔光晕）",
+   "warning": "琥珀黄 ~#e8a33a 仅用于警示条/警示灯",
+   "antimatter": "紫色 ~#9a6bf0 仅限反物质/量子相关小面积光效，不做大面积色",
+   "team": "每座建筑 ≥2 处平整阵营色面：占位色 #e6eaec（+ light #eef1f2 / dark #d0d6da 两档），纯平涂无纹理；正式出图仅把占位色替换为 faction 色",
+   "legacy_olive": "旧 v1/v2 橄榄绿军用色（0x4a5a3a 系）不再用于 v3 新建筑"
+  }
+ },
+ "teamColor": {
+  "teamColorKey": "#e6eaec",
+  "teamColorKeys": [
+   "#e6eaec",
+   "#eef1f2",
+   "#d0d6da"
+  ],
+  "teamShades": {
+   "base": "#e6eaec",
+   "light": "#eef1f2",
+   "dark": "#d0d6da"
+  },
+  "factions": {
+   "blue": {
+    "base": "#2f8fd8",
+    "light": "#4aa8ec",
+    "dark": "#20639e"
+   },
+   "red": {
+    "base": "#d84a3a",
+    "light": "#f0705e",
+    "dark": "#9c2f24"
+   }
+  },
+  "policy": "占位色像素 = 纯平涂离散色块（#e6eaec 主占位 + #eef1f2 light + #d0d6da dark）；蓝/红方版本 = 仅替换这三色为 factions[blue|red] 对应三档，其余像素逐字节相同。",
+  "minRegionsPerSprite": 2
+ },
+ "shading": {
+  "contactShadow": "diamond-analytic",
+  "paletteSnap": "post-quantize (族内最近欧氏距离)",
+  "note": "先 finish()（阴影+柔光）→ quantize_palette → 写入团队占位色。"
+ },
+ "smooth": {
+  "version": "2.0.0",
+  "level": "light",
+  "pipeline": "tools/smooth_v2.py + tools/v3_lib.py + tools/v3_pal.py + tools/v3_b_draft.py"
+ },
+ "types": [
+  {
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "short": "激光塔",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "kind": "std",
+   "desc": "五棱镜塔：厚重底座（大齿轮 + 液压缓冲器）+ 可旋转塔身 + 五个花瓣状激光发射口；聚焦时五束合一",
+   "theory": {
+    "zh": "II 型激光武器（塔台式）",
+    "basis": "塔台式高能激光炮塔（机场塔台 / 城楼挑台式布局）：厚重圆形齿轮回转座 + 液压支撑脚完成 360° 方位回转与后坐承载；较细竖直方形塔柱内置竖向散热鳍片并把发射点抬高（视距 d≈√(2Rh) 增大、射界越过障碍），柱面青色棱线灯带兼作状态标识；顶部外挑环形塔台形成 360° 射界并承载一具大型可旋转激光主发射器（深色镜筒 + 大口径聚焦镜片，共孔径输出）与两具小辅助口（测距/指示）。",
+    "structures": [
+     "厚重圆形底座（齿轮回转圈 + 分节圆柱基座 + 环形青色灯带）",
+     "液压支撑脚 ×4（斜撑活塞 + 地面脚垫 + 琥珀端头）",
+     "细长方柱塔身（竖向散热鳍片 + 中线青色棱线灯带 + 斜撑柱脚）",
+     "顶部外挑环形塔台（挑檐 + 外沿青色灯珠 + 琥珀警示弧线）",
+     "大型可旋转主发射器（回转座 + 摇架 + 深色镜筒 + 青色大镜片）",
+     "两个小辅助发射口（前左 / 前右）"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "laser_tower_intact_ph",
+     "blue": "laser_tower_intact_blue",
+     "red": "laser_tower_intact_red"
+    },
+    "damaged": {
+     "placeholder": "laser_tower_damaged_ph",
+     "blue": "laser_tower_damaged_blue",
+     "red": "laser_tower_damaged_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  },
+  {
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "short": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "kind": "std",
+   "desc": "六边形可展开平台 + 中央指挥塔 + 折叠建造臂 + 磁悬浮基座；青色指挥灯带 / 大型舱门 / 资源接口 / 无人机停机坪",
+   "theory": {
+    "zh": "机动基地",
+    "basis": "模块化六边形远征平台（可拼接的战区前进基地）：六边形对称受力框架＋磁悬浮/液压缓冲支脚隔离地形冲击；C2 指挥塔顶置相控阵/通讯桅杆保证视线覆盖；甲板内嵌无人机停机坪；液压折叠臂用于现场组装/展开。",
+    "structures": [
+     "六边形厚平台（六瓣对称）",
+     "磁悬浮缓冲支脚 ×4（平台角下磁垫）",
+     "液压折叠建造臂（机械花展开）",
+     "C2 指挥塔 + 通讯桅杆 + 顶部指挥灯带",
+     "甲板右侧无人机停机坪（青色环）"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "mobile_base_intact_ph",
+     "blue": "mobile_base_intact_blue",
+     "red": "mobile_base_intact_red"
+    },
+    "damaged": {
+     "placeholder": "mobile_base_damaged_ph",
+     "blue": "mobile_base_damaged_blue",
+     "red": "mobile_base_damaged_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  },
+  {
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "short": "打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "kind": "std",
+   "desc": "开放式龙门架工厂：中央打印头 + 材料卷轴 + 机械臂 + 顶部激光扫描网格 + 半透明外墙内蓝色线框成型",
+   "theory": {
+    "zh": "3D 激光打印工厂",
+    "basis": "开放式方形龙门式 3D 激光打印厂（X-Y 龙门 + 振镜扫描）：四角格构立柱与顶部桁架梁组成方形龙门框架；顶部框内平贴青色激光扫描网格（振镜扫描平面）；中置横梁上的打印头可沿 X/Y 移动并 Z 向升降，喷嘴当前关闭（仅指示灯）；四周材料卷轴供粉/丝 + 待命机械臂上下料；半透明玻璃墙维持恒温洁净工况；内部中空，留待成型件（初版按用户要求不放车辆/线框/打印光束）。",
+    "structures": [
+     "方形厚基座平台（地板拼缝 + 前缘琥珀警示短条）",
+     "四角格构立柱（交叉斜撑）+ 顶部桁架梁 ×4",
+     "顶部框内平贴的青色激光扫描网格",
+     "中置横梁（阵营色宽带）+ 悬吊打印头（滑座 + 机头 + 收拢喷嘴 + 小指示灯）",
+     "材料卷轴 ×5 + 待命机械臂 ×3",
+     "后侧两面半透明玻璃墙（竖框 + 高光）"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "printer_factory_intact_ph",
+     "blue": "printer_factory_intact_blue",
+     "red": "printer_factory_intact_red"
+    },
+    "damaged": {
+     "placeholder": "printer_factory_damaged_ph",
+     "blue": "printer_factory_damaged_blue",
+     "red": "printer_factory_damaged_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  },
+  {
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "short": "轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "kind": "std",
+   "desc": "竖立双轨长炮：两根平行电磁轨 + 炮塔后部电容组与散热片 + 液压支撑；蓄力电弧 / 电容逐格亮起 / 紫色反物质涂层弹",
+   "theory": {
+    "zh": "中程电磁轨道炮",
+    "basis": "双轨电磁轨道炮：两根平行导轨通过脉冲成形网络（PFN）电容组逐格放电，在电枢上形成洛伦兹力加速弹丸；导轨间绝缘炮膛；电感储能；炮尾电容组逐格亮起表征充能进度；液压后坐缓冲吸收反冲；炮口电弧即残余等离子体。",
+    "structures": [
+     "两根平行导轨 + 导轨间能量槽（蓄力发光）",
+     "炮尾电容组（5 格逐格亮起）+ 散热片",
+     "回转底座（齿轮环）+ 液压支撑腿 ×3",
+     "炮耳摇架",
+     "液压后坐缓冲（发射时后移）",
+     "炮口电弧"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "railgun_intact_ph",
+     "blue": "railgun_intact_blue",
+     "red": "railgun_intact_red"
+    },
+    "damaged": {
+     "placeholder": "railgun_damaged_ph",
+     "blue": "railgun_damaged_blue",
+     "red": "railgun_damaged_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  },
+  {
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "short": "约束环",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "kind": "std",
+   "desc": "大型粒子对撞环：悬浮真空球 + 多层巨大约束环 + 紫色反物质警示灯 + 隔离沟 / 防爆墙 / 污染标记",
+   "theory": {
+    "zh": "约束环反应场",
+    "basis": "环形加速器 / 磁约束装置：同心环形束流管道（主对撞环）由成串分块超导偶极磁体弯转；水平极向场环与两道倾斜约束环提供聚焦；中央真空球容纳反物质/量子态（紫色光效）；低温冷却管线与隔离沟、防爆墙构成安全壳。",
+    "structures": [
+     "同心主磁体环（前弧分块 + 环上警示块 + 紫灯）",
+     "倾斜约束环 ×2（绕球）+ 上层小环",
+     "中央真空球（紫白等离子盘）",
+     "中央基座（两级圆柱）",
+     "隔离沟（地面暗环）+ 防爆墙（带黄黑警示）+ 四角隔离装甲块"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "containment_ring_intact_ph",
+     "blue": "containment_ring_intact_blue",
+     "red": "containment_ring_intact_red"
+    },
+    "damaged": {
+     "placeholder": "containment_ring_damaged_ph",
+     "blue": "containment_ring_damaged_blue",
+     "red": "containment_ring_damaged_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  },
+  {
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "short": "聚变·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "kind": "fusion",
+   "desc": "2×2 大型球形托卡马克：巨型球腔 + 主环 + 两道纵向线圈 + 3 座散热塔 + 冷却管；4 档损坏 L0–L3",
+   "theory": {
+    "zh": "核聚变电站",
+    "basis": "球形托卡马克（Spherical Tokamak）：低长径比球形真空室更利于高比压约束；环向场线圈（TF）绕球壳纵切、极向场线圈（PF）水平环绕约束等离子体；中心螺线管柱感应出等离子体电流；底部偏滤器排出热量与灰渣；冷却塔将一次回路余热以淡青水蒸气排出。",
+    "structures": [
+     "球形真空室（浅合金白球壳 + 中央主等离子窗）",
+     "环向场线圈（两条倾斜纵环）",
+     "极向场主环（水平大环）",
+     "中心螺线管柱 / 反应堆基座（环向灯带）",
+     "冷却塔 ×3（分节散热鳍环 + 淡青热雾）",
+     "冷却回路管道"
+    ]
+   },
+   "sprites": {
+    "intact": {
+     "placeholder": "fusion_titan_intact_ph",
+     "blue": "fusion_titan_intact_blue",
+     "red": "fusion_titan_intact_red"
+    },
+    "damaged_l2": {
+     "placeholder": "fusion_titan_damaged_l2_ph",
+     "blue": "fusion_titan_damaged_l2_blue",
+     "red": "fusion_titan_damaged_l2_red"
+    }
+   },
+   "teamColorKey": "#e6eaec"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "laser_tower_intact_ph",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    2900,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "laser_tower_intact_blue",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    2766,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "laser_tower_intact_red",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    3034,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "laser_tower_damaged_ph",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_placeholder",
+   "dmgLevel": 1,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    2498,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_damaged_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "laser_tower_damaged_blue",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged",
+   "dmgLevel": 1,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    2364,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_damaged_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "laser_tower_damaged_red",
+   "type": "laser_tower",
+   "name": "Type-II Laser Tower",
+   "nameZh": "II型激光武器",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_red",
+   "dmgLevel": 1,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    2632,
+    280,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 102,
+   "height": 51.0,
+   "worldHeight": 1.127,
+   "localBBox": [
+    1,
+    38,
+    128,
+    172
+   ],
+   "file": "sprites/laser_tower_damaged_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      25,
+      133,
+      78,
+      24
+     ],
+     "px": 448
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      64,
+      97,
+      12,
+      14
+     ],
+     "px": 108
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      52,
+      97,
+      12,
+      14
+     ],
+     "px": 107
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 663,
+   "primaryRegions": 3
+  },
+  {
+   "id": "mobile_base_intact_ph",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    268,
+    280,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 104,
+   "height": 52.0,
+   "worldHeight": 1.149,
+   "localBBox": [
+    1,
+    84,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "mobile_base_intact_blue",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    6,
+    280,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 104,
+   "height": 52.0,
+   "worldHeight": 1.149,
+   "localBBox": [
+    1,
+    84,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "mobile_base_intact_red",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    530,
+    280,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 104,
+   "height": 52.0,
+   "worldHeight": 1.149,
+   "localBBox": [
+    1,
+    84,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "mobile_base_damaged_ph",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_placeholder",
+   "dmgLevel": 1,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    3412,
+    6,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 120,
+   "height": 60.0,
+   "worldHeight": 1.3258,
+   "localBBox": [
+    1,
+    68,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_damaged_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "mobile_base_damaged_blue",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged",
+   "dmgLevel": 1,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    3150,
+    6,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 120,
+   "height": 60.0,
+   "worldHeight": 1.3258,
+   "localBBox": [
+    1,
+    68,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_damaged_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "mobile_base_damaged_red",
+   "type": "mobile_base",
+   "name": "Mobile Base",
+   "nameZh": "机动基地",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_red",
+   "dmgLevel": 1,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "command",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    3674,
+    6,
+    256,
+    252
+   ],
+   "anchor": [
+    128,
+    188
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     124
+    ],
+    "right": [
+     256,
+     188
+    ],
+    "bottom": [
+     128,
+     252
+    ],
+    "left": [
+     0,
+     188
+    ],
+    "center": [
+     128,
+     188
+    ]
+   },
+   "topPx": 120,
+   "height": 60.0,
+   "worldHeight": 1.3258,
+   "localBBox": [
+    1,
+    68,
+    256,
+    252
+   ],
+   "file": "sprites/mobile_base_damaged_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      49,
+      166,
+      100,
+      54
+     ],
+     "px": 452
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      149,
+      187,
+      58,
+      33
+     ],
+     "px": 261
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      128,
+      160,
+      23,
+      18
+     ],
+     "px": 171
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 1055,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_intact_ph",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    1054,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_intact_blue",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    792,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_intact_red",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    1316,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_damaged_ph",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_placeholder",
+   "dmgLevel": 1,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    268,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_damaged_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_damaged_blue",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged",
+   "dmgLevel": 1,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    6,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_damaged_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "printer_factory_damaged_red",
+   "type": "printer_factory",
+   "name": "3D Laser Printing Factory",
+   "nameZh": "3D激光打印工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_red",
+   "dmgLevel": 1,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "production",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    530,
+    6,
+    256,
+    268
+   ],
+   "anchor": [
+    128,
+    204
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     140
+    ],
+    "right": [
+     256,
+     204
+    ],
+    "bottom": [
+     128,
+     268
+    ],
+    "left": [
+     0,
+     204
+    ],
+    "center": [
+     128,
+     204
+    ]
+   },
+   "topPx": 136,
+   "height": 68.0,
+   "worldHeight": 1.5026,
+   "localBBox": [
+    1,
+    68,
+    256,
+    268
+   ],
+   "file": "sprites/printer_factory_damaged_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      14,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      197,
+      113,
+      62
+     ],
+     "px": 622
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      86,
+      95,
+      79,
+      45
+     ],
+     "px": 513
+    },
+    {
+     "shade": "light",
+     "key": "#eef1f2",
+     "bbox": [
+      87,
+      92,
+      82,
+      42
+     ],
+     "px": 390
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2147,
+   "primaryRegions": 4
+  },
+  {
+   "id": "railgun_intact_ph",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    3704,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "railgun_intact_blue",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    3570,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "railgun_intact_red",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    3838,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "railgun_damaged_ph",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_placeholder",
+   "dmgLevel": 1,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    3302,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_damaged_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "railgun_damaged_blue",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged",
+   "dmgLevel": 1,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    3168,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_damaged_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "railgun_damaged_red",
+   "type": "railgun",
+   "name": "Medium Railgun",
+   "nameZh": "中程电磁轨道炮",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_red",
+   "dmgLevel": 1,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "defense",
+    "1x1",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    3436,
+    280,
+    128,
+    168
+   ],
+   "anchor": [
+    64,
+    136
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     104
+    ],
+    "right": [
+     128,
+     136
+    ],
+    "bottom": [
+     64,
+     168
+    ],
+    "left": [
+     0,
+     136
+    ],
+    "center": [
+     64,
+     136
+    ]
+   },
+   "topPx": 89,
+   "height": 44.5,
+   "worldHeight": 0.9833,
+   "localBBox": [
+    1,
+    47,
+    128,
+    168
+   ],
+   "file": "sprites/railgun_damaged_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      33,
+      113,
+      44,
+      17
+     ],
+     "px": 328
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      10,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      53,
+      129,
+      42,
+      25
+     ],
+     "px": 220
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 768,
+   "primaryRegions": 3
+  },
+  {
+   "id": "containment_ring_intact_ph",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    1840,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 96,
+   "height": 48.0,
+   "worldHeight": 1.0607,
+   "localBBox": [
+    1,
+    84,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      67,
+      161,
+      122,
+      30
+     ],
+     "px": 658
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      168,
+      46,
+      17
+     ],
+     "px": 318
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 2649,
+   "primaryRegions": 3
+  },
+  {
+   "id": "containment_ring_intact_blue",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    1578,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 96,
+   "height": 48.0,
+   "worldHeight": 1.0607,
+   "localBBox": [
+    1,
+    84,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      67,
+      161,
+      122,
+      30
+     ],
+     "px": 658
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      168,
+      46,
+      17
+     ],
+     "px": 318
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 2649,
+   "primaryRegions": 3
+  },
+  {
+   "id": "containment_ring_intact_red",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    2102,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 96,
+   "height": 48.0,
+   "worldHeight": 1.0607,
+   "localBBox": [
+    1,
+    84,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      67,
+      161,
+      122,
+      30
+     ],
+     "px": 658
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      105,
+      168,
+      46,
+      17
+     ],
+     "px": 318
+    }
+   ],
+   "teamRegionCount": 3,
+   "teamPx": 2649,
+   "primaryRegions": 3
+  },
+  {
+   "id": "containment_ring_damaged_ph",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_placeholder",
+   "dmgLevel": 1,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    1054,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 110,
+   "height": 55.0,
+   "worldHeight": 1.2153,
+   "localBBox": [
+    1,
+    70,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_damaged_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      97,
+      168,
+      62,
+      21
+     ],
+     "px": 582
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      172,
+      158,
+      16,
+      18
+     ],
+     "px": 126
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      68,
+      158,
+      16,
+      18
+     ],
+     "px": 125
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2506,
+   "primaryRegions": 4
+  },
+  {
+   "id": "containment_ring_damaged_blue",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged",
+   "dmgLevel": 1,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    792,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 110,
+   "height": 55.0,
+   "worldHeight": 1.2153,
+   "localBBox": [
+    1,
+    70,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_damaged_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      97,
+      168,
+      62,
+      21
+     ],
+     "px": 582
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      172,
+      158,
+      16,
+      18
+     ],
+     "px": 126
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      68,
+      158,
+      16,
+      18
+     ],
+     "px": 125
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2506,
+   "primaryRegions": 4
+  },
+  {
+   "id": "containment_ring_damaged_red",
+   "type": "containment_ring",
+   "name": "Containment Ring Field",
+   "nameZh": "约束环反应场",
+   "category": "tech",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_red",
+   "dmgLevel": 1,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "tech",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    1316,
+    280,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 110,
+   "height": 55.0,
+   "worldHeight": 1.2153,
+   "localBBox": [
+    1,
+    70,
+    256,
+    244
+   ],
+   "file": "sprites/containment_ring_damaged_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      24,
+      171,
+      208,
+      57
+     ],
+     "px": 1673
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      97,
+      168,
+      62,
+      21
+     ],
+     "px": 582
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      172,
+      158,
+      16,
+      18
+     ],
+     "px": 126
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      68,
+      158,
+      16,
+      18
+     ],
+     "px": 125
+    }
+   ],
+   "teamRegionCount": 4,
+   "teamPx": 2506,
+   "primaryRegions": 4
+  },
+  {
+   "id": "fusion_titan_intact_ph",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_placeholder",
+   "dmgLevel": 0,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "intact"
+   ],
+   "atlasRect": [
+    2626,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_intact_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      38
+     ],
+     "px": 651
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1972,
+   "primaryRegions": 5
+  },
+  {
+   "id": "fusion_titan_intact_blue",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact",
+   "dmgLevel": 0,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "intact"
+   ],
+   "atlasRect": [
+    2364,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_intact_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      38
+     ],
+     "px": 651
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1972,
+   "primaryRegions": 5
+  },
+  {
+   "id": "fusion_titan_intact_red",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "stateKey": "intact_red",
+   "dmgLevel": 0,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "intact"
+   ],
+   "atlasRect": [
+    2888,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_intact_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      38
+     ],
+     "px": 651
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1972,
+   "primaryRegions": 5
+  },
+  {
+   "id": "fusion_titan_damaged_l2_ph",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_l2_placeholder",
+   "dmgLevel": 2,
+   "accent": "placeholder",
+   "variant": "placeholder",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-placeholder",
+    "damaged"
+   ],
+   "atlasRect": [
+    1840,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_damaged_l2_ph.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      29
+     ],
+     "px": 539
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1860,
+   "primaryRegions": 5
+  },
+  {
+   "id": "fusion_titan_damaged_l2_blue",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_l2",
+   "dmgLevel": 2,
+   "accent": "blue",
+   "variant": "blue",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-blue",
+    "damaged"
+   ],
+   "atlasRect": [
+    1578,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_damaged_l2_blue.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      29
+     ],
+     "px": 539
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1860,
+   "primaryRegions": 5
+  },
+  {
+   "id": "fusion_titan_damaged_l2_red",
+   "type": "fusion_titan",
+   "name": "Fusion Titan Reactor",
+   "nameZh": "核聚变电站·泰坦",
+   "category": "power",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "stateKey": "damaged_l2_red",
+   "dmgLevel": 2,
+   "accent": "red",
+   "variant": "red",
+   "tags": [
+    "draft-v1",
+    "power",
+    "2x2",
+    "teamcolor",
+    "team-red",
+    "damaged"
+   ],
+   "atlasRect": [
+    2102,
+    6,
+    256,
+    264
+   ],
+   "anchor": [
+    128,
+    200
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     136
+    ],
+    "right": [
+     256,
+     200
+    ],
+    "bottom": [
+     128,
+     264
+    ],
+    "left": [
+     0,
+     200
+    ],
+    "center": [
+     128,
+     200
+    ]
+   },
+   "topPx": 132,
+   "height": 66.0,
+   "worldHeight": 1.4584,
+   "localBBox": [
+    1,
+    68,
+    256,
+    264
+   ],
+   "file": "sprites/fusion_titan_damaged_l2_red.png",
+   "teamColorKey": "#e6eaec",
+   "teamShades": {
+    "base": "#e6eaec",
+    "light": "#eef1f2",
+    "dark": "#d0d6da"
+   },
+   "teamRegions": [
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      76,
+      183,
+      101,
+      29
+     ],
+     "px": 539
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      16,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "dark",
+     "key": "#d0d6da",
+     "bbox": [
+      129,
+      194,
+      111,
+      59
+     ],
+     "px": 499
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      121,
+      120,
+      19,
+      13
+     ],
+     "px": 175
+    },
+    {
+     "shade": "base",
+     "key": "#e6eaec",
+     "bbox": [
+      198,
+      166,
+      19,
+      11
+     ],
+     "px": 148
+    }
+   ],
+   "teamRegionCount": 5,
+   "teamPx": 1860,
+   "primaryRegions": 5
+  }
+ ],
+ "draftOrder": [
+  "laser_tower",
+  "mobile_base",
+  "printer_factory",
+  "railgun",
+  "containment_ring",
+  "fusion_titan"
+ ],
+ "concepts": {
+  "laser_tower": "concept_ai_v3/draft_v1/draft_v2/laser_tower.png",
+  "mobile_base": "concept_ai_v3/draft_v1/draft_v2/mobile_base.png",
+  "printer_factory": "concept_ai_v3/draft_v1/draft_v2/laser_printer.png",
+  "railgun": "concept_ai_v3/draft_v1/draft_v2/railgun.png",
+  "containment_ring": "concept_ai_v3/draft_v1/draft_v2/collider_field.png",
+  "fusion_titan": "concept_ai_v3/draft_v1/draft_v1/fusion_titan.png"
+ }
+}

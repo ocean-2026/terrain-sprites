@@ -1,0 +1,258 @@
+{
+ "desktop": {
+  "meta": {
+   "level": "light",
+   "ver": "2.0.0",
+   "pipeline": "tools/smooth_v2.py",
+   "fixed": true,
+   "metaVer": "2.0.0",
+   "metaLevel": "light",
+   "atlasW": 2048,
+   "atlasH": 1640,
+   "tcount": 14,
+   "items": [
+    "turret",
+    "missile_turret",
+    "radar",
+    "power_plant",
+    "barracks",
+    "depot",
+    "repair_bay",
+    "extractor",
+    "hq",
+    "factory",
+    "helipad",
+    "refinery",
+    "fusion_ring",
+    "fusion_titan"
+   ],
+   "stats": {
+    "total": 14,
+    "intact": 14,
+    "damaged": 0,
+    "cells": 29,
+    "red": 0,
+    "types": 14,
+    "byType": {
+     "radar": 1,
+     "hq": 1,
+     "power_plant": 1,
+     "refinery": 1,
+     "depot": 1,
+     "helipad": 1,
+     "barracks": 1,
+     "turret": 1,
+     "extractor": 1,
+     "factory": 1,
+     "repair_bay": 1,
+     "missile_turret": 1,
+     "fusion_titan": 1,
+     "fusion_ring": 1
+    },
+    "removedObjects": 0
+   },
+   "fstats": {
+    "total": 2,
+    "byState": {
+     "intact": 2,
+     "damaged_l1": 0,
+     "damaged_l2": 0,
+     "damaged": 0
+    },
+    "byType": {
+     "fusion_titan": 1,
+     "fusion_ring": 1
+    }
+   },
+   "types": [
+    "turret",
+    "missile_turret",
+    "radar",
+    "power_plant",
+    "barracks",
+    "depot",
+    "repair_bay",
+    "extractor",
+    "hq",
+    "factory",
+    "helipad",
+    "refinery",
+    "fusion_ring",
+    "fusion_titan"
+   ],
+   "style": "SMOOTH v2 · light",
+   "status": "SMOOTH v2 ATLAS ONLINE · 12 BUILDINGS + 2 REACTORS",
+   "ro": [
+    "14 · 29 CELLS",
+    "14 INTACT · 0 DMG"
+   ]
+  },
+  "minimap_intact": {
+   "W": 131,
+   "H": 65,
+   "cyan": 20,
+   "orange": 0,
+   "yellow": 0,
+   "border": 0,
+   "bbox": [
+    60,
+    31,
+    67,
+    38
+   ],
+   "n": 14
+  },
+  "errors": []
+ },
+ "mobile": {
+  "initial": {
+   "items": 14,
+   "stats": {
+    "total": 14,
+    "intact": 14,
+    "damaged": 0,
+    "cells": 29,
+    "red": 0,
+    "types": 14,
+    "byType": {
+     "radar": 1,
+     "hq": 1,
+     "power_plant": 1,
+     "refinery": 1,
+     "depot": 1,
+     "helipad": 1,
+     "barracks": 1,
+     "turret": 1,
+     "extractor": 1,
+     "factory": 1,
+     "repair_bay": 1,
+     "missile_turret": 1,
+     "fusion_titan": 1,
+     "fusion_ring": 1
+    },
+    "removedObjects": 0
+   },
+   "style": "SMOOTH v2 · light",
+   "docW": 390,
+   "inner": 390,
+   "bodyW": 390
+  },
+  "errors": []
+ },
+ "console_errors": [],
+ "checks": [
+  {
+   "tag": "d.console_errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "tag": "d.smooth_level_light",
+   "ok": true,
+   "detail": "level=light metaLevel=light ver=2.0.0"
+  },
+  {
+   "tag": "d.atlas_size",
+   "ok": true,
+   "detail": "2048x1640"
+  },
+  {
+   "tag": "d.type_list_14",
+   "ok": true,
+   "detail": "types=14 items=14"
+  },
+  {
+   "tag": "d.build_items_match",
+   "ok": true,
+   "detail": "items=['turret', 'missile_turret', 'radar', 'power_plant', 'barracks', 'depot', 'repair_bay', 'extractor', 'hq', 'factory', 'helipad', 'refinery', 'fusion_ring', 'fusion_titan']"
+  },
+  {
+   "tag": "d.preset_base",
+   "ok": true,
+   "detail": "{'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}"
+  },
+  {
+   "tag": "d.fusion_preset",
+   "ok": true,
+   "detail": "{'total': 2, 'byState': {'intact': 2, 'damaged_l1': 0, 'damaged_l2': 0, 'damaged': 0}, 'byType': {'fusion_titan': 1, 'fusion_ring': 1}}"
+  },
+  {
+   "tag": "d.style_text",
+   "ok": true,
+   "detail": "SMOOTH v2 · light"
+  },
+  {
+   "tag": "d.footer_text",
+   "ok": true,
+   "detail": "SMOOTH v2 ATLAS ONLINE · 12 BUILDINGS + 2 REACTORS"
+  },
+  {
+   "tag": "d.minimap_markers",
+   "ok": true,
+   "detail": "{'W': 131, 'H': 65, 'cyan': 20, 'orange': 0, 'yellow': 0, 'border': 0, 'bbox': [60, 31, 67, 38], 'n': 14}"
+  },
+  {
+   "tag": "d.free_spot_found",
+   "ok": true,
+   "detail": "{'c': 124, 'r': 110, 'x': 399.43870170286937, 'y': 617.37934309856}"
+  },
+  {
+   "tag": "d.ghost_blueprint",
+   "ok": true,
+   "detail": "{'ghost': {'type': 'fusion_titan', 'col': 124, 'row': 110, 'ok': True, 'reason': 'OK', 'level': 0, 'spriteId': 'fusion_titan_intact'}, 'bp': True, 'tgt': '聚变电站·泰坦 · Fusion Titan Reactor', 'st': 'BLUEPRINT · OK', 'fp': '2×2 @ 124,110'}"
+  },
+  {
+   "tag": "d.place_2x2",
+   "ok": true,
+   "detail": "{'n': 15, 'type': 'fusion_titan', 'col': 124, 'row': 110, 'size': [2, 2], 'state': 'intact', 'stats': {'total': 15, 'intact': 15, 'damaged': 0, 'cells': 33, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 2, 'fusion_ring':"
+  },
+  {
+   "tag": "d.occupied_blocked",
+   "ok": true,
+   "detail": "{'ghost': {'type': 'fusion_titan', 'col': 124, 'row': 110, 'ok': False, 'reason': 'OCCUPIED', 'level': 0, 'spriteId': 'fusion_titan_intact'}, 'st': 'BLOCKED · OCCUPIED', 'n': '15->15'}"
+  },
+  {
+   "tag": "d.demolish_restores",
+   "ok": true,
+   "detail": "{'found': True, 'stats': {'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}, 'fstats': {'total': 2, 'byState': {'intact': 2, 'd"
+  },
+  {
+   "tag": "d.damage_api_levels",
+   "ok": true,
+   "detail": "{'l1': 'fusion_titan_damaged_l1', 'l3': 'fusion_titan_damaged', 'ok': 'fusion_titan_intact'}"
+  },
+  {
+   "tag": "d.legality_reasons",
+   "ok": true,
+   "detail": "{'OCCUPIED': [121, 101], 'POND': [43, 1], 'ROAD': [140, 23], 'SLOPE': [84, 1], 'SNOW COVER': [126, 1], 'WATER': [15, 0]}"
+  },
+  {
+   "tag": "m.no_horizontal_overflow",
+   "ok": true,
+   "detail": "{'items': 14, 'stats': {'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}, 'style': 'SMOOTH v2 · light', 'docW': 390, 'inner': "
+  },
+  {
+   "tag": "m.items_14",
+   "ok": true,
+   "detail": "{'items': 14, 'stats': {'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}, 'style': 'SMOOTH v2 · light', 'docW': 390, 'inner': "
+  },
+  {
+   "tag": "m.style",
+   "ok": true,
+   "detail": "SMOOTH v2 · light"
+  },
+  {
+   "tag": "m.touch_place_ring",
+   "ok": true,
+   "detail": "{'n': 15, 'stats': {'total': 15, 'intact': 15, 'damaged': 0, 'cells': 30, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 2}, 'removedObjects': 0}, 'mode': None, 'fstats': {'total': 3, 'byState': {'intact"
+  },
+  {
+   "tag": "m.console_errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "passed": 22,
+ "total": 22,
+ "failed": []
+}

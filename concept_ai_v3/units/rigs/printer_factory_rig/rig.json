@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 96,
+    "l": 96,
+    "h": 72
+  },
+  "center": [
+    47.5,
+    47.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "L1_base",
+      "w": 92,
+      "l": 92,
+      "h": 10,
+      "offset": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "pivot": [
+        48.0,
+        48.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "L1_base_slices.png",
+      "voxels": 42092,
+      "normals": "L1_base_normals.png",
+      "emissive": "L1_base_emissive.png",
+      "materials": "L1_base_materials.png"
+    },
+    {
+      "name": "L2_frame",
+      "w": 76,
+      "l": 76,
+      "h": 43,
+      "offset": [
+        10.0,
+        10.0,
+        9.0
+      ],
+      "pivot": [
+        48.0,
+        48.0,
+        9.0
+      ],
+      "axis": null,
+      "slices": "L2_frame_slices.png",
+      "voxels": 8648,
+      "normals": "L2_frame_normals.png",
+      "materials": "L2_frame_materials.png"
+    },
+    {
+      "name": "L3_glass",
+      "w": 70,
+      "l": 70,
+      "h": 44,
+      "offset": [
+        7.0,
+        7.0,
+        5.0
+      ],
+      "pivot": [
+        42.0,
+        42.0,
+        5.0
+      ],
+      "axis": null,
+      "slices": "L3_glass_slices.png",
+      "voxels": 11309,
+      "normals": "L3_glass_normals.png",
+      "materials": "L3_glass_materials.png"
+    },
+    {
+      "name": "L4_gantry",
+      "w": 82,
+      "l": 82,
+      "h": 13,
+      "offset": [
+        7.0,
+        7.0,
+        43.0
+      ],
+      "pivot": [
+        48.0,
+        48.0,
+        43.0
+      ],
+      "axis": null,
+      "slices": "L4_gantry_slices.png",
+      "voxels": 9660,
+      "normals": "L4_gantry_normals.png",
+      "emissive": "L4_gantry_emissive.png",
+      "materials": "L4_gantry_materials.png"
+    },
+    {
+      "name": "L5_bridge",
+      "w": 74,
+      "l": 14,
+      "h": 38,
+      "offset": [
+        11.0,
+        41.0,
+        20.0
+      ],
+      "pivot": [
+        48.0,
+        48.0,
+        20.0
+      ],
+      "axis": null,
+      "slices": "L5_bridge_slices.png",
+      "voxels": 6645,
+      "normals": "L5_bridge_normals.png",
+      "emissive": "L5_bridge_emissive.png",
+      "materials": "L5_bridge_materials.png"
+    },
+    {
+      "name": "L6_details",
+      "w": 74,
+      "l": 60,
+      "h": 17,
+      "offset": [
+        15.0,
+        29.0,
+        4.0
+      ],
+      "pivot": [
+        52.0,
+        59.0,
+        4.0
+      ],
+      "axis": null,
+      "slices": "L6_details_slices.png",
+      "voxels": 5250,
+      "normals": "L6_details_normals.png",
+      "emissive": "L6_details_emissive.png",
+      "materials": "L6_details_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 3268,
+    "height": 394,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "L1_base": {
+        "y": 0,
+        "w": 92,
+        "l": 92,
+        "h": 10
+      },
+      "L2_frame": {
+        "y": 92,
+        "w": 76,
+        "l": 76,
+        "h": 43
+      },
+      "L3_glass": {
+        "y": 168,
+        "w": 70,
+        "l": 70,
+        "h": 44
+      },
+      "L4_gantry": {
+        "y": 238,
+        "w": 82,
+        "l": 82,
+        "h": 13
+      },
+      "L5_bridge": {
+        "y": 320,
+        "w": 74,
+        "l": 14,
+        "h": 38
+      },
+      "L6_details": {
+        "y": 334,
+        "w": 74,
+        "l": 60,
+        "h": 17
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

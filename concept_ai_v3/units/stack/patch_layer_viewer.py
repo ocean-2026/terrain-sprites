@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""把 articulate.py 生成的 rig viewer 改成「图层拆解」版（通用，按预设）：
+  - Explode 按层秩竖直等距拆层（LAYER_RANK）
+  - 侧栏中文图层名（LAYER_LABEL）
+  - 初始缩放放大（640/maxSpan）
+用法：python3 patch_layer_viewer.py <html路径> <yard|printer>"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PRESETS = {
+    "yard": {
+        "rank": "const LAYER_RANK = { L1_base: 0, L2_body: 1, L3_roof: 2, L4_tower: 3, L5_boom: 4, L6_details: 5 };",
+        "label": '''const LAYER_LABEL = {
+  L1_base: "L1 · 基座地台",
+  L2_body: "L2 · 机库墙体 / 卷帘门 / 翼徽 / 蓝色竖鳍",
+  L3_roof: "L3 · 圆拱屋面 + 棱肋 + 通风箱",
+  L4_tower: "L4 · 回旋吊机塔 + 配重",
+  L5_boom: "L5 · 格构吊臂 + 缆绳 + 抓斗",
+  L6_details: "L6 · 细节（油桶 / 货箱 / 灯杆 / 天线）"
+};''',
+        "title": "盟军建造场 · 图层拆解 · ALLIED CONSTRUCTION YARD (6 LAYERS)",
+        "scale_px": 640,
+    },
+    "printer": {
+        "rank": "const LAYER_RANK = { L1_base: 0, L2_frame: 1, L3_glass: 2, L4_gantry: 3, L5_bridge: 4, L6_details: 5 };",
+        "label": '''const LAYER_LABEL = {
+  L1_base: "L1 · 基座地台（混凝土板 / 拼缝 / 蓝裙边 / 警示条 / 柱脚墩）",
+  L2_frame: "L2 · 四角格构立柱（弦杆 + 交叉斜撑 + 柱箍）",
+  L3_glass: "L3 · 后侧玻璃幕墙（恒温罩 + 高光 + 竖框）",
+  L4_gantry: "L4 · 顶部桁架梁框 + 青色激光扫描网格",
+  L5_bridge: "L5 · 中置横梁 + 滑座 + 悬吊打印头",
+  L6_details: "L6 · 材料卷轴 ×5 / 机械臂 ×3 / 控制台"
+};''',
+        "title": "3D激光打印工厂 · 图层拆解 · 3D LASER PRINTING FACTORY (6 LAYERS)",
+        "scale_px": 480,
+    },
+}
+
+if __name__ == "__main__":
+    P = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "rigs" / "printer_factory_rig" / "printer_factory_viewer.html"
+    preset = sys.argv[2] if len(sys.argv) > 2 else ("yard" if "construction_yard" in P.name else "printer")
+    cfg = PRESETS[preset]
+    s = P.read_text(encoding="utf-8")
+    if "LAYER_RANK" in s:
+        print("already patched"); sys.exit(0)
+    inject = cfg["rank"] + "\n" + cfg["label"] + "\n"
+    s = s.replace("function computePartTransforms(parts, center, expK) {", inject + "function computePartTransforms(parts, center, expK) {", 1)
+    old = '''    const ex = (p.mid[0] - rcx) * expK * 0.55;
+    const ey = (p.mid[1] - rcy) * expK * 0.55;
+    const ez = p.mid[2] * expK * 0.65;'''
+    new = '''    const lr = LAYER_RANK[p.name];
+    const isLayer = lr !== undefined;
+    const ex = isLayer ? 0 : (p.mid[0] - rcx) * expK * 0.55;
+    const ey = isLayer ? 0 : (p.mid[1] - rcy) * expK * 0.55;
+    const ez = isLayer ? (lr - 2.5) * expK * 11 : p.mid[2] * expK * 0.65;'''
+    assert old in s, "explode block not found"
+    s = s.replace(old, new, 1)
+    s = s.replace('lbl.append(chk, document.createTextNode(dep > 0 ? `↳ ${p.name}` : p.name));',
+                  'lbl.append(chk, document.createTextNode(dep > 0 ? `↳ ${p.name}` : (LAYER_LABEL[p.name] || p.name)));', 1)
+    s = s.replace('<div class="section-label">Articulated Parts</div>',
+                  '<div class="section-label">图层 · Layers（复选显隐 · Explode 拆层）</div>', 1)
+    s = s.replace('state.scale = clamp(Math.floor(420 / Math.max(32, maxSpan)), 2, 6);',
+                  f'state.scale = clamp(Math.floor({cfg["scale_px"]} / Math.max(32, maxSpan)), 2, 6);', 1)
+    s = s.replace('<title>Sprite Stack — 3D Articulated Rig Viewer</title>', f'<title>{cfg["title"]}</title>', 1)
+    P.write_text(s, encoding="utf-8")
+    print("patched", P, len(s))

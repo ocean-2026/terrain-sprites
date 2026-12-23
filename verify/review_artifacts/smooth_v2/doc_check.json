@@ -1,0 +1,236 @@
+[
+ {
+  "rel": "build/fusion_atlas_v2.png",
+  "size_claim": 159933,
+  "size_actual": 159933,
+  "size_ok": true,
+  "md5_claim": "7fe3c2cea7089e7e062819e27fb2a1ed",
+  "md5_actual": "7fe3c2cea7089e7e062819e27fb2a1ed",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/fusion_atlas_v2.json",
+  "size_claim": 12542,
+  "size_actual": 12542,
+  "size_ok": true,
+  "md5_claim": "635ca0e55541cf926defcb14807aff6c",
+  "md5_actual": "635ca0e55541cf926defcb14807aff6c",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/fusion_atlas_v2_labeled.png",
+  "size_claim": 189518,
+  "size_actual": 189518,
+  "size_ok": true,
+  "md5_claim": "ff9fb7b80a4ee0ab17f3285e7286a038",
+  "md5_actual": "ff9fb7b80a4ee0ab17f3285e7286a038",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/fusion_preview_v2_1x.png",
+  "size_claim": 139824,
+  "size_actual": 139824,
+  "size_ok": true,
+  "md5_claim": "dec239b5b48467d3c5722f5d9dc410b4",
+  "md5_actual": "dec239b5b48467d3c5722f5d9dc410b4",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/fusion_preview_v2_2x.png",
+  "size_claim": 179043,
+  "size_actual": 179043,
+  "size_ok": true,
+  "md5_claim": "3ea9e0da59d121de0a00548425d3d643",
+  "md5_actual": "3ea9e0da59d121de0a00548425d3d643",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/ply2d_v2/index.json",
+  "size_claim": 1899,
+  "size_actual": 1899,
+  "size_ok": true,
+  "md5_claim": "93af3655c52aa7040e74772bf8bc081f",
+  "md5_actual": "93af3655c52aa7040e74772bf8bc081f",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/building_atlas_v2.png",
+  "size_claim": 381047,
+  "size_actual": 381047,
+  "size_ok": true,
+  "md5_claim": "5d174278855760af06350f9a7422977c",
+  "md5_actual": "5d174278855760af06350f9a7422977c",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/building_atlas_v2.json",
+  "size_claim": 36188,
+  "size_actual": 36188,
+  "size_ok": true,
+  "md5_claim": "b6747bfba38ba5c5b1e39e79b6d47aa2",
+  "md5_actual": "b6747bfba38ba5c5b1e39e79b6d47aa2",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/building_atlas_v2_labeled.png",
+  "size_claim": 453734,
+  "size_actual": 453734,
+  "size_ok": true,
+  "md5_claim": "8236ebe55d5b50dd7c31baed299e1706",
+  "md5_actual": "8236ebe55d5b50dd7c31baed299e1706",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/building_preview_v2_1x.png",
+  "size_claim": 346446,
+  "size_actual": 346446,
+  "size_ok": true,
+  "md5_claim": "451135b9a8a91e4b89d526e431930fd5",
+  "md5_actual": "451135b9a8a91e4b89d526e431930fd5",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/building_preview_v2_2x.png",
+  "size_claim": 451827,
+  "size_actual": 451827,
+  "size_ok": true,
+  "md5_claim": "b01e2f717b7fed771d14418706b578ea",
+  "md5_actual": "b01e2f717b7fed771d14418706b578ea",
+  "md5_ok": true
+ },
+ {
+  "rel": "tactical_grid_v2.html",
+  "size_claim": 4074425,
+  "size_actual": 4074425,
+  "size_ok": true,
+  "md5_claim": "a70cce70b44974704ec387d236eba827",
+  "md5_actual": "a70cce70b44974704ec387d236eba827",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/smooth_v2.py",
+  "size_claim": 27400,
+  "size_actual": 27400,
+  "size_ok": true,
+  "md5_claim": "fc2def1183aa3eb8dc770aa823eabac4",
+  "md5_actual": "fc2def1183aa3eb8dc770aa823eabac4",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/gen_fusion_atlas_v2.py",
+  "size_claim": 17034,
+  "size_actual": 17034,
+  "size_ok": true,
+  "md5_claim": "86bf5e836719cd9310154a92139a0982",
+  "md5_actual": "86bf5e836719cd9310154a92139a0982",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/gen_building_atlas_v2.py",
+  "size_claim": 10622,
+  "size_actual": 10622,
+  "size_ok": true,
+  "md5_claim": "03a6a1ff826e04f3c951180101023ad0",
+  "md5_actual": "03a6a1ff826e04f3c951180101023ad0",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/build_v2_html.py",
+  "size_claim": 18155,
+  "size_actual": 18155,
+  "size_ok": true,
+  "md5_claim": "3b6c070cb3d72ba12ed3cb47b1c30b5a",
+  "md5_actual": "3b6c070cb3d72ba12ed3cb47b1c30b5a",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/v2_ext.js",
+  "size_claim": 2632,
+  "size_actual": 2632,
+  "size_ok": true,
+  "md5_claim": "57924e1e87189b7f02437899382e8146",
+  "md5_actual": "57924e1e87189b7f02437899382e8146",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/shot_v2.py",
+  "size_claim": 11849,
+  "size_actual": 11849,
+  "size_ok": true,
+  "md5_claim": "31649b8df14582dd980c5e09410cdc58",
+  "md5_actual": "31649b8df14582dd980c5e09410cdc58",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/make_v2_compare.py",
+  "size_claim": 7750,
+  "size_actual": 7750,
+  "size_ok": true,
+  "md5_claim": "6ecfeb16c3c9bf693f2d05316ce6b330",
+  "md5_actual": "6ecfeb16c3c9bf693f2d05316ce6b330",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/make_smooth_candidates.py",
+  "size_claim": 4989,
+  "size_actual": 4989,
+  "size_ok": true,
+  "md5_claim": "09cf6435881123217dbae494e8900a6d",
+  "md5_actual": "09cf6435881123217dbae494e8900a6d",
+  "md5_ok": true
+ },
+ {
+  "rel": "tools/v2_scene.py",
+  "size_claim": 4398,
+  "size_actual": 4398,
+  "size_ok": true,
+  "md5_claim": "c0e57b772e3d903b0b1dd86294cd3f10",
+  "md5_actual": "c0e57b772e3d903b0b1dd86294cd3f10",
+  "md5_ok": true
+ },
+ {
+  "rel": "verify/verify_smooth_v2.py",
+  "size_claim": 75613,
+  "size_actual": 75613,
+  "size_ok": true,
+  "md5_claim": "1878e64fcbc09a6ff9f08d9a77c08a4d",
+  "md5_actual": "1878e64fcbc09a6ff9f08d9a77c08a4d",
+  "md5_ok": true
+ },
+ {
+  "rel": "verify/verify_smooth_v2_results.json",
+  "size_claim": 12851,
+  "size_actual": 12851,
+  "size_ok": true,
+  "md5_claim": "0a5865b517fbf59d40acf20e7dc26c9c",
+  "md5_actual": "0a5865b517fbf59d40acf20e7dc26c9c",
+  "md5_ok": true
+ },
+ {
+  "rel": "verify/smooth_v2_diff_stats.json",
+  "size_claim": 6077,
+  "size_actual": 6077,
+  "size_ok": true,
+  "md5_claim": "92d9cf38439705e5ea742d847c8145fe",
+  "md5_actual": "92d9cf38439705e5ea742d847c8145fe",
+  "md5_ok": true
+ },
+ {
+  "rel": "verify/cleanroom_smooth_v2.json",
+  "size_claim": 1965,
+  "size_actual": 1965,
+  "size_ok": true,
+  "md5_claim": "23cfb8f2e0ad1eb4c92fba797a629da2",
+  "md5_actual": "23cfb8f2e0ad1eb4c92fba797a629da2",
+  "md5_ok": true
+ },
+ {
+  "rel": "build/smooth_v2/blind_pick.json",
+  "size_claim": 1081,
+  "size_actual": 1081,
+  "size_ok": true,
+  "md5_claim": "aba6fb89a856560592822687fd66d392",
+  "md5_actual": "aba6fb89a856560592822687fd66d392",
+  "md5_ok": true
+ }
+]

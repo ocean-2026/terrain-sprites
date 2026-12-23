@@ -1,0 +1,101 @@
+{
+ "format": "tactical-grid-ply2d-stack/1.0",
+ "note": "ply2d (danielwh2/sprite-stacking) 兼容切片条：竖直排列的单层切片（底→顶），按 stack.json 的 frames 逐片叠放即可还原该状态；坐标单位 = fusion_atlas.png 的 atlas px。",
+ "type": "fusion_ring",
+ "state": "intact",
+ "damageLevel": 0,
+ "camDir": 0,
+ "image": "fusion_ring_intact.stack.png",
+ "sheetWidth": 128,
+ "sheetHeight": 691,
+ "frameWidth": 128,
+ "order": "bottom-to-top",
+ "zLevels": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "voxel": {
+  "HW": 2.73,
+  "HH": 1.365,
+  "ZH": 2.73
+ },
+ "anchorX": 64,
+ "frames": [
+  {
+   "y": 0,
+   "h": 77,
+   "topOffset": -39
+  },
+  {
+   "y": 77,
+   "h": 39,
+   "topOffset": -20
+  },
+  {
+   "y": 116,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 190,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 264,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 338,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 412,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 486,
+   "h": 74,
+   "topOffset": -38
+  },
+  {
+   "y": 560,
+   "h": 28,
+   "topOffset": -15
+  },
+  {
+   "y": 588,
+   "h": 28,
+   "topOffset": -15
+  },
+  {
+   "y": 616,
+   "h": 28,
+   "topOffset": -15
+  },
+  {
+   "y": 644,
+   "h": 25,
+   "topOffset": -14
+  },
+  {
+   "y": 669,
+   "h": 22,
+   "topOffset": -12
+  }
+ ]
+}

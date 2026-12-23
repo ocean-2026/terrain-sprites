@@ -1,0 +1,102 @@
+{
+ "F.preset_counts": {
+  "ok": true,
+  "detail": "stats={'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}"
+ },
+ "F.preset_fusion": {
+  "ok": true,
+  "detail": "fstats={'total': 2, 'byState': {'intact': 2, 'damaged_l1': 0, 'damaged_l2': 0, 'damaged': 0}, 'byType': {'fusion_titan': 1, 'fusion_ring': 1}} pres=[{'type': 'fusion_titan', 'col': 129, 'row': 107, 'state': 'intact'}, {'type': 'fusion_ring', 'col': 131, 'row': 106, 'state': 'intact'}]"
+ },
+ "F.build_list_14": {
+  "ok": true,
+  "detail": "items=14"
+ },
+ "F.first_view_all_visible": {
+  "ok": true,
+  "detail": "off=[]"
+ },
+ "F.draw_calls_idle": {
+  "ok": true,
+  "detail": "calls=3"
+ },
+ "F.rightbar_no_overflow": {
+  "ok": true,
+  "detail": "rb=[733, 732, 219, 218] doc=1440/1440"
+ },
+ "F.ro_text": {
+  "ok": true,
+  "detail": "['14 · 29 CELLS', '14 INTACT · 0 DMG']"
+ },
+ "F.spriteId_regression": {
+  "ok": false,
+  "detail": "bad=[('turret|damaged|red', 'turret_damaged', 'turret_damaged_red')]; all=[['fusion_titan|damaged_l1|blue', 'fusion_titan_damaged_l1'], ['fusion_titan|damaged_l2|blue', 'fusion_titan_damaged_l2'], ['fusion_ring|damaged_l1|blue', 'fusion_ring_damaged_l1'], ['fusion_ring|damaged_l2|blue', 'fusion_ring_damaged_l2'], ['fusion_ring|damaged|blue', 'fusion_ring_damaged'], ['fusion_ring|intact|red', 'fusion_ring_intact'], ['fusion_titan|intact|red', 'fusion_titan_intact'], ['fusion_ring|intact|blue', 'fusion_ring_intact'], ['fusion_titan|damaged|blue', 'fusion_titan_damaged'], ['hq|intact|blue', 'hq_i"
+ },
+ "F.damage_api_target_only": {
+  "ok": true,
+  "detail": "seq=[['1', 'damaged_l1', 'fusion_titan_damaged_l1', 'intact'], ['2', 'damaged_l2', 'fusion_titan_damaged_l2', 'intact'], ['3', 'damaged', 'fusion_titan_damaged', 'intact'], ['0', 'intact', 'fusion_titan_intact', 'intact'], ['l1', 'damaged_l1', 'fusion_titan_damaged_l1', 'intact'], ['l2', 'damaged_l2', 'fusion_titan_damaged_l2', 'intact']] badUid=False badType=False ringAfter=intact"
+ },
+ "F.state_all_damaged": {
+  "ok": true,
+  "detail": "samp=[['fusion_titan', 'damaged', 'fusion_titan_damaged'], ['fusion_ring', 'damaged', 'fusion_ring_damaged']] ro=0 INTACT · 14 DMG"
+ },
+ "F.state_back_intact": {
+  "ok": true,
+  "detail": "{'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0} ['fusion_titan_intact', 'fusion_ring_intact']"
+ },
+ "F.minimap_canvas_present": {
+  "ok": true,
+  "detail": "canvases=[{'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 32, 'h': 24}, {'id': '', 'w': 1012, 'h': 734}, {'id': 'minimap', 'w': 131, 'h': 65}, {'id': '', 'w': 30, 'h': 30}, {'id': '', 'w': 30, 'h': 30}, {'id': '', 'w': 30, 'h': 30}, {'id': '', 'w': 30, 'h': 30}, {'id': '', 'w': 30, 'h': 30}, {'id': '', 'w': 30, 'h': 30}, {'id': ''"
+ },
+ "F.build_item_selected": {
+  "ok": true,
+  "detail": "{'mode': 'fusion_titan', 'active': 1}"
+ },
+ "F.titan_ghost_blueprint": {
+  "ok": true,
+  "detail": "ghost={'type': 'fusion_titan', 'col': 124, 'row': 110, 'ok': True, 'reason': 'OK', 'level': 0, 'spriteId': 'fusion_titan_intact'} bp=True | 聚变电站·泰坦 · Fusion Titan Reactor|BLUEPRINT · OK|2×2 @ 124,110"
+ },
+ "F.draw_calls_build_mode": {
+  "ok": true,
+  "detail": "calls=7"
+ },
+ "F.titan_placed": {
+  "ok": true,
+  "detail": "n=15 last=['fusion_titan', 124, 110] stats={'total': 15, 'intact': 15, 'damaged': 0, 'cells': 33, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 2, 'fusion_ring': 1}, 'removedObjects': 0} fusion=3"
+ },
+ "F.titan_footprint_map": {
+  "ok": true,
+  "detail": "cells=[{'c': 124, 'r': 110, 'uid': 15}, {'c': 125, 'r': 110, 'uid': 15}, {'c': 124, 'r': 111, 'uid': 15}, {'c': 125, 'r': 111, 'uid': 15}] ro=['15 · 33 CELLS', '15 INTACT · 0 DMG']"
+ },
+ "F.occupied_blocks": {
+  "ok": true,
+  "detail": "ghost={'type': 'fusion_titan', 'col': 124, 'row': 110, 'ok': False, 'reason': 'OCCUPIED', 'level': 0, 'spriteId': 'fusion_titan_intact'} st=BLOCKED · OCCUPIED 15->15 status=BLOCKED · OCCUPIED"
+ },
+ "F.esc_cancels": {
+  "ok": true,
+  "detail": "{'mode': None, 'ghostCount': 0, 'bp': False}"
+ },
+ "F.legality_reasons": {
+  "ok": true,
+  "detail": "seen=['WATER', 'POND', 'SLOPE', 'SNOW COVER', 'ROAD', 'OCCUPIED'] out=OUT OF MAP water=False occ=False"
+ },
+ "F.ring_placed": {
+  "ok": true,
+  "detail": "chosen={'c': 117, 'r': 100, 'x': 554.7193508514354, 'y': 177.01312715379908} ghosts=[{'c': 117, 'r': 100, 'ok': True, 'reason': 'OK'}] n=16 last=['fusion_ring', 117, 100, 'intact'] fusion=4"
+ },
+ "F.ring_demolished": {
+  "ok": true,
+  "detail": "{'n': 15, 'exists': False, 'ftotal': 3, 'status': 'DEMOLISHED · 聚变电站·环 @ 117,100'}"
+ },
+ "F.zoom_pick": {
+  "ok": true,
+  "detail": "{'1': {'titan': 'fusion_titan', 'ring': 'fusion_ring'}, '0.7': {'titan': 'fusion_titan', 'ring': 'fusion_ring'}, '1.4': {'titan': 'fusion_titan', 'ring': 'fusion_ring'}}"
+ },
+ "F.reset_restores": {
+  "ok": true,
+  "detail": "{'n': 14, 'stats': {'total': 14, 'intact': 14, 'damaged': 0, 'cells': 29, 'red': 0, 'types': 14, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1, 'fusion_titan': 1, 'fusion_ring': 1}, 'removedObjects': 0}, 'f': {'total': 2, 'byState': {'intact': 2, 'damaged_l1': 0, 'damaged_l2': 0, 'damaged': 0}, 'byType': {'fusion_titan': 1, 'fusion_ring': 1}}}"
+ },
+ "F.console_zero_errors": {
+  "ok": true,
+  "detail": "errors=[]"
+ }
+}

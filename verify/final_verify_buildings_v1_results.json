@@ -1,0 +1,173 @@
+{
+ "suite": "final_verify_buildings_v1",
+ "time": "2026-12-20 22:45:11",
+ "passed": 41,
+ "total": 41,
+ "failed": [],
+ "results": {
+  "A.offline_checks": {
+   "ok": true,
+   "detail": "36/36 passed; failed=[]"
+  },
+  "B.html_embedded_building_atlas": {
+   "ok": true,
+   "detail": "building_atlas.png md5=115576625cb171fe88c36bb257e3dfe3 embedded=True"
+  },
+  "B.html_embedded_terrain_atlas": {
+   "ok": true,
+   "detail": "terrain v6 atlas merged; html=3491634 B"
+  },
+  "B.html_text": {
+   "ok": true,
+   "detail": "title / version / brand"
+  },
+  "B.html_building_meta": {
+   "ok": true,
+   "detail": "building meta 1.0.0 / 36 sprites embedded"
+  },
+  "C.cleanroom_reproducible": {
+   "ok": true,
+   "detail": "7/7 identical; 7.4s"
+  },
+  "D01.api_exports": {
+   "ok": true,
+   "detail": "missing=[] alias_missing=[] atlas=[2048, 1252]"
+  },
+  "D02.preset_base": {
+   "ok": true,
+   "detail": "stats total=12 intact=12 cells=24 types=12 items=12"
+  },
+  "D02.base_site_in_map": {
+   "ok": true,
+   "detail": "{'col': 121, 'row': 101, 'cols': 11, 'rows': 8, 'score': 10.86}"
+  },
+  "D02.first_view_all_12_visible": {
+   "ok": true,
+   "detail": "rect={'l': 204, 't': 48, 'w': 1012, 'h': 734}; outside=[]; boxes=[('radar', True, True), ('hq', True, True), ('power_plant', True, True), ('refinery', True, True), ('depot', True, True), ('helipad', True, True), ('barracks', True, True), ('turret', True, True), ('extractor', True, True), ('factory', True, True), ('repair_bay', True, True), ('missile_turret', True, True)]"
+  },
+  "D02.ro_stats_text": {
+   "ok": true,
+   "detail": "['12 · 24 CELLS', '12 INTACT · 0 DMG']"
+  },
+  "D02.draw_calls_single_digit": {
+   "ok": true,
+   "detail": "calls=3 tris=117556"
+  },
+  "D03.occupancy_map_consistent": {
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  "D04.hover_all_12_buildings": {
+   "ok": true,
+   "detail": "12/12; bad=[]"
+  },
+  "D04.hover_empty_restores_terrain_rows": {
+   "ok": true,
+   "detail": "{'bld': '--', 'cardHidden': True, 'terrainShown': True}"
+  },
+  "D05.build_item_selected": {
+   "ok": true,
+   "detail": "{'mode': {'type': 'factory'}, 'active': 1}"
+  },
+  "D05.ghost_and_blueprint": {
+   "ok": true,
+   "detail": "ghost={'type': 'factory', 'col': 116, 'row': 100, 'ok': True, 'reason': 'OK', 'level': 0, 'spriteId': 'factory_intact'} ghostCount=1 bp=True/True tgt=战车工厂 · War Factory|BLUEPRINT · OK|2×2 @ 116,100"
+  },
+  "D05.build_mode_draw_calls_single_digit": {
+   "ok": true,
+   "detail": "calls=7 (normal 3)"
+  },
+  "D05.click_places_2x2": {
+   "ok": true,
+   "detail": "n=13 last=['factory', 116, 100, [2, 2]] stats=13/28 mesh=13"
+  },
+  "D05.placed_footprint_map_data": {
+   "ok": true,
+   "detail": "cells=[{'c': 116, 'r': 100, 'uid': 13, 'lvl': 0}, {'c': 117, 'r': 100, 'uid': 13, 'lvl': 0}, {'c': 116, 'r': 101, 'uid': 13, 'lvl': 0}, {'c': 117, 'r': 101, 'uid': 13, 'lvl': 0}] ro=['13 · 28 CELLS', '13 INTACT · 0 DMG']"
+  },
+  "D06.occupied_blocks_reclick": {
+   "ok": true,
+   "detail": "ghost={'type': 'factory', 'col': 116, 'row': 100, 'ok': False, 'reason': 'OCCUPIED', 'level': 0, 'spriteId': 'factory_intact'} st=BLOCKED · OCCUPIED click 13->13"
+  },
+  "D06.legality_all_reasons": {
+   "ok": true,
+   "detail": "reasons={'LEVEL MISMATCH': [76, 0], 'OCCUPIED': [115, 99], 'OUT OF MAP': [255, 0], 'POND': [43, 0], 'ROAD': [138, 23], 'SLOPE': [120, 0], 'SNOW COVER': [126, 0], 'WATER': [14, 0]} out=OUT OF MAP apiWater=None apiOcc=None"
+  },
+  "D06.road_hover_blocked_no_place": {
+   "ok": true,
+   "detail": "ghost={'type': 'factory', 'col': 118, 'row': 97, 'ok': False, 'reason': 'ROAD', 'level': 0, 'spriteId': 'factory_intact'} st=BLOCKED · ROAD fp=2×2 @ 118,97 click 13->13 status=BLOCKED · ROAD"
+  },
+  "D07.esc_cancels_build_mode": {
+   "ok": true,
+   "detail": "{'mode': None, 'ghostCount': 0, 'bp': False, 'calls': 4}"
+  },
+  "D08.right_click_demolishes": {
+   "ok": true,
+   "detail": "{'n': 12, 'exists': False, 'stats': {'total': 12, 'intact': 12, 'damaged': 0, 'cells': 24, 'red': 0, 'types': 12, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1}, 'removedObjects': 1}, 'meshCount': 12, 'hasFactory': True, 'status': 'DEMOLISHED · 战车工厂 @ 116,100', 'calls': 4}"
+  },
+  "D09.demolish_mode_button": {
+   "ok": true,
+   "detail": "{'mode': True} -> {'n': 11, 'hasRadar': False, 'status': 'DEMOLISHED · 雷达站 @ 121,101', 'mode': True}"
+  },
+  "D09.reset_base_restores_12": {
+   "ok": true,
+   "detail": "{'stats': {'total': 12, 'intact': 12, 'damaged': 0, 'cells': 24, 'red': 0, 'types': 12, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1}, 'removedObjects': 1}, 'n': 12, 'ro': '12 · 24 CELLS', 'status': 'BASE RESTORED · 12 STRUCTURES'}"
+  },
+  "D10.state_all_damaged": {
+   "ok": true,
+   "detail": "12/12 btn=STATE · DAMAGED ro=0 INTACT · 12 DMG sample=[['radar', 'damaged', 'radar_damaged'], ['hq', 'damaged', 'hq_damaged']]"
+  },
+  "D10.hover_damaged_card": {
+   "ok": true,
+   "detail": "{'bld': '指挥中心 · Command HQ', 'st': 'DAMAGED · 受损', 'fp': '2×2 @ 127,101 · LV0'}"
+  },
+  "D10.state_back_to_intact": {
+   "ok": true,
+   "detail": "{'stats': {'total': 12, 'intact': 12, 'damaged': 0, 'cells': 24, 'red': 0, 'types': 12, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1}, 'removedObjects': 1}, 'btn': 'STATE · INTACT', 'samp': ['radar_intact', 'hq_intact', 'power_plant_intact']}"
+  },
+  "D11.place_clears_objects": {
+   "ok": true,
+   "detail": "cell=[5, 2, 2] deltaMAP.objects=2 removedObjects+=2 instancedCounts [49152, 9613, 12, 0]→[49152, 9611, 13, 0] afterRemoveObjs=9611 stillGone=True"
+  },
+  "D11.reset_after_object_clear": {
+   "ok": true,
+   "detail": "n=12 removedObjects=3"
+  },
+  "D12.red_accent_variant_api": {
+   "ok": true,
+   "detail": "placed=turret_intact_red damaged=turret_damaged back=turret_intact_red red=1"
+  },
+  "D12.final_reset_clean": {
+   "ok": true,
+   "detail": "{'total': 12, 'intact': 12, 'damaged': 0, 'cells': 24, 'red': 0, 'types': 12, 'byType': {'radar': 1, 'hq': 1, 'power_plant': 1, 'refinery': 1, 'depot': 1, 'helipad': 1, 'barracks': 1, 'turret': 1, 'extractor': 1, 'factory': 1, 'repair_bay': 1, 'missile_turret': 1}, 'removedObjects': 3}"
+  },
+  "D13.minimap_markers_drawn": {
+   "ok": true,
+   "detail": "{'w': 154, 'h': 77, 'cyan': 26, 'orange': 0}"
+  },
+  "D14.console_zero_errors_desktop": {
+   "ok": true,
+   "detail": "errors=[]"
+  },
+  "E01.mobile_no_horizontal_overflow": {
+   "ok": true,
+   "detail": "doc 390/390 body 390 rbOx=hidden rb=[118, 116]"
+  },
+  "E02.mobile_initial": {
+   "ok": true,
+   "detail": "items=12 stats=12 calls=3"
+  },
+  "E03.mobile_touch_place": {
+   "ok": true,
+   "detail": "tap={'c': 122, 'r': 102, 'x': 179.00000000000117, 'y': 395.0539926852204, 'd': 30.49399268522157} mode={'type': 'turret'} -> n=13 last=['turret', 122, 102] mode_after=None ro=13 · 25 CELLS"
+  },
+  "E04.console_zero_errors_mobile": {
+   "ok": true,
+   "detail": "errors=[]"
+  },
+  "F.screenshots_valid": {
+   "ok": true,
+   "detail": "bad=[] unique_md5=7/7"
+  }
+ }
+}

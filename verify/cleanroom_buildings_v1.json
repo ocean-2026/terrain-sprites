@@ -1,0 +1,39 @@
+{
+ "run": {
+  "ok": true,
+  "gen_rc": 0,
+  "build_rc": 0,
+  "gen_err_tail": "",
+  "gen_warn_lines": 0
+ },
+ "build/building_atlas.png": {
+  "ok": true,
+  "project": "115576625cb171fe88c36bb257e3dfe3",
+  "repro": "115576625cb171fe88c36bb257e3dfe3"
+ },
+ "build/building_atlas.json": {
+  "ok": true,
+  "project": "b0b1866149417db1ac3df86209941b06",
+  "repro": "b0b1866149417db1ac3df86209941b06"
+ },
+ "build/building_atlas_labeled.png": {
+  "ok": true,
+  "project": "88ab9d86fb78741b10f4d99fb8d1d906",
+  "repro": "88ab9d86fb78741b10f4d99fb8d1d906"
+ },
+ "build/building_preview_1x.png": {
+  "ok": true,
+  "project": "7c8528c1bbb1e2ee1bee204b3b7b8898",
+  "repro": "7c8528c1bbb1e2ee1bee204b3b7b8898"
+ },
+ "build/building_preview_2x.png": {
+  "ok": true,
+  "project": "4266d95692f4541632df9c0f2b472e8f",
+  "repro": "4266d95692f4541632df9c0f2b472e8f"
+ },
+ "tactical_grid_buildings.html": {
+  "ok": true,
+  "project": "cb5735719d688008f3daed9f083dd8f8",
+  "repro": "cb5735719d688008f3daed9f083dd8f8"
+ }
+}

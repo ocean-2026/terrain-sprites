@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 112,
+    "l": 28,
+    "h": 36
+  },
+  "center": [
+    55.5,
+    13.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "base",
+      "w": 25,
+      "l": 25,
+      "h": 23,
+      "offset": [
+        3.0,
+        2.0,
+        0.0
+      ],
+      "pivot": [
+        15.0,
+        14.0,
+        0.0
+      ],
+      "axis": "z",
+      "slices": "base_slices.png",
+      "voxels": 5574,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "initialAngle": 0.0,
+      "normals": "base_normals.png",
+      "emissive": "base_emissive.png",
+      "materials": "base_materials.png"
+    },
+    {
+      "name": "upper",
+      "w": 30,
+      "l": 12,
+      "h": 14,
+      "offset": [
+        19.0,
+        8.0,
+        10.0
+      ],
+      "pivot": [
+        18.0,
+        14.0,
+        16.0
+      ],
+      "axis": "y",
+      "slices": "upper_slices.png",
+      "voxels": 4628,
+      "parent": "base",
+      "limits": [
+        -130.0,
+        70.0
+      ],
+      "initialAngle": -55.0,
+      "normals": "upper_normals.png",
+      "emissive": "upper_emissive.png",
+      "materials": "upper_materials.png"
+    },
+    {
+      "name": "forearm",
+      "w": 34,
+      "l": 10,
+      "h": 16,
+      "offset": [
+        49.0,
+        9.0,
+        8.0
+      ],
+      "pivot": [
+        48.0,
+        14.0,
+        16.0
+      ],
+      "axis": "y",
+      "slices": "forearm_slices.png",
+      "voxels": 3804,
+      "parent": "upper",
+      "limits": [
+        -15.0,
+        140.0
+      ],
+      "initialAngle": 85.0,
+      "normals": "forearm_normals.png",
+      "emissive": "forearm_emissive.png",
+      "materials": "forearm_materials.png"
+    },
+    {
+      "name": "wrist",
+      "w": 19,
+      "l": 25,
+      "h": 12,
+      "offset": [
+        79.0,
+        2.0,
+        11.0
+      ],
+      "pivot": [
+        82.0,
+        14.0,
+        16.0
+      ],
+      "axis": "y",
+      "slices": "wrist_slices.png",
+      "voxels": 3318,
+      "parent": "forearm",
+      "limits": [
+        -170.0,
+        170.0
+      ],
+      "initialAngle": 25.0,
+      "normals": "wrist_normals.png",
+      "emissive": "wrist_emissive.png",
+      "materials": "wrist_materials.png"
+    },
+    {
+      "name": "jaw_l",
+      "w": 15,
+      "l": 4,
+      "h": 10,
+      "offset": [
+        95.0,
+        3.0,
+        12.0
+      ],
+      "pivot": [
+        94.0,
+        5.0,
+        16.0
+      ],
+      "axis": "z",
+      "slices": "jaw_l_slices.png",
+      "voxels": 504,
+      "parent": "wrist",
+      "limits": [
+        -22.0,
+        34.0
+      ],
+      "initialAngle": -8.0,
+      "normals": "jaw_l_normals.png",
+      "emissive": "jaw_l_emissive.png",
+      "materials": "jaw_l_materials.png"
+    },
+    {
+      "name": "jaw_r",
+      "w": 15,
+      "l": 4,
+      "h": 10,
+      "offset": [
+        95.0,
+        22.0,
+        12.0
+      ],
+      "pivot": [
+        94.0,
+        23.0,
+        16.0
+      ],
+      "axis": "z",
+      "slices": "jaw_r_slices.png",
+      "voxels": 504,
+      "parent": "wrist",
+      "limits": [
+        -34.0,
+        22.0
+      ],
+      "initialAngle": 8.0,
+      "normals": "jaw_r_normals.png",
+      "emissive": "jaw_r_emissive.png",
+      "materials": "jaw_r_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 575,
+    "height": 80,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "base": {
+        "y": 0,
+        "w": 25,
+        "l": 25,
+        "h": 23
+      },
+      "upper": {
+        "y": 25,
+        "w": 30,
+        "l": 12,
+        "h": 14
+      },
+      "forearm": {
+        "y": 37,
+        "w": 34,
+        "l": 10,
+        "h": 16
+      },
+      "wrist": {
+        "y": 47,
+        "w": 19,
+        "l": 25,
+        "h": 12
+      },
+      "jaw_l": {
+        "y": 72,
+        "w": 15,
+        "l": 4,
+        "h": 10
+      },
+      "jaw_r": {
+        "y": 76,
+        "w": 15,
+        "l": 4,
+        "h": 10
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

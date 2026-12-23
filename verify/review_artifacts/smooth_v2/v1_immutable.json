@@ -1,0 +1,175 @@
+{
+ "protected": {
+  "build/fusion_atlas.png": {
+   "ok": true,
+   "expected": "a64302c2d0ebe53bca01d680c42aa4b5",
+   "actual": "a64302c2d0ebe53bca01d680c42aa4b5"
+  },
+  "build/fusion_atlas.json": {
+   "ok": true,
+   "expected": "36fdff641717f358b66485a03971ca38",
+   "actual": "36fdff641717f358b66485a03971ca38"
+  },
+  "build/fusion_atlas_labeled.png": {
+   "ok": true,
+   "expected": "dcc16c7b58c86cd84d88b4cab987ba46",
+   "actual": "dcc16c7b58c86cd84d88b4cab987ba46"
+  },
+  "build/fusion_preview_1x.png": {
+   "ok": true,
+   "expected": "dac0f26cea94beb9c75cefee279c65ec",
+   "actual": "dac0f26cea94beb9c75cefee279c65ec"
+  },
+  "build/fusion_preview_2x.png": {
+   "ok": true,
+   "expected": "68abe0779fb797f80d9241b8f377b406",
+   "actual": "68abe0779fb797f80d9241b8f377b406"
+  },
+  "build/ply2d/index.json": {
+   "ok": true,
+   "expected": "9bfa176f04aee9c925f4f070f5b374cc",
+   "actual": "9bfa176f04aee9c925f4f070f5b374cc"
+  },
+  "tactical_grid_fusion.html": {
+   "ok": true,
+   "expected": "c92679be1a7cb3176b1acdf0b732dd22",
+   "actual": "c92679be1a7cb3176b1acdf0b732dd22"
+  },
+  "tools/gen_fusion_atlas.py": {
+   "ok": true,
+   "expected": "796855def979d0117c01d4912a6081b5",
+   "actual": "796855def979d0117c01d4912a6081b5"
+  },
+  "tools/build_fusion_html.py": {
+   "ok": true,
+   "expected": "cdbaa087afd62e673b52dccb812d086a",
+   "actual": "cdbaa087afd62e673b52dccb812d086a"
+  },
+  "tools/fusion_ext.js": {
+   "ok": true,
+   "expected": "e45dec152f5da998920733b0628a0354",
+   "actual": "e45dec152f5da998920733b0628a0354"
+  },
+  "tools/shot_fusion.py": {
+   "ok": true,
+   "expected": "8517ed3c39bcaa173f4bc448409f059c",
+   "actual": "8517ed3c39bcaa173f4bc448409f059c"
+  },
+  "source/fusion-reactor-ring.html": {
+   "ok": true,
+   "expected": "92f2f92babc01484a1a9c5348bc5aa96",
+   "actual": "92f2f92babc01484a1a9c5348bc5aa96"
+  },
+  "source/fusion-reactor-titan.html": {
+   "ok": true,
+   "expected": "5f73506bb4cf3f02f111420dda74d30e",
+   "actual": "5f73506bb4cf3f02f111420dda74d30e"
+  },
+  "build/building_atlas.png": {
+   "ok": true,
+   "expected": "115576625cb171fe88c36bb257e3dfe3",
+   "actual": "115576625cb171fe88c36bb257e3dfe3"
+  },
+  "build/building_atlas.json": {
+   "ok": true,
+   "expected": "b0b1866149417db1ac3df86209941b06",
+   "actual": "b0b1866149417db1ac3df86209941b06"
+  },
+  "build/building_atlas_labeled.png": {
+   "ok": true,
+   "expected": "88ab9d86fb78741b10f4d99fb8d1d906",
+   "actual": "88ab9d86fb78741b10f4d99fb8d1d906"
+  },
+  "build/building_preview_1x.png": {
+   "ok": true,
+   "expected": "7c8528c1bbb1e2ee1bee204b3b7b8898",
+   "actual": "7c8528c1bbb1e2ee1bee204b3b7b8898"
+  },
+  "build/building_preview_2x.png": {
+   "ok": true,
+   "expected": "4266d95692f4541632df9c0f2b472e8f",
+   "actual": "4266d95692f4541632df9c0f2b472e8f"
+  },
+  "tactical_grid_buildings.html": {
+   "ok": true,
+   "expected": "cb5735719d688008f3daed9f083dd8f8",
+   "actual": "cb5735719d688008f3daed9f083dd8f8"
+  },
+  "tools/buildings_ext.js": {
+   "ok": true,
+   "expected": "8b8ac14ff3503ce4e74c123faca88b30",
+   "actual": "8b8ac14ff3503ce4e74c123faca88b30"
+  },
+  "tools/build_buildings_html.py": {
+   "ok": true,
+   "expected": "58a57a0ccb17b48357056748df13f0e6",
+   "actual": "58a57a0ccb17b48357056748df13f0e6"
+  },
+  "tools/gen_building_atlas.py": {
+   "ok": true,
+   "expected": "a12dc8f1f2f00797b9884df580767059",
+   "actual": "a12dc8f1f2f00797b9884df580767059"
+  },
+  "build/terrain_atlas.png": {
+   "ok": true,
+   "expected": "2a7d7b2e6914b9a7080065697f38b0bc",
+   "actual": "2a7d7b2e6914b9a7080065697f38b0bc"
+  },
+  "tactical_grid_sprites.html": {
+   "ok": true,
+   "expected": "a42956e09d52fa2050b1771121aaa015",
+   "actual": "a42956e09d52fa2050b1771121aaa015"
+  },
+  "README.md": {
+   "ok": true,
+   "expected": "46ff05b7770e59c04cdf0af5e6807f86",
+   "actual": "46ff05b7770e59c04cdf0af5e6807f86"
+  }
+ },
+ "old_zips": {
+  "terrain-sprites-v2.zip": {
+   "ok": true,
+   "expected": "4330b7552d7bad8faccbb341888d5014",
+   "actual": "4330b7552d7bad8faccbb341888d5014",
+   "size": 4157377
+  },
+  "terrain-sprites-v3.zip": {
+   "ok": true,
+   "expected": "484bb0b4254e9474816271de87cca456",
+   "actual": "484bb0b4254e9474816271de87cca456",
+   "size": 6499721
+  },
+  "terrain-sprites-v4.zip": {
+   "ok": true,
+   "expected": "f49b3231d91f064574e366c08a3ec914",
+   "actual": "f49b3231d91f064574e366c08a3ec914",
+   "size": 9623029
+  },
+  "terrain-sprites-v5.zip": {
+   "ok": true,
+   "expected": "639feecd198f43fd08a0c582d1461753",
+   "actual": "639feecd198f43fd08a0c582d1461753",
+   "size": 14037970
+  },
+  "terrain-sprites-v6.zip": {
+   "ok": true,
+   "expected": "15b6b0ac06bc904eab0f8d2942348960",
+   "actual": "15b6b0ac06bc904eab0f8d2942348960",
+   "size": 20894289
+  },
+  "terrain-sprites-buildings-v1.zip": {
+   "ok": true,
+   "expected": "84821c0f8c8c7de2a8d2134aec8affd5",
+   "actual": "84821c0f8c8c7de2a8d2134aec8affd5",
+   "size": 28834260
+  },
+  "terrain-sprites-fusion-v1.zip": {
+   "ok": true,
+   "expected": "3660f30fd2a9356394c5e6837b442cff",
+   "actual": "3660f30fd2a9356394c5e6837b442cff",
+   "size": 36121923
+  }
+ },
+ "zip_vs_disk": [],
+ "mtime_flags": []
+}

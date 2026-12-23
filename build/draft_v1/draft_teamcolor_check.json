@@ -1,0 +1,837 @@
+{
+ "version": "3.1.0-draft1",
+ "allOk": true,
+ "checks": {
+  "laser_tower_intact": {
+   "type": "laser_tower",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 663,
+   "blueReplacedPx": 663,
+   "redReplacedPx": 663,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 663,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       25,
+       133,
+       78,
+       24
+      ],
+      "px": 448
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       64,
+       97,
+       12,
+       14
+      ],
+      "px": 108
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       52,
+       97,
+       12,
+       14
+      ],
+      "px": 107
+     }
+    ],
+    "teamRegionCount": 3,
+    "teamPx": 663,
+    "primaryRegions": 3
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "laser_tower_damaged": {
+   "type": "laser_tower",
+   "stateKey": "damaged",
+   "dmg": 1,
+   "teamPx": 663,
+   "blueReplacedPx": 663,
+   "redReplacedPx": 663,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 663,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       25,
+       133,
+       78,
+       24
+      ],
+      "px": 448
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       64,
+       97,
+       12,
+       14
+      ],
+      "px": 108
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       52,
+       97,
+       12,
+       14
+      ],
+      "px": 107
+     }
+    ],
+    "teamRegionCount": 3,
+    "teamPx": 663,
+    "primaryRegions": 3
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "mobile_base_intact": {
+   "type": "mobile_base",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 1055,
+   "blueReplacedPx": 1055,
+   "redReplacedPx": 1055,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 1055,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       49,
+       166,
+       100,
+       54
+      ],
+      "px": 452
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       149,
+       187,
+       58,
+       33
+      ],
+      "px": 261
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       105,
+       160,
+       23,
+       18
+      ],
+      "px": 171
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       128,
+       160,
+       23,
+       18
+      ],
+      "px": 171
+     }
+    ],
+    "teamRegionCount": 4,
+    "teamPx": 1055,
+    "primaryRegions": 4
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "mobile_base_damaged": {
+   "type": "mobile_base",
+   "stateKey": "damaged",
+   "dmg": 1,
+   "teamPx": 1055,
+   "blueReplacedPx": 1055,
+   "redReplacedPx": 1055,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 1055,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       49,
+       166,
+       100,
+       54
+      ],
+      "px": 452
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       149,
+       187,
+       58,
+       33
+      ],
+      "px": 261
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       105,
+       160,
+       23,
+       18
+      ],
+      "px": 171
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       128,
+       160,
+       23,
+       18
+      ],
+      "px": 171
+     }
+    ],
+    "teamRegionCount": 4,
+    "teamPx": 1055,
+    "primaryRegions": 4
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "printer_factory_intact": {
+   "type": "printer_factory",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 2147,
+   "blueReplacedPx": 2147,
+   "redReplacedPx": 2147,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 2147,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       14,
+       197,
+       113,
+       62
+      ],
+      "px": 622
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       129,
+       197,
+       113,
+       62
+      ],
+      "px": 622
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       86,
+       95,
+       79,
+       45
+      ],
+      "px": 513
+     },
+     {
+      "shade": "light",
+      "key": "#eef1f2",
+      "bbox": [
+       87,
+       92,
+       82,
+       42
+      ],
+      "px": 390
+     }
+    ],
+    "teamRegionCount": 4,
+    "teamPx": 2147,
+    "primaryRegions": 4
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "printer_factory_damaged": {
+   "type": "printer_factory",
+   "stateKey": "damaged",
+   "dmg": 1,
+   "teamPx": 2147,
+   "blueReplacedPx": 2147,
+   "redReplacedPx": 2147,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 2147,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       14,
+       197,
+       113,
+       62
+      ],
+      "px": 622
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       129,
+       197,
+       113,
+       62
+      ],
+      "px": 622
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       86,
+       95,
+       79,
+       45
+      ],
+      "px": 513
+     },
+     {
+      "shade": "light",
+      "key": "#eef1f2",
+      "bbox": [
+       87,
+       92,
+       82,
+       42
+      ],
+      "px": 390
+     }
+    ],
+    "teamRegionCount": 4,
+    "teamPx": 2147,
+    "primaryRegions": 4
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "railgun_intact": {
+   "type": "railgun",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 768,
+   "blueReplacedPx": 768,
+   "redReplacedPx": 768,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 768,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       33,
+       113,
+       44,
+       17
+      ],
+      "px": 328
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       10,
+       129,
+       42,
+       25
+      ],
+      "px": 220
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       53,
+       129,
+       42,
+       25
+      ],
+      "px": 220
+     }
+    ],
+    "teamRegionCount": 3,
+    "teamPx": 768,
+    "primaryRegions": 3
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "railgun_damaged": {
+   "type": "railgun",
+   "stateKey": "damaged",
+   "dmg": 1,
+   "teamPx": 768,
+   "blueReplacedPx": 768,
+   "redReplacedPx": 768,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 768,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       33,
+       113,
+       44,
+       17
+      ],
+      "px": 328
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       10,
+       129,
+       42,
+       25
+      ],
+      "px": 220
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       53,
+       129,
+       42,
+       25
+      ],
+      "px": 220
+     }
+    ],
+    "teamRegionCount": 3,
+    "teamPx": 768,
+    "primaryRegions": 3
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "containment_ring_intact": {
+   "type": "containment_ring",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 2649,
+   "blueReplacedPx": 2649,
+   "redReplacedPx": 2649,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 2649,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       24,
+       171,
+       208,
+       57
+      ],
+      "px": 1673
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       67,
+       161,
+       122,
+       30
+      ],
+      "px": 658
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       105,
+       168,
+       46,
+       17
+      ],
+      "px": 318
+     }
+    ],
+    "teamRegionCount": 3,
+    "teamPx": 2649,
+    "primaryRegions": 3
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "containment_ring_damaged": {
+   "type": "containment_ring",
+   "stateKey": "damaged",
+   "dmg": 1,
+   "teamPx": 2506,
+   "blueReplacedPx": 2506,
+   "redReplacedPx": 2506,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 2506,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       24,
+       171,
+       208,
+       57
+      ],
+      "px": 1673
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       97,
+       168,
+       62,
+       21
+      ],
+      "px": 582
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       172,
+       158,
+       16,
+       18
+      ],
+      "px": 126
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       68,
+       158,
+       16,
+       18
+      ],
+      "px": 125
+     }
+    ],
+    "teamRegionCount": 4,
+    "teamPx": 2506,
+    "primaryRegions": 4
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "fusion_titan_intact": {
+   "type": "fusion_titan",
+   "stateKey": "intact",
+   "dmg": 0,
+   "teamPx": 1972,
+   "blueReplacedPx": 1972,
+   "redReplacedPx": 1972,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 1972,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       76,
+       183,
+       101,
+       38
+      ],
+      "px": 651
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       16,
+       194,
+       111,
+       59
+      ],
+      "px": 499
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       129,
+       194,
+       111,
+       59
+      ],
+      "px": 499
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       121,
+       120,
+       19,
+       13
+      ],
+      "px": 175
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       198,
+       166,
+       19,
+       11
+      ],
+      "px": 148
+     }
+    ],
+    "teamRegionCount": 5,
+    "teamPx": 1972,
+    "primaryRegions": 5
+   },
+   "placeholderKeyPixelsMatchMask": true
+  },
+  "fusion_titan_damaged_l2": {
+   "type": "fusion_titan",
+   "stateKey": "damaged_l2",
+   "dmg": 2,
+   "teamPx": 1860,
+   "blueReplacedPx": 1860,
+   "redReplacedPx": 1860,
+   "blueDiffOutsideTeamMask": 0,
+   "redDiffOutsideTeamMask": 0,
+   "blueRedDiffOutsideMask": 0,
+   "blueRedDiffInsideMask": 1860,
+   "placeholderIdenticalToBlueOutsideTeam": true,
+   "ok": true,
+   "team": {
+    "teamColorKey": "#e6eaec",
+    "teamShades": {
+     "base": "#e6eaec",
+     "light": "#eef1f2",
+     "dark": "#d0d6da"
+    },
+    "teamRegions": [
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       76,
+       183,
+       101,
+       29
+      ],
+      "px": 539
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       16,
+       194,
+       111,
+       59
+      ],
+      "px": 499
+     },
+     {
+      "shade": "dark",
+      "key": "#d0d6da",
+      "bbox": [
+       129,
+       194,
+       111,
+       59
+      ],
+      "px": 499
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       121,
+       120,
+       19,
+       13
+      ],
+      "px": 175
+     },
+     {
+      "shade": "base",
+      "key": "#e6eaec",
+      "bbox": [
+       198,
+       166,
+       19,
+       11
+      ],
+      "px": 148
+     }
+    ],
+    "teamRegionCount": 5,
+    "teamPx": 1860,
+    "primaryRegions": 5
+   },
+   "placeholderKeyPixelsMatchMask": true
+  }
+ }
+}

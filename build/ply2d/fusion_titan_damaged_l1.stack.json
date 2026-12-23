@@ -1,0 +1,155 @@
+{
+ "format": "tactical-grid-ply2d-stack/1.0",
+ "note": "ply2d (danielwh2/sprite-stacking) 兼容切片条：竖直排列的单层切片（底→顶），按 stack.json 的 frames 逐片叠放即可还原该状态；坐标单位 = fusion_atlas.png 的 atlas px。",
+ "type": "fusion_titan",
+ "state": "damaged_l1",
+ "damageLevel": 1,
+ "camDir": 0,
+ "image": "fusion_titan_damaged_l1.stack.png",
+ "sheetWidth": 256,
+ "sheetHeight": 2597,
+ "frameWidth": 256,
+ "order": "bottom-to-top",
+ "zLevels": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "voxel": {
+  "HW": 2.831,
+  "HH": 1.4155,
+  "ZH": 2.831
+ },
+ "anchorX": 128,
+ "frames": [
+  {
+   "y": 0,
+   "h": 110,
+   "topOffset": -56
+  },
+  {
+   "y": 110,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 229,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 348,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 467,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 586,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 705,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 821,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 937,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1053,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1169,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1285,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1401,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1517,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1633,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1749,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 1868,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 1987,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 2106,
+   "h": 122,
+   "topOffset": -62
+  },
+  {
+   "y": 2228,
+   "h": 122,
+   "topOffset": -62
+  },
+  {
+   "y": 2350,
+   "h": 122,
+   "topOffset": -62
+  },
+  {
+   "y": 2472,
+   "h": 125,
+   "topOffset": -63
+  }
+ ]
+}

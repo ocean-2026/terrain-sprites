@@ -1,0 +1,2634 @@
+{
+ "version": "1.0.0",
+ "name": "TACTICAL GRID // BUILDINGS",
+ "generator": "tools/gen_building_atlas.py",
+ "atlas": {
+  "image": "building_atlas.png",
+  "width": 2048,
+  "height": 1252,
+  "scale": 2,
+  "packing": "shelf",
+  "padPx": 4,
+  "spriteCount": 36,
+  "md5": "115576625cb171fe88c36bb257e3dfe3"
+ },
+ "projection": {
+  "type": "isometric-2:1",
+  "pitchDeg": 30,
+  "yawDeg": 45,
+  "ppu": 73.2,
+  "logicalCell": [
+   64,
+   32
+  ],
+  "atlasScale": 2,
+  "atlasCell": [
+   128,
+   64
+  ],
+  "terrainAnchorLiftPx": 224,
+  "worldPerAtlasPx": 0.01104854,
+  "note": "与 terrain v6 完全同投影；anchor = 底菱形中心（1×1 中心=地形格中心；2×2 中心=四格公共节点 offset(col+1,row+1)）。"
+ },
+ "shading": {
+  "topLuma": 1.0,
+  "wallSW": 1.0,
+  "wallSE": 0.74,
+  "contactShadow": true,
+  "note": "顶面最亮；SW 侧墙（画面左下）shade 1.0；SE 侧墙（画面右下）shade 0.74 —— 与 terrain 柱体一致。底菱形内铺三层同心半透明接触阴影（scale 1.0/0.9/0.78，alpha 72/96/122，合成后约 72/150/197）。"
+ },
+ "categories": [
+  "aviation",
+  "command",
+  "defense",
+  "economy",
+  "infrastructure",
+  "logistics",
+  "production",
+  "support"
+ ],
+ "types": [
+  {
+   "type": "turret",
+   "name": "MG Turret",
+   "nameZh": "机枪塔",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "anti-infantry",
+    "defense"
+   ],
+   "sprites": {
+    "intact": "turret_intact",
+    "damaged": "turret_damaged",
+    "intact_red": "turret_intact_red"
+   }
+  },
+  {
+   "type": "missile_turret",
+   "name": "SAM Site",
+   "nameZh": "防空导弹阵地",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "anti-air",
+    "defense"
+   ],
+   "sprites": {
+    "intact": "missile_turret_intact",
+    "damaged": "missile_turret_damaged",
+    "intact_red": "missile_turret_intact_red"
+   }
+  },
+  {
+   "type": "radar",
+   "name": "Radar Station",
+   "nameZh": "雷达站",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "recon",
+    "support"
+   ],
+   "sprites": {
+    "intact": "radar_intact",
+    "damaged": "radar_damaged",
+    "intact_red": "radar_intact_red"
+   }
+  },
+  {
+   "type": "power_plant",
+   "name": "Power Plant",
+   "nameZh": "发电厂",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "power",
+    "support"
+   ],
+   "sprites": {
+    "intact": "power_plant_intact",
+    "damaged": "power_plant_damaged",
+    "intact_red": "power_plant_intact_red"
+   }
+  },
+  {
+   "type": "barracks",
+   "name": "Barracks",
+   "nameZh": "兵营",
+   "category": "infrastructure",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "infantry",
+    "infrastructure"
+   ],
+   "sprites": {
+    "intact": "barracks_intact",
+    "damaged": "barracks_damaged",
+    "intact_red": "barracks_intact_red"
+   }
+  },
+  {
+   "type": "depot",
+   "name": "Supply Depot",
+   "nameZh": "补给仓库",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "logistics",
+    "storage"
+   ],
+   "sprites": {
+    "intact": "depot_intact",
+    "damaged": "depot_damaged",
+    "intact_red": "depot_intact_red"
+   }
+  },
+  {
+   "type": "repair_bay",
+   "name": "Repair Bay",
+   "nameZh": "维修站",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "repair",
+    "logistics"
+   ],
+   "sprites": {
+    "intact": "repair_bay_intact",
+    "damaged": "repair_bay_damaged",
+    "intact_red": "repair_bay_intact_red"
+   }
+  },
+  {
+   "type": "extractor",
+   "name": "Energy Extractor",
+   "nameZh": "能量采集井",
+   "category": "economy",
+   "size": [
+    1,
+    1
+   ],
+   "tags": [
+    "1x1",
+    "resource",
+    "economy"
+   ],
+   "sprites": {
+    "intact": "extractor_intact",
+    "damaged": "extractor_damaged",
+    "intact_red": "extractor_intact_red"
+   }
+  },
+  {
+   "type": "hq",
+   "name": "Command HQ",
+   "nameZh": "指挥中心",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "tags": [
+    "2x2",
+    "headquarters",
+    "command"
+   ],
+   "sprites": {
+    "intact": "hq_intact",
+    "damaged": "hq_damaged",
+    "intact_red": "hq_intact_red"
+   }
+  },
+  {
+   "type": "factory",
+   "name": "War Factory",
+   "nameZh": "战车工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "tags": [
+    "2x2",
+    "vehicle",
+    "production"
+   ],
+   "sprites": {
+    "intact": "factory_intact",
+    "damaged": "factory_damaged",
+    "intact_red": "factory_intact_red"
+   }
+  },
+  {
+   "type": "helipad",
+   "name": "Helipad",
+   "nameZh": "停机坪",
+   "category": "aviation",
+   "size": [
+    2,
+    2
+   ],
+   "tags": [
+    "2x2",
+    "air",
+    "aviation"
+   ],
+   "sprites": {
+    "intact": "helipad_intact",
+    "damaged": "helipad_damaged",
+    "intact_red": "helipad_intact_red"
+   }
+  },
+  {
+   "type": "refinery",
+   "name": "Refinery",
+   "nameZh": "精炼厂",
+   "category": "economy",
+   "size": [
+    2,
+    2
+   ],
+   "tags": [
+    "2x2",
+    "resource",
+    "economy"
+   ],
+   "sprites": {
+    "intact": "refinery_intact",
+    "damaged": "refinery_damaged",
+    "intact_red": "refinery_intact_red"
+   }
+  }
+ ],
+ "sprites": [
+  {
+   "id": "turret_intact",
+   "type": "turret",
+   "name": "MG Turret",
+   "nameZh": "机枪塔",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "anti-infantry",
+    "defense",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    4,
+    4,
+    128,
+    140
+   ],
+   "anchor": [
+    64,
+    108
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     76
+    ],
+    "right": [
+     128,
+     108
+    ],
+    "bottom": [
+     64,
+     140
+    ],
+    "left": [
+     0,
+     108
+    ],
+    "center": [
+     64,
+     108
+    ]
+   },
+   "topPx": 108,
+   "height": 54.0,
+   "worldHeight": 1.1932,
+   "localBBox": [
+    0,
+    0,
+    128,
+    140
+   ]
+  },
+  {
+   "id": "turret_damaged",
+   "type": "turret",
+   "name": "MG Turret",
+   "nameZh": "机枪塔",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "anti-infantry",
+    "defense",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    136,
+    4,
+    128,
+    162
+   ],
+   "anchor": [
+    64,
+    130
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     98
+    ],
+    "right": [
+     128,
+     130
+    ],
+    "bottom": [
+     64,
+     162
+    ],
+    "left": [
+     0,
+     130
+    ],
+    "center": [
+     64,
+     130
+    ]
+   },
+   "topPx": 130,
+   "height": 65.0,
+   "worldHeight": 1.4363,
+   "localBBox": [
+    0,
+    0,
+    128,
+    162
+   ]
+  },
+  {
+   "id": "turret_intact_red",
+   "type": "turret",
+   "name": "MG Turret",
+   "nameZh": "机枪塔",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "anti-infantry",
+    "defense",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    268,
+    4,
+    128,
+    140
+   ],
+   "anchor": [
+    64,
+    108
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     76
+    ],
+    "right": [
+     128,
+     108
+    ],
+    "bottom": [
+     64,
+     140
+    ],
+    "left": [
+     0,
+     108
+    ],
+    "center": [
+     64,
+     108
+    ]
+   },
+   "topPx": 108,
+   "height": 54.0,
+   "worldHeight": 1.1932,
+   "localBBox": [
+    0,
+    0,
+    128,
+    140
+   ]
+  },
+  {
+   "id": "missile_turret_intact",
+   "type": "missile_turret",
+   "name": "SAM Site",
+   "nameZh": "防空导弹阵地",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "anti-air",
+    "defense",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    400,
+    4,
+    128,
+    138
+   ],
+   "anchor": [
+    64,
+    106
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     74
+    ],
+    "right": [
+     128,
+     106
+    ],
+    "bottom": [
+     64,
+     138
+    ],
+    "left": [
+     0,
+     106
+    ],
+    "center": [
+     64,
+     106
+    ]
+   },
+   "topPx": 106,
+   "height": 53.0,
+   "worldHeight": 1.1711,
+   "localBBox": [
+    0,
+    0,
+    128,
+    138
+   ]
+  },
+  {
+   "id": "missile_turret_damaged",
+   "type": "missile_turret",
+   "name": "SAM Site",
+   "nameZh": "防空导弹阵地",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "anti-air",
+    "defense",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    532,
+    4,
+    128,
+    170
+   ],
+   "anchor": [
+    64,
+    138
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     106
+    ],
+    "right": [
+     128,
+     138
+    ],
+    "bottom": [
+     64,
+     170
+    ],
+    "left": [
+     0,
+     138
+    ],
+    "center": [
+     64,
+     138
+    ]
+   },
+   "topPx": 138,
+   "height": 69.0,
+   "worldHeight": 1.5247,
+   "localBBox": [
+    0,
+    0,
+    128,
+    170
+   ]
+  },
+  {
+   "id": "missile_turret_intact_red",
+   "type": "missile_turret",
+   "name": "SAM Site",
+   "nameZh": "防空导弹阵地",
+   "category": "defense",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "anti-air",
+    "defense",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    664,
+    4,
+    128,
+    138
+   ],
+   "anchor": [
+    64,
+    106
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     74
+    ],
+    "right": [
+     128,
+     106
+    ],
+    "bottom": [
+     64,
+     138
+    ],
+    "left": [
+     0,
+     106
+    ],
+    "center": [
+     64,
+     106
+    ]
+   },
+   "topPx": 106,
+   "height": 53.0,
+   "worldHeight": 1.1711,
+   "localBBox": [
+    0,
+    0,
+    128,
+    138
+   ]
+  },
+  {
+   "id": "radar_intact",
+   "type": "radar",
+   "name": "Radar Station",
+   "nameZh": "雷达站",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "recon",
+    "support",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    796,
+    4,
+    128,
+    286
+   ],
+   "anchor": [
+    64,
+    254
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     222
+    ],
+    "right": [
+     128,
+     254
+    ],
+    "bottom": [
+     64,
+     286
+    ],
+    "left": [
+     0,
+     254
+    ],
+    "center": [
+     64,
+     254
+    ]
+   },
+   "topPx": 254,
+   "height": 127.0,
+   "worldHeight": 2.8063,
+   "localBBox": [
+    0,
+    0,
+    128,
+    286
+   ]
+  },
+  {
+   "id": "radar_damaged",
+   "type": "radar",
+   "name": "Radar Station",
+   "nameZh": "雷达站",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "recon",
+    "support",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    928,
+    4,
+    128,
+    316
+   ],
+   "anchor": [
+    64,
+    284
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     252
+    ],
+    "right": [
+     128,
+     284
+    ],
+    "bottom": [
+     64,
+     316
+    ],
+    "left": [
+     0,
+     284
+    ],
+    "center": [
+     64,
+     284
+    ]
+   },
+   "topPx": 284,
+   "height": 142.0,
+   "worldHeight": 3.1378,
+   "localBBox": [
+    0,
+    0,
+    128,
+    316
+   ]
+  },
+  {
+   "id": "radar_intact_red",
+   "type": "radar",
+   "name": "Radar Station",
+   "nameZh": "雷达站",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "recon",
+    "support",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1060,
+    4,
+    128,
+    286
+   ],
+   "anchor": [
+    64,
+    254
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     222
+    ],
+    "right": [
+     128,
+     254
+    ],
+    "bottom": [
+     64,
+     286
+    ],
+    "left": [
+     0,
+     254
+    ],
+    "center": [
+     64,
+     254
+    ]
+   },
+   "topPx": 254,
+   "height": 127.0,
+   "worldHeight": 2.8063,
+   "localBBox": [
+    0,
+    0,
+    128,
+    286
+   ]
+  },
+  {
+   "id": "power_plant_intact",
+   "type": "power_plant",
+   "name": "Power Plant",
+   "nameZh": "发电厂",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "power",
+    "support",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1192,
+    4,
+    128,
+    160
+   ],
+   "anchor": [
+    64,
+    128
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     96
+    ],
+    "right": [
+     128,
+     128
+    ],
+    "bottom": [
+     64,
+     160
+    ],
+    "left": [
+     0,
+     128
+    ],
+    "center": [
+     64,
+     128
+    ]
+   },
+   "topPx": 128,
+   "height": 64.0,
+   "worldHeight": 1.4142,
+   "localBBox": [
+    0,
+    0,
+    128,
+    160
+   ]
+  },
+  {
+   "id": "power_plant_damaged",
+   "type": "power_plant",
+   "name": "Power Plant",
+   "nameZh": "发电厂",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "power",
+    "support",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1324,
+    4,
+    128,
+    190
+   ],
+   "anchor": [
+    64,
+    158
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     126
+    ],
+    "right": [
+     128,
+     158
+    ],
+    "bottom": [
+     64,
+     190
+    ],
+    "left": [
+     0,
+     158
+    ],
+    "center": [
+     64,
+     158
+    ]
+   },
+   "topPx": 158,
+   "height": 79.0,
+   "worldHeight": 1.7457,
+   "localBBox": [
+    0,
+    0,
+    128,
+    190
+   ]
+  },
+  {
+   "id": "power_plant_intact_red",
+   "type": "power_plant",
+   "name": "Power Plant",
+   "nameZh": "发电厂",
+   "category": "support",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "power",
+    "support",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1456,
+    4,
+    128,
+    160
+   ],
+   "anchor": [
+    64,
+    128
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     96
+    ],
+    "right": [
+     128,
+     128
+    ],
+    "bottom": [
+     64,
+     160
+    ],
+    "left": [
+     0,
+     128
+    ],
+    "center": [
+     64,
+     128
+    ]
+   },
+   "topPx": 128,
+   "height": 64.0,
+   "worldHeight": 1.4142,
+   "localBBox": [
+    0,
+    0,
+    128,
+    160
+   ]
+  },
+  {
+   "id": "barracks_intact",
+   "type": "barracks",
+   "name": "Barracks",
+   "nameZh": "兵营",
+   "category": "infrastructure",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "infantry",
+    "infrastructure",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1588,
+    4,
+    128,
+    160
+   ],
+   "anchor": [
+    64,
+    128
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     96
+    ],
+    "right": [
+     128,
+     128
+    ],
+    "bottom": [
+     64,
+     160
+    ],
+    "left": [
+     0,
+     128
+    ],
+    "center": [
+     64,
+     128
+    ]
+   },
+   "topPx": 128,
+   "height": 64.0,
+   "worldHeight": 1.4142,
+   "localBBox": [
+    0,
+    0,
+    128,
+    160
+   ]
+  },
+  {
+   "id": "barracks_damaged",
+   "type": "barracks",
+   "name": "Barracks",
+   "nameZh": "兵营",
+   "category": "infrastructure",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "infantry",
+    "infrastructure",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1720,
+    4,
+    128,
+    160
+   ],
+   "anchor": [
+    64,
+    128
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     96
+    ],
+    "right": [
+     128,
+     128
+    ],
+    "bottom": [
+     64,
+     160
+    ],
+    "left": [
+     0,
+     128
+    ],
+    "center": [
+     64,
+     128
+    ]
+   },
+   "topPx": 128,
+   "height": 64.0,
+   "worldHeight": 1.4142,
+   "localBBox": [
+    0,
+    0,
+    128,
+    160
+   ]
+  },
+  {
+   "id": "barracks_intact_red",
+   "type": "barracks",
+   "name": "Barracks",
+   "nameZh": "兵营",
+   "category": "infrastructure",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "infantry",
+    "infrastructure",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1852,
+    4,
+    128,
+    160
+   ],
+   "anchor": [
+    64,
+    128
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     96
+    ],
+    "right": [
+     128,
+     128
+    ],
+    "bottom": [
+     64,
+     160
+    ],
+    "left": [
+     0,
+     128
+    ],
+    "center": [
+     64,
+     128
+    ]
+   },
+   "topPx": 128,
+   "height": 64.0,
+   "worldHeight": 1.4142,
+   "localBBox": [
+    0,
+    0,
+    128,
+    160
+   ]
+  },
+  {
+   "id": "depot_intact",
+   "type": "depot",
+   "name": "Supply Depot",
+   "nameZh": "补给仓库",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "logistics",
+    "storage",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    4,
+    324,
+    128,
+    128
+   ],
+   "anchor": [
+    64,
+    96
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     64
+    ],
+    "right": [
+     128,
+     96
+    ],
+    "bottom": [
+     64,
+     128
+    ],
+    "left": [
+     0,
+     96
+    ],
+    "center": [
+     64,
+     96
+    ]
+   },
+   "topPx": 96,
+   "height": 48.0,
+   "worldHeight": 1.0607,
+   "localBBox": [
+    0,
+    0,
+    128,
+    128
+   ]
+  },
+  {
+   "id": "depot_damaged",
+   "type": "depot",
+   "name": "Supply Depot",
+   "nameZh": "补给仓库",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "logistics",
+    "storage",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    136,
+    324,
+    128,
+    172
+   ],
+   "anchor": [
+    64,
+    140
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     108
+    ],
+    "right": [
+     128,
+     140
+    ],
+    "bottom": [
+     64,
+     172
+    ],
+    "left": [
+     0,
+     140
+    ],
+    "center": [
+     64,
+     140
+    ]
+   },
+   "topPx": 140,
+   "height": 70.0,
+   "worldHeight": 1.5468,
+   "localBBox": [
+    0,
+    0,
+    128,
+    172
+   ]
+  },
+  {
+   "id": "depot_intact_red",
+   "type": "depot",
+   "name": "Supply Depot",
+   "nameZh": "补给仓库",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "logistics",
+    "storage",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    268,
+    324,
+    128,
+    128
+   ],
+   "anchor": [
+    64,
+    96
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     64
+    ],
+    "right": [
+     128,
+     96
+    ],
+    "bottom": [
+     64,
+     128
+    ],
+    "left": [
+     0,
+     96
+    ],
+    "center": [
+     64,
+     96
+    ]
+   },
+   "topPx": 96,
+   "height": 48.0,
+   "worldHeight": 1.0607,
+   "localBBox": [
+    0,
+    0,
+    128,
+    128
+   ]
+  },
+  {
+   "id": "repair_bay_intact",
+   "type": "repair_bay",
+   "name": "Repair Bay",
+   "nameZh": "维修站",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "repair",
+    "logistics",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    400,
+    324,
+    128,
+    114
+   ],
+   "anchor": [
+    64,
+    82
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     50
+    ],
+    "right": [
+     128,
+     82
+    ],
+    "bottom": [
+     64,
+     114
+    ],
+    "left": [
+     0,
+     82
+    ],
+    "center": [
+     64,
+     82
+    ]
+   },
+   "topPx": 82,
+   "height": 41.0,
+   "worldHeight": 0.906,
+   "localBBox": [
+    0,
+    0,
+    128,
+    114
+   ]
+  },
+  {
+   "id": "repair_bay_damaged",
+   "type": "repair_bay",
+   "name": "Repair Bay",
+   "nameZh": "维修站",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "repair",
+    "logistics",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    532,
+    324,
+    128,
+    158
+   ],
+   "anchor": [
+    64,
+    126
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     94
+    ],
+    "right": [
+     128,
+     126
+    ],
+    "bottom": [
+     64,
+     158
+    ],
+    "left": [
+     0,
+     126
+    ],
+    "center": [
+     64,
+     126
+    ]
+   },
+   "topPx": 126,
+   "height": 63.0,
+   "worldHeight": 1.3921,
+   "localBBox": [
+    0,
+    0,
+    128,
+    158
+   ]
+  },
+  {
+   "id": "repair_bay_intact_red",
+   "type": "repair_bay",
+   "name": "Repair Bay",
+   "nameZh": "维修站",
+   "category": "logistics",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "repair",
+    "logistics",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    664,
+    324,
+    128,
+    114
+   ],
+   "anchor": [
+    64,
+    82
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     50
+    ],
+    "right": [
+     128,
+     82
+    ],
+    "bottom": [
+     64,
+     114
+    ],
+    "left": [
+     0,
+     82
+    ],
+    "center": [
+     64,
+     82
+    ]
+   },
+   "topPx": 82,
+   "height": 41.0,
+   "worldHeight": 0.906,
+   "localBBox": [
+    0,
+    0,
+    128,
+    114
+   ]
+  },
+  {
+   "id": "extractor_intact",
+   "type": "extractor",
+   "name": "Energy Extractor",
+   "nameZh": "能量采集井",
+   "category": "economy",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "resource",
+    "economy",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    796,
+    324,
+    128,
+    186
+   ],
+   "anchor": [
+    64,
+    154
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     122
+    ],
+    "right": [
+     128,
+     154
+    ],
+    "bottom": [
+     64,
+     186
+    ],
+    "left": [
+     0,
+     154
+    ],
+    "center": [
+     64,
+     154
+    ]
+   },
+   "topPx": 154,
+   "height": 77.0,
+   "worldHeight": 1.7015,
+   "localBBox": [
+    0,
+    0,
+    128,
+    186
+   ]
+  },
+  {
+   "id": "extractor_damaged",
+   "type": "extractor",
+   "name": "Energy Extractor",
+   "nameZh": "能量采集井",
+   "category": "economy",
+   "size": [
+    1,
+    1
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "1x1",
+    "resource",
+    "economy",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    928,
+    324,
+    128,
+    184
+   ],
+   "anchor": [
+    64,
+    152
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     120
+    ],
+    "right": [
+     128,
+     152
+    ],
+    "bottom": [
+     64,
+     184
+    ],
+    "left": [
+     0,
+     152
+    ],
+    "center": [
+     64,
+     152
+    ]
+   },
+   "topPx": 152,
+   "height": 76.0,
+   "worldHeight": 1.6794,
+   "localBBox": [
+    0,
+    0,
+    128,
+    184
+   ]
+  },
+  {
+   "id": "extractor_intact_red",
+   "type": "extractor",
+   "name": "Energy Extractor",
+   "nameZh": "能量采集井",
+   "category": "economy",
+   "size": [
+    1,
+    1
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "1x1",
+    "resource",
+    "economy",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1060,
+    324,
+    128,
+    186
+   ],
+   "anchor": [
+    64,
+    154
+   ],
+   "footprint": {
+    "cols": 1,
+    "rows": 1,
+    "w": 128,
+    "h": 64,
+    "top": [
+     64,
+     122
+    ],
+    "right": [
+     128,
+     154
+    ],
+    "bottom": [
+     64,
+     186
+    ],
+    "left": [
+     0,
+     154
+    ],
+    "center": [
+     64,
+     154
+    ]
+   },
+   "topPx": 154,
+   "height": 77.0,
+   "worldHeight": 1.7015,
+   "localBBox": [
+    0,
+    0,
+    128,
+    186
+   ]
+  },
+  {
+   "id": "hq_intact",
+   "type": "hq",
+   "name": "Command HQ",
+   "nameZh": "指挥中心",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "headquarters",
+    "command",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1192,
+    324,
+    256,
+    284
+   ],
+   "anchor": [
+    128,
+    220
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     156
+    ],
+    "right": [
+     256,
+     220
+    ],
+    "bottom": [
+     128,
+     284
+    ],
+    "left": [
+     0,
+     220
+    ],
+    "center": [
+     128,
+     220
+    ]
+   },
+   "topPx": 220,
+   "height": 110.0,
+   "worldHeight": 2.4307,
+   "localBBox": [
+    0,
+    0,
+    256,
+    284
+   ]
+  },
+  {
+   "id": "hq_damaged",
+   "type": "hq",
+   "name": "Command HQ",
+   "nameZh": "指挥中心",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "headquarters",
+    "command",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1452,
+    324,
+    256,
+    324
+   ],
+   "anchor": [
+    128,
+    260
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     196
+    ],
+    "right": [
+     256,
+     260
+    ],
+    "bottom": [
+     128,
+     324
+    ],
+    "left": [
+     0,
+     260
+    ],
+    "center": [
+     128,
+     260
+    ]
+   },
+   "topPx": 260,
+   "height": 130.0,
+   "worldHeight": 2.8726,
+   "localBBox": [
+    0,
+    0,
+    256,
+    324
+   ]
+  },
+  {
+   "id": "hq_intact_red",
+   "type": "hq",
+   "name": "Command HQ",
+   "nameZh": "指挥中心",
+   "category": "command",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "2x2",
+    "headquarters",
+    "command",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1712,
+    324,
+    256,
+    284
+   ],
+   "anchor": [
+    128,
+    220
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     156
+    ],
+    "right": [
+     256,
+     220
+    ],
+    "bottom": [
+     128,
+     284
+    ],
+    "left": [
+     0,
+     220
+    ],
+    "center": [
+     128,
+     220
+    ]
+   },
+   "topPx": 220,
+   "height": 110.0,
+   "worldHeight": 2.4307,
+   "localBBox": [
+    0,
+    0,
+    256,
+    284
+   ]
+  },
+  {
+   "id": "factory_intact",
+   "type": "factory",
+   "name": "War Factory",
+   "nameZh": "战车工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "vehicle",
+    "production",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    4,
+    652,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 180,
+   "height": 90.0,
+   "worldHeight": 1.9887,
+   "localBBox": [
+    0,
+    0,
+    256,
+    244
+   ]
+  },
+  {
+   "id": "factory_damaged",
+   "type": "factory",
+   "name": "War Factory",
+   "nameZh": "战车工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "vehicle",
+    "production",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    264,
+    652,
+    256,
+    306
+   ],
+   "anchor": [
+    128,
+    242
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     178
+    ],
+    "right": [
+     256,
+     242
+    ],
+    "bottom": [
+     128,
+     306
+    ],
+    "left": [
+     0,
+     242
+    ],
+    "center": [
+     128,
+     242
+    ]
+   },
+   "topPx": 242,
+   "height": 121.0,
+   "worldHeight": 2.6737,
+   "localBBox": [
+    0,
+    0,
+    256,
+    306
+   ]
+  },
+  {
+   "id": "factory_intact_red",
+   "type": "factory",
+   "name": "War Factory",
+   "nameZh": "战车工厂",
+   "category": "production",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "2x2",
+    "vehicle",
+    "production",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    524,
+    652,
+    256,
+    244
+   ],
+   "anchor": [
+    128,
+    180
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     116
+    ],
+    "right": [
+     256,
+     180
+    ],
+    "bottom": [
+     128,
+     244
+    ],
+    "left": [
+     0,
+     180
+    ],
+    "center": [
+     128,
+     180
+    ]
+   },
+   "topPx": 180,
+   "height": 90.0,
+   "worldHeight": 1.9887,
+   "localBBox": [
+    0,
+    0,
+    256,
+    244
+   ]
+  },
+  {
+   "id": "helipad_intact",
+   "type": "helipad",
+   "name": "Helipad",
+   "nameZh": "停机坪",
+   "category": "aviation",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "air",
+    "aviation",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    784,
+    652,
+    256,
+    232
+   ],
+   "anchor": [
+    128,
+    168
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     104
+    ],
+    "right": [
+     256,
+     168
+    ],
+    "bottom": [
+     128,
+     232
+    ],
+    "left": [
+     0,
+     168
+    ],
+    "center": [
+     128,
+     168
+    ]
+   },
+   "topPx": 168,
+   "height": 84.0,
+   "worldHeight": 1.8562,
+   "localBBox": [
+    0,
+    0,
+    256,
+    232
+   ]
+  },
+  {
+   "id": "helipad_damaged",
+   "type": "helipad",
+   "name": "Helipad",
+   "nameZh": "停机坪",
+   "category": "aviation",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "air",
+    "aviation",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1044,
+    652,
+    256,
+    250
+   ],
+   "anchor": [
+    128,
+    186
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     122
+    ],
+    "right": [
+     256,
+     186
+    ],
+    "bottom": [
+     128,
+     250
+    ],
+    "left": [
+     0,
+     186
+    ],
+    "center": [
+     128,
+     186
+    ]
+   },
+   "topPx": 186,
+   "height": 93.0,
+   "worldHeight": 2.055,
+   "localBBox": [
+    0,
+    0,
+    256,
+    250
+   ]
+  },
+  {
+   "id": "helipad_intact_red",
+   "type": "helipad",
+   "name": "Helipad",
+   "nameZh": "停机坪",
+   "category": "aviation",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "2x2",
+    "air",
+    "aviation",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    1304,
+    652,
+    256,
+    232
+   ],
+   "anchor": [
+    128,
+    168
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     104
+    ],
+    "right": [
+     256,
+     168
+    ],
+    "bottom": [
+     128,
+     232
+    ],
+    "left": [
+     0,
+     168
+    ],
+    "center": [
+     128,
+     168
+    ]
+   },
+   "topPx": 168,
+   "height": 84.0,
+   "worldHeight": 1.8562,
+   "localBBox": [
+    0,
+    0,
+    256,
+    232
+   ]
+  },
+  {
+   "id": "refinery_intact",
+   "type": "refinery",
+   "name": "Refinery",
+   "nameZh": "精炼厂",
+   "category": "economy",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "resource",
+    "economy",
+    "intact",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    1564,
+    652,
+    256,
+    234
+   ],
+   "anchor": [
+    128,
+    170
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     106
+    ],
+    "right": [
+     256,
+     170
+    ],
+    "bottom": [
+     128,
+     234
+    ],
+    "left": [
+     0,
+     170
+    ],
+    "center": [
+     128,
+     170
+    ]
+   },
+   "topPx": 170,
+   "height": 85.0,
+   "worldHeight": 1.8783,
+   "localBBox": [
+    0,
+    0,
+    256,
+    234
+   ]
+  },
+  {
+   "id": "refinery_damaged",
+   "type": "refinery",
+   "name": "Refinery",
+   "nameZh": "精炼厂",
+   "category": "economy",
+   "size": [
+    2,
+    2
+   ],
+   "state": "damaged",
+   "accent": "blue",
+   "tags": [
+    "2x2",
+    "resource",
+    "economy",
+    "damaged",
+    "blue-accent"
+   ],
+   "atlasRect": [
+    4,
+    962,
+    256,
+    286
+   ],
+   "anchor": [
+    128,
+    222
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     158
+    ],
+    "right": [
+     256,
+     222
+    ],
+    "bottom": [
+     128,
+     286
+    ],
+    "left": [
+     0,
+     222
+    ],
+    "center": [
+     128,
+     222
+    ]
+   },
+   "topPx": 222,
+   "height": 111.0,
+   "worldHeight": 2.4528,
+   "localBBox": [
+    0,
+    0,
+    256,
+    286
+   ]
+  },
+  {
+   "id": "refinery_intact_red",
+   "type": "refinery",
+   "name": "Refinery",
+   "nameZh": "精炼厂",
+   "category": "economy",
+   "size": [
+    2,
+    2
+   ],
+   "state": "intact",
+   "accent": "red",
+   "tags": [
+    "2x2",
+    "resource",
+    "economy",
+    "intact",
+    "red-accent"
+   ],
+   "atlasRect": [
+    264,
+    962,
+    256,
+    234
+   ],
+   "anchor": [
+    128,
+    170
+   ],
+   "footprint": {
+    "cols": 2,
+    "rows": 2,
+    "w": 256,
+    "h": 128,
+    "top": [
+     128,
+     106
+    ],
+    "right": [
+     256,
+     170
+    ],
+    "bottom": [
+     128,
+     234
+    ],
+    "left": [
+     0,
+     170
+    ],
+    "center": [
+     128,
+     170
+    ]
+   },
+   "topPx": 170,
+   "height": 85.0,
+   "worldHeight": 1.8783,
+   "localBBox": [
+    0,
+    0,
+    256,
+    234
+   ]
+  }
+ ]
+}

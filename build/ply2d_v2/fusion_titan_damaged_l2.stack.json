@@ -1,0 +1,156 @@
+{
+ "format": "tactical-grid-ply2d-stack/2.0",
+ "note": "fusion v2 切片条（干净配色 + v2 三面明暗；不含超采样 AA / 光晕 / 阴影——切片只含体素本体）。坐标单位 = fusion_atlas_v2.png 的 atlas px。",
+ "type": "fusion_titan",
+ "state": "damaged_l2",
+ "damageLevel": 2,
+ "camDir": 0,
+ "smoothLevel": "light",
+ "image": "fusion_titan_damaged_l2.stack.png",
+ "sheetWidth": 256,
+ "sheetHeight": 2591,
+ "frameWidth": 256,
+ "order": "bottom-to-top",
+ "zLevels": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "voxel": {
+  "HW": 2.831,
+  "HH": 1.4155,
+  "ZH": 2.831
+ },
+ "anchorX": 128,
+ "frames": [
+  {
+   "y": 0,
+   "h": 110,
+   "topOffset": -56
+  },
+  {
+   "y": 110,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 229,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 348,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 467,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 586,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 705,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 821,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 937,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1053,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1169,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1285,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1401,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1517,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1633,
+   "h": 116,
+   "topOffset": -59
+  },
+  {
+   "y": 1749,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 1868,
+   "h": 117,
+   "topOffset": -59
+  },
+  {
+   "y": 1985,
+   "h": 119,
+   "topOffset": -61
+  },
+  {
+   "y": 2104,
+   "h": 122,
+   "topOffset": -62
+  },
+  {
+   "y": 2226,
+   "h": 120,
+   "topOffset": -61
+  },
+  {
+   "y": 2346,
+   "h": 120,
+   "topOffset": -61
+  },
+  {
+   "y": 2466,
+   "h": 125,
+   "topOffset": -63
+  }
+ ]
+}

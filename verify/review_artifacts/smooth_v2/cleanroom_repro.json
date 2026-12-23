@@ -1,0 +1,110 @@
+{
+ "runs": [
+  {
+   "cmd": "/opt/python3.12/bin/python3 tools/gen_fusion_atlas_v2.py",
+   "rc": 0,
+   "err_tail": "",
+   "out_tail": "  fusion_titan_damaged_l1    state=damaged_l1  rect=[4, 197, 256, 189] anchor=[128, 125] topPx=118\n  fusion_titan_damaged_l2    state=damaged_l2  rect=[264, 197, 256, 189] anchor=[128, 125] topPx=118\n  fusion_titan_damaged       state=damaged     rect=[524, 197, 256, 189] anchor=[128, 125] topPx=80\n"
+  },
+  {
+   "cmd": "/opt/python3.12/bin/python3 tools/gen_building_atlas_v2.py",
+   "rc": 0,
+   "err_tail": "",
+   "out_tail": " rect=[1564, 650, 256, 234] anchor=[128, 170] topPx=170\n  refinery_damaged             size=[2, 2] state=damaged accent=blue rect=[4, 959, 256, 285] anchor=[128, 221] topPx=221\n  refinery_intact_red          size=[2, 2] state=intact  accent=red  rect=[264, 959, 256, 234] anchor=[128, 170] topPx=170\n"
+  },
+  {
+   "cmd": "/opt/python3.12/bin/python3 tools/build_v2_html.py",
+   "rc": 0,
+   "err_tail": "",
+   "out_tail": "wrote /home/user/.doubao/agent_mode/workspace/.sessions/38461200079432194/agents/s_000og3ma9mp/smooth_review/cleanroom/terrain-sprites/tactical_grid_v2.html 4062879 bytes; terrain sprites: 822 ; types: 14 ; sprites: 44 ; combined atlas: 2048 x 1640 md5 aef7ca173809d0d7ba169c1bb7307d0f\n"
+  }
+ ],
+ "comparison": {
+  "build/fusion_atlas_v2.png": {
+   "zip_snapshot": "7fe3c2cea7089e7e062819e27fb2a1ed",
+   "reproduced": "7fe3c2cea7089e7e062819e27fb2a1ed",
+   "project_disk": "7fe3c2cea7089e7e062819e27fb2a1ed",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/fusion_atlas_v2.json": {
+   "zip_snapshot": "635ca0e55541cf926defcb14807aff6c",
+   "reproduced": "635ca0e55541cf926defcb14807aff6c",
+   "project_disk": "635ca0e55541cf926defcb14807aff6c",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/fusion_atlas_v2_labeled.png": {
+   "zip_snapshot": "ff9fb7b80a4ee0ab17f3285e7286a038",
+   "reproduced": "ff9fb7b80a4ee0ab17f3285e7286a038",
+   "project_disk": "ff9fb7b80a4ee0ab17f3285e7286a038",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/fusion_preview_v2_1x.png": {
+   "zip_snapshot": "dec239b5b48467d3c5722f5d9dc410b4",
+   "reproduced": "dec239b5b48467d3c5722f5d9dc410b4",
+   "project_disk": "dec239b5b48467d3c5722f5d9dc410b4",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/fusion_preview_v2_2x.png": {
+   "zip_snapshot": "3ea9e0da59d121de0a00548425d3d643",
+   "reproduced": "3ea9e0da59d121de0a00548425d3d643",
+   "project_disk": "3ea9e0da59d121de0a00548425d3d643",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/building_atlas_v2.png": {
+   "zip_snapshot": "5d174278855760af06350f9a7422977c",
+   "reproduced": "5d174278855760af06350f9a7422977c",
+   "project_disk": "5d174278855760af06350f9a7422977c",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/building_atlas_v2.json": {
+   "zip_snapshot": "b6747bfba38ba5c5b1e39e79b6d47aa2",
+   "reproduced": "b6747bfba38ba5c5b1e39e79b6d47aa2",
+   "project_disk": "b6747bfba38ba5c5b1e39e79b6d47aa2",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/building_atlas_v2_labeled.png": {
+   "zip_snapshot": "8236ebe55d5b50dd7c31baed299e1706",
+   "reproduced": "8236ebe55d5b50dd7c31baed299e1706",
+   "project_disk": "8236ebe55d5b50dd7c31baed299e1706",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/building_preview_v2_1x.png": {
+   "zip_snapshot": "451135b9a8a91e4b89d526e431930fd5",
+   "reproduced": "451135b9a8a91e4b89d526e431930fd5",
+   "project_disk": "451135b9a8a91e4b89d526e431930fd5",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/building_preview_v2_2x.png": {
+   "zip_snapshot": "b01e2f717b7fed771d14418706b578ea",
+   "reproduced": "b01e2f717b7fed771d14418706b578ea",
+   "project_disk": "b01e2f717b7fed771d14418706b578ea",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "tactical_grid_v2.html": {
+   "zip_snapshot": "a70cce70b44974704ec387d236eba827",
+   "reproduced": "a70cce70b44974704ec387d236eba827",
+   "project_disk": "a70cce70b44974704ec387d236eba827",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  },
+  "build/ply2d_v2/index.json": {
+   "zip_snapshot": "93af3655c52aa7040e74772bf8bc081f",
+   "reproduced": "93af3655c52aa7040e74772bf8bc081f",
+   "project_disk": "93af3655c52aa7040e74772bf8bc081f",
+   "repro_matches_zip": true,
+   "repro_matches_project": true
+  }
+ },
+ "all_repro_match_zip": true,
+ "all_repro_match_project": true
+}
