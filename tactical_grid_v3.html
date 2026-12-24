@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-<title>TACTICAL GRID // UNITS v3.4 · FOLD-OUT + AIRDROP</title>
+<title>TACTICAL GRID // UNITS v3.4.1 · FOLD-OUT + AIRDROP</title>
 <style>
   :root {
     --topbar-h: 44px;
@@ -442,6 +442,12 @@
 <style>
   #ac-air.hot2 { border-color: rgba(94,196,255,.85); color: #d7f0ff; background: rgba(38,110,170,.42); }
 </style>
+<style>
+  /* v3.4.1 右栏 VEHICLE / DEFENSE 空栏：与 BUILD 同宽，沿用 .build-grid / .build-empty */
+  #rightbar .bld-stats + .panel-title, #rightbar #vehicle-grid + .panel-title { margin-top: 10px; }
+  #rightbar .panel-title .tag { margin-left: 6px; padding: 0 5px; font-size: 9px; letter-spacing: .08em; border: 1px solid var(--fui-line); border-radius: 2px; color: var(--fui-text-dim); }
+  #rightbar .unit-grid .build-empty { min-height: 44px; padding: 8px 6px; line-height: 1.5; }
+</style>
 </head>
 <body>
 <div id="app">
@@ -449,7 +455,7 @@
     <div class="brand">
       <span class="glyph">◈</span>
       <span class="brand-name">TACTICAL GRID</span>
-      <span class="brand-sub">// SECTOR-7G · UNITS v3.4 · FOLD-OUT + AIRDROP</span>
+      <span class="brand-sub">// SECTOR-7G · UNITS v3.4.1 · FOLD-OUT + AIRDROP</span>
     </div>
     <div class="top-readouts">
       <div class="ro"><span class="ro-k">ZOOM</span><span class="ro-v" id="ro-zoom">11.75×</span></div>
@@ -499,13 +505,20 @@
       <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
     </div>
 
+    <!-- v3.4.1 右栏：与 BUILD 并列的 VEHICLE / DEFENSE 两个空栏（当前无条目） -->
+    <div class="panel-title" id="vehicle-title"><span class="tick"></span>VEHICLE<span class="tag">0</span></div>
+    <div class="build-grid unit-grid is-empty" id="vehicle-grid" data-empty="true"><div class="build-empty">— 暂无载具 · EMPTY —</div></div>
+
+    <div class="panel-title" id="defense-title"><span class="tick"></span>DEFENSE<span class="tag">0</span></div>
+    <div class="build-grid unit-grid is-empty" id="defense-grid" data-empty="true"><div class="build-empty">— 暂无防御 · EMPTY —</div></div>
+
 <div id="rb-hidden" style="display:none">
     <div class="panel-title"><span class="tick"></span>MAP DATA</div>
     <div class="kv"><span class="k">GRID</span><span class="v">256 × 192</span></div>
     <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1 · 30/45°</span></div>
     <div class="kv"><span class="k">BLD ATLAS</span><span class="v">3884×828 · 24 SPR</span></div>
     <div class="kv"><span class="k">ANIM</span><span class="v" id="ro-anim">2 SEQ · 80 FR</span></div>
-    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.4 · light</span></div>
+    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.4.1 · light</span></div>
 
     <div class="panel-title"><span class="tick"></span>TARGET</div>
     <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
@@ -3525,7 +3538,7 @@ initBuildings();
   uniform sampler2D uTex;
   varying vec2 vUv;
   void main() {
-    vec4 c = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
+    vec4 c = texture2D(uTex, vUv);
     if (c.a < 0.03) discard;
     gl_FragColor = c;
   }
@@ -3576,13 +3589,20 @@ initBuildings();
     return { seq: s, frame: Math.floor(animState.time * d.fps) % d.frames };
   }
   /* ---- 3c) 空投运动学：集装箱沿 CAM_U 从 AIR_H 高空下落（末段 15% 拉平减速）＋ 左右钟摆摆动 + 摆动倾角 ---- */
-  const AIR_H = 7.6, AIR_DUR = 1.7, AIR_SWAY = 0.5, AIR_ROT = 0.15, AIR_COLLAPSE = 0.6, AIR_CAP = 4;
+  const AIR_H = 8.2, AIR_DUR = 2.9, AIR_SWAY = 0.8, AIR_ROT = 0.16, AIR_COLLAPSE = 0.6, AIR_CAP = 4;
   function airOff(b) {
     const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
     const k = Math.max(0, Math.min(1, el / dur));
     const kk = k < 0.85 ? k : 0.85 + 0.15 * (1 - Math.pow(1 - (k - 0.85) / 0.15, 2));   /* 触地前拉平减速 */
-    const w = Math.sin(k * Math.PI * 2) * Math.pow(1 - k, 0.55);                        /* 钟摆：起落两端归零 */
-    return { lift: AIR_H * (1 - kk), sway: AIR_SWAY * w, phi: AIR_ROT * w, k };
+    /* 风摆：钟摆位移 sin(ph) 摆 1.35 个周期 + 阵风扰动 sin(2.3ph)（振幅 28%）；包络 (1−k)^0.42 越近地面越收敛 */
+    const env = Math.pow(1 - k, 0.42);
+    const ph = k * Math.PI * 2 * 1.35;
+    const gust = 0.28 * Math.min(1, k * 5) * Math.sin(ph * 2.3 + 0.7);
+    const w = (Math.sin(ph) + gust) * env;
+    /* 摆角随「摆速」cos(ph)（领先位移 90°，像被风推着摆的伞）；起摆瞬间限幅渐入 */
+    const wv = (Math.cos(ph) + 0.28 * 2.3 * Math.cos(ph * 2.3 + 0.7)) * env;
+    const cap = Math.max(-1.5, Math.min(1.5, wv));
+    return { lift: AIR_H * (1 - kk), sway: AIR_SWAY * w, phi: AIR_ROT * cap * Math.min(1, k * 6 + 0.25), k };
   }
   /* 伞盖：底部挂点 = 集装箱帧 0 内容顶边中轴（sp.topPx）；飞行中随箱同摆；落地后 c:0→1 伞盖下坠、纵向折扁、被风带向一侧 */
   function placeParaInstance(slot, b) {
@@ -3896,11 +3916,11 @@ initBuildings();
 
   /* ---------------- 9) 状态文案 / STYLE 读数 ---------------- */
   const V3_LEVEL = (BLD_META.smooth && BLD_META.smooth.level) || 'light';
-  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.4 · ${BLD_META.types.length} TYPES` : `UNITS v3.4 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
+  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.4.1 · ${BLD_META.types.length} TYPES` : `UNITS v3.4.1 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
   function v3ApplyStatus() {
     setStatus(v3OnlineText());
     const el = document.getElementById('ro-style');
-    if (el) el.textContent = 'UNITS v3.4 · ' + V3_LEVEL;
+    if (el) el.textContent = 'UNITS v3.4.1 · ' + V3_LEVEL;
     const ae = document.getElementById('ro-anim');
     if (ae) ae.textContent = animTexReady ? `${ANIM_SEQ_TOTAL} SEQ · ${ANIM_FRAME_TOTAL} FR · LIVE` : 'LOADING…';
   }
@@ -3947,7 +3967,7 @@ initBuildings();
   const V3_API = { version: BLD_META.version, roster: BLD_META.roster, anim: ANIM_API, preset: V3_PRESET, short: V3_SHORT, placed: v3Placed, texReady: () => animTexReady };
   const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };
   const UNITS_API = {
-    version: '3.4.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    version: '3.4.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
     seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
     containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
     buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),

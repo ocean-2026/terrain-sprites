@@ -532,6 +532,63 @@ def main():
     #   (e) 空投按钮强调色
     k = s.find('</head>'); assert k > 0
     s = s[:k] + '<style>\n  #ac-air.hot2 { border-color: rgba(94,196,255,.85); color: #d7f0ff; background: rgba(38,110,170,.42); }\n</style>\n' + s[k:]
+# ---------- 17) v3.4.1 修正：① 伞盖上下翻转（flipY 已翻转，uv 不再二次取反）② 降落更慢 + 风摆仿真 ③ 右栏增设 VEHICLE / DEFENSE 空白栏 ----------
+    # ① 伞盖朝向：paraTex.flipY = true（默认）→ 直接采 vUv；此前再取 1.0 - vUv.y 导致上下颠倒（穹顶朝下）
+    R("    vec4 c = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));", "    vec4 c = texture2D(uTex, vUv);", "para-uv")
+
+    # ② 运动学：AIR_DUR 1.7 → 2.9 s；1.35 个摆动周期 + 阵风扰动；摆幅 0.5 → 0.8 世界单位，倾角随「摆速」相位（cos）领先位移 90°
+    R("  const AIR_H = 7.6, AIR_DUR = 1.7, AIR_SWAY = 0.5, AIR_ROT = 0.15, AIR_COLLAPSE = 0.6, AIR_CAP = 4;",
+      "  const AIR_H = 8.2, AIR_DUR = 2.9, AIR_SWAY = 0.8, AIR_ROT = 0.16, AIR_COLLAPSE = 0.6, AIR_CAP = 4;", "air-consts2")
+    R("""  function airOff(b) {
+    const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
+    const k = Math.max(0, Math.min(1, el / dur));
+    const kk = k < 0.85 ? k : 0.85 + 0.15 * (1 - Math.pow(1 - (k - 0.85) / 0.15, 2));   /* 触地前拉平减速 */
+    const w = Math.sin(k * Math.PI * 2) * Math.pow(1 - k, 0.55);                        /* 钟摆：起落两端归零 */
+    return { lift: AIR_H * (1 - kk), sway: AIR_SWAY * w, phi: AIR_ROT * w, k };
+  }""", """  function airOff(b) {
+    const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
+    const k = Math.max(0, Math.min(1, el / dur));
+    const kk = k < 0.85 ? k : 0.85 + 0.15 * (1 - Math.pow(1 - (k - 0.85) / 0.15, 2));   /* 触地前拉平减速 */
+    /* 风摆：钟摆位移 sin(ph) 摆 1.35 个周期 + 阵风扰动 sin(2.3ph)（振幅 28%）；包络 (1−k)^0.42 越近地面越收敛 */
+    const env = Math.pow(1 - k, 0.42);
+    const ph = k * Math.PI * 2 * 1.35;
+    const gust = 0.28 * Math.min(1, k * 5) * Math.sin(ph * 2.3 + 0.7);
+    const w = (Math.sin(ph) + gust) * env;
+    /* 摆角随「摆速」cos(ph)（领先位移 90°，像被风推着摆的伞）；起摆瞬间限幅渐入 */
+    const wv = (Math.cos(ph) + 0.28 * 2.3 * Math.cos(ph * 2.3 + 0.7)) * env;
+    const cap = Math.max(-1.5, Math.min(1.5, wv));
+    return { lift: AIR_H * (1 - kk), sway: AIR_SWAY * w, phi: AIR_ROT * cap * Math.min(1, k * 6 + 0.25), k };
+  }""", "air-kine2")
+
+    # ③ 右栏：VEHICLE / DEFENSE 两个空栏（与 BUILD 并列；目前均为空，后续接入实体时替换 .build-empty）
+    R("""    <div class="bld-stats">
+      <div class="kv"><span class="k">BUILDINGS</span><span class="v" id="ro-buildings">--</span></div>
+      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
+    </div>
+""", """    <div class="bld-stats">
+      <div class="kv"><span class="k">BUILDINGS</span><span class="v" id="ro-buildings">--</span></div>
+      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
+    </div>
+
+    <!-- v3.4.1 右栏：与 BUILD 并列的 VEHICLE / DEFENSE 两个空栏（当前无条目） -->
+    <div class="panel-title" id="vehicle-title"><span class="tick"></span>VEHICLE<span class="tag">0</span></div>
+    <div class="build-grid unit-grid is-empty" id="vehicle-grid" data-empty="true"><div class="build-empty">— 暂无载具 · EMPTY —</div></div>
+
+    <div class="panel-title" id="defense-title"><span class="tick"></span>DEFENSE<span class="tag">0</span></div>
+    <div class="build-grid unit-grid is-empty" id="defense-grid" data-empty="true"><div class="build-empty">— 暂无防御 · EMPTY —</div></div>
+""", "rb-vehicle-defense")
+
+    k = s.find('</head>'); assert k > 0
+    s = s[:k] + '<style>\n  /* v3.4.1 右栏 VEHICLE / DEFENSE 空栏：与 BUILD 同宽，沿用 .build-grid / .build-empty */\n  #rightbar .bld-stats + .panel-title, #rightbar #vehicle-grid + .panel-title { margin-top: 10px; }\n  #rightbar .panel-title .tag { margin-left: 6px; padding: 0 5px; font-size: 9px; letter-spacing: .08em; border: 1px solid var(--fui-line); border-radius: 2px; color: var(--fui-text-dim); }\n  #rightbar .unit-grid .build-empty { min-height: 44px; padding: 8px 6px; line-height: 1.5; }\n</style>\n' + s[k:]
+
+    # 版本文案 → v3.4.1
+    s = s.replace('UNITS v3.4 · FOLD-OUT + AIRDROP</title>', 'UNITS v3.4.1 · FOLD-OUT + AIRDROP</title>')
+    s = s.replace('· UNITS v3.4 · FOLD-OUT + AIRDROP', '· UNITS v3.4.1 · FOLD-OUT + AIRDROP')
+    s = s.replace('id="ro-style">UNITS v3.4 · light', 'id="ro-style">UNITS v3.4.1 · light')
+    s = s.replace("const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.4 · ", "const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.4.1 · ")
+    s = s.replace("`UNITS v3.4 ONLINE · ", "`UNITS v3.4.1 ONLINE · ")
+    s = s.replace("if (el) el.textContent = 'UNITS v3.4 · ' + V3_LEVEL;", "if (el) el.textContent = 'UNITS v3.4.1 · ' + V3_LEVEL;")
+    s = s.replace("version: '3.4.0', types: BLD_META.types", "version: '3.4.1', types: BLD_META.types")
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

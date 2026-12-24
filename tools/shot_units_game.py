@@ -116,6 +116,14 @@ def main():
         box = pg.evaluate("""() => { const el = document.querySelector('#build-grid') || document.querySelector('[data-type]').parentElement; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }""")
         x, y, w, h = [max(0, int(v)) for v in box]
         pg.screenshot(path=str(SHOTS / "units_game_09_build_panel.png"), clip={"x": max(0, x - 8), "y": max(0, y - 26), "width": min(1440 - max(0, x - 8), w + 16), "height": min(820 - max(0, y - 26), h + 34)})
+        rb = pg.evaluate("""() => ({ veh: !!document.getElementById('vehicle-grid'), def: !!document.getElementById('defense-grid'),
+            vehTitle: (document.getElementById('vehicle-title') || {}).textContent || '', defTitle: (document.getElementById('defense-title') || {}).textContent || '',
+            vehEmpty: (document.querySelector('#vehicle-grid .build-empty') || {}).textContent || '', defEmpty: (document.querySelector('#defense-grid .build-empty') || {}).textContent || '',
+            buildItems: document.querySelectorAll('#build-grid .build-item').length })""")
+        print("rightbar pannels:", rb)
+        assert rb["veh"] and rb["def"] and "VEHICLE" in rb["vehTitle"] and "DEFENSE" in rb["defTitle"] and rb["buildItems"] == 4, rb
+        assert "载具" in rb["vehEmpty"] and "防御" in rb["defEmpty"], rb
+        pg.screenshot(path=str(SHOTS / "units_game_22_rightbar_empty_panels.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
 
         # ---- STATE → 受损 ----
         pg.evaluate("window.__TACTICAL.setAllState('damaged')")
@@ -155,12 +163,12 @@ def main():
         print("airdrop:", air)
         assert air and air["type"] == "yard_container" and air["airDur"] > 1.0, air
         air_tags = {}
-        for tag, p_sec, name in [("para", 0.62, "units_game_14_airdrop_para"),
-                                 ("low", 1.25, "units_game_15_airdrop_low"),
-                                 ("flare", 1.68, "units_game_16_airdrop_flare"),
-                                 ("collapse", 1.95, "units_game_17_airdrop_collapse"),
-                                 ("unfold", 2.75, "units_game_18_airdrop_unfold"),
-                                 ("built", 6.50, "units_game_19_airdrop_built")]:
+        for tag, p_sec, name in [("para", 0.70, "units_game_14_airdrop_para"),
+                                 ("low", 1.50, "units_game_15_airdrop_low"),
+                                 ("flare", 2.75, "units_game_16_airdrop_flare"),
+                                 ("collapse", 3.05, "units_game_17_airdrop_collapse"),
+                                 ("unfold", 3.95, "units_game_18_airdrop_unfold"),
+                                 ("built", 8.50, "units_game_19_airdrop_built")]:
             pg.evaluate(f"window.__UNITS.hold({100 + p_sec})")
             time.sleep(0.45)
             air_tags[tag] = pg.evaluate("""() => ({ air: window.__UNITS.air(), bs: window.__UNITS.buildings().map(b => b.type + (b.unfolding ? '*' : '')) })""")
