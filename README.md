@@ -2,6 +2,17 @@
 
 为 `tactical_grid_original.html`（TACTICAL GRID // FUI, BUILD 0.5.2，Three.js 正交相机 ISO 2:1）制作的程序化等距地形精灵图集与配套演示页。
 
+## 游戏入口 · 首页界面 `tactical_grid_home.html`（指挥中心 · HOME）
+
+> 2026-12-24 新增。首页设计稿 + 可交互原型，对应 `tactical_grid_v3.html`（UNITS v3.5）的启动入口；单文件自包含，仅字体走 `miaoda.feishu.cn` 镜像，不依赖 three.js。
+
+- **视觉**：沿用 v3 的 FUI 变量（`#020a0f` / `#00e5ff` / `#ff8a3d` / 面板四角括号）。背景是与 terrain v6 同源 fbm 噪声程序化渲染的 256×192 等距地形（草 / 林 / 沙 / 岩 / 雪 / 水 + 高度壁面，离屏一次渲染后逐帧漂移），叠加雷达扫线、12 个脉冲光点、选中格虚线框 `GRID 127,105` 与标签。
+- **结构**：顶栏（品牌 / `BUILD 3.1.0` / `UNITS v3.5` / FPS / 实时时钟）→ 左侧主视觉（`TACTICAL` 实心发光 + `GRID` 描边 + 橙色光标、中文副标「战术网格」、定位句）与 5 项主菜单（01 进入战区 / 02 继续行动 / 03 蓝图数据库 / 04 系统设置 / 05 退出指挥中心）→ 右栏三张情报卡（SECTOR MAP 小地图、TELEMETRY 遥测、DISPATCH 行动日志）→ 底栏状态条。
+- **交互（全部可点）**：`进入战区` 播部署序列日志 + 进度条 → `SECTOR-7G READY` 三步上手并写入自动存档（localStorage），此后 `继续行动` 走存档恢复序列；`蓝图数据库` 右侧抽屉列 4 建筑 + 载具 / 防御空态（对应 v3.5 右栏「⚙ 载具 / ◈ 防御」页签）；`系统设置` 抽屉的扫描线 / 背景动效 / 辉光三个开关真实生效并持久化（音效为占位项）；`退出指挥中心` 确认框 → `SESSION TERMINATED` 屏，点击重新接入。键盘 `↑ ↓ / W S` 选择、`Enter` 确认、`1–5` 直选、`Esc` 返回；小地图悬停读 `COORD`。
+- **适配**：1440×900、1280×720（矮屏自动收起一行读数与第 5 条日志，面板不截断）、390×844 单列滚动；`prefers-reduced-motion` 自动停动效。
+- **验证**：Playwright 全流程断言（键盘导航、部署 / 存档、抽屉、设置开关落类、退出 → 终止 → 恢复、小地图坐标）0 console error；截图 `shots/home_1440.png`、`home_1280x720.png`、`home_mobile.png`、`home_boot.png`、`home_ready.png`、`home_resume.png`、`home_blueprints.png`、`home_settings.png`、`home_dialog.png`、`home_dead.png`。
+- **在线预览（豆包 html）**：https://4msum3n2hhgn2.doubao.link/app/app_17mm3hr8qu4
+
 **v6 模型 = v5 模型 + 一个「图案层次」维度：每种风格再出 1~4 种不同图案组合（`variant` 变体）**——平地 5 材质 × 3 风格各 4 变体、柱体各 2 变体、水面 3 风格各 2 变体、覆雪平地/柱体 ROCK 4 变体（薄雪斑/疏斑露岩/整片厚雪·零星露岩/大块露岩）与 GRASS/DIRT 3 变体、潮湿 s1 两风格各 3 变体；坡 / 道路 / 合并积水 / 物件 / void 仍只有 1 种。变体只重排图案（同调色板、同元素、新 seed / 新雪场参数 / 新露岩尺度），**不改轮廓、不改 alpha、不改锚点**（416 个新变体的 alpha 通道与各自 v0 逐像素相同）。**选择规则是纯位置函数 `variantAt(c,r,n)`（逐格哈希 + 左/上邻微调）**：同一张雪原/草地/水面里，相邻格自动错开不同图案，不再整片同一张图逐格复制。**同时并入 v5 审美评审（6.5/10）的修订（契约 R1）**：覆雪岩石露岩对比柔化 + 4 变体露岩形态各异（R1.3）、连通水面接缝去近白勾边（R1.2）、潮湿泥土湿斑去拱形/鱼鳞重复并加密到 3 变体（R1.4）、三叶草白花密度 −25%（R1.5）。v5 的全部能力（style 多风格、邻接感知 Voronoi 风格分区、积水合并掩码、LV0..LV5、60 坡、覆雪、物件、setter 刷新、小地图、手机端）零回归：**v5 的 406 个同名精灵在 v6 中全部为 variant 0；其中 235 个与 `ref_v5` 逐像素一致，另 171 个因 R1 审美修订而变化并列入白名单**（`verify/v6_changed_vs_v5.json`：seam 96 / snowcast 54 / pond1 12 / grassflower 9，白名单外差异 0）。
 
 **v6 快照**：**822 精灵**，**32 列 × 26 行 = 832 格（末 10 格透明）**，图集 **4096×7488** RGBA（单格 128×288，任一边 ≤ 8192，兼容 swiftshader）；JSON `version: "6.0.0"`（每个精灵新增 `variant` / `variantName`，顶层新增 `variants` 块，`materials[].sprites` 叶子改为按变体分层）；演示页 `TACTICAL GRID // TERRAIN v6` / `BUILD 1.1.0`（`ATLAS 32×26 · 822 SPR`，新增 `VARIANTS` 统计行，TARGET 读数追加变体名）。相对 v5（406 精灵）：+180 平地（5 材质 × 3 风格 × 3 新变体 × 4 fringe = 180）、+50 柱体（5 材质 × 5 级 × 2 风格 × 1 新变体）、+12 水面（3 风格 × 4 帧 × 1 新变体）、+56 覆雪平地（GRASS/DIRT 各 2 新变体 × 2 风格 × 4 fringe = 32；ROCK 3 新变体 × 2 风格 × 4 fringe = 24）、+70 覆雪柱体（GRASS/DIRT 各 2 新变体 × 2 风格 × 5 级 = 40；ROCK 3 新变体 × 2 风格 × 5 级 = 30）、+48 潮湿 s1（3 材质 × 2 风格 × 4 fringe × 2 新变体）→ 180 + 50 + 12 + 56 + 70 + 48 = 416 新精灵 → 406 + 416 = **822**。按变体层计：variant 0 = 406、variant 1 = 200、variant 2 = 138、variant 3 = 78。
