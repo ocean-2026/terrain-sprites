@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 148,
+    "l": 64,
+    "h": 98
+  },
+  "center": [
+    73.5,
+    31.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "hull",
+      "w": 143,
+      "l": 64,
+      "h": 65,
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        70.0,
+        31.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "hull_slices.png",
+      "voxels": 182651,
+      "normals": "hull_normals.png",
+      "emissive": "hull_emissive.png",
+      "materials": "hull_materials.png"
+    },
+    {
+      "name": "wheel_l1",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        10.0,
+        1.0,
+        0.0
+      ],
+      "pivot": [
+        20.0,
+        5.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_l1_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_l1_normals.png",
+      "materials": "wheel_l1_materials.png"
+    },
+    {
+      "name": "wheel_r1",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        10.0,
+        54.0,
+        0.0
+      ],
+      "pivot": [
+        20.0,
+        58.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_r1_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_r1_normals.png",
+      "materials": "wheel_r1_materials.png"
+    },
+    {
+      "name": "wheel_l2",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        31.0,
+        1.0,
+        0.0
+      ],
+      "pivot": [
+        41.0,
+        5.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_l2_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_l2_normals.png",
+      "materials": "wheel_l2_materials.png"
+    },
+    {
+      "name": "wheel_r2",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        31.0,
+        54.0,
+        0.0
+      ],
+      "pivot": [
+        41.0,
+        58.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_r2_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_r2_normals.png",
+      "materials": "wheel_r2_materials.png"
+    },
+    {
+      "name": "wheel_l3",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        52.0,
+        1.0,
+        0.0
+      ],
+      "pivot": [
+        62.0,
+        5.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_l3_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_l3_normals.png",
+      "materials": "wheel_l3_materials.png"
+    },
+    {
+      "name": "wheel_r3",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        52.0,
+        54.0,
+        0.0
+      ],
+      "pivot": [
+        62.0,
+        58.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_r3_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_r3_normals.png",
+      "materials": "wheel_r3_materials.png"
+    },
+    {
+      "name": "wheel_l4",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        76.0,
+        1.0,
+        0.0
+      ],
+      "pivot": [
+        86.0,
+        5.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_l4_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_l4_normals.png",
+      "materials": "wheel_l4_materials.png"
+    },
+    {
+      "name": "wheel_r4",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        76.0,
+        54.0,
+        0.0
+      ],
+      "pivot": [
+        86.0,
+        58.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_r4_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_r4_normals.png",
+      "materials": "wheel_r4_materials.png"
+    },
+    {
+      "name": "wheel_l5",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        102.0,
+        1.0,
+        0.0
+      ],
+      "pivot": [
+        112.0,
+        5.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_l5_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_l5_normals.png",
+      "materials": "wheel_l5_materials.png"
+    },
+    {
+      "name": "wheel_r5",
+      "w": 21,
+      "l": 9,
+      "h": 21,
+      "offset": [
+        102.0,
+        54.0,
+        0.0
+      ],
+      "pivot": [
+        112.0,
+        58.0,
+        10.0
+      ],
+      "axis": "y",
+      "slices": "wheel_r5_slices.png",
+      "voxels": 2958,
+      "parent": "hull",
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "wheel_r5_normals.png",
+      "materials": "wheel_r5_materials.png"
+    },
+    {
+      "name": "launcher",
+      "w": 24,
+      "l": 34,
+      "h": 66,
+      "offset": [
+        23.0,
+        15.0,
+        31.0
+      ],
+      "pivot": [
+        36.0,
+        31.5,
+        36.0
+      ],
+      "axis": "y",
+      "slices": "launcher_slices.png",
+      "voxels": 16618,
+      "parent": "hull",
+      "limits": [
+        0.0,
+        38.0
+      ],
+      "initialAngle": 5.0,
+      "normals": "launcher_normals.png",
+      "materials": "launcher_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 9295,
+    "height": 188,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "hull": {
+        "y": 0,
+        "w": 143,
+        "l": 64,
+        "h": 65
+      },
+      "wheel_l1": {
+        "y": 64,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_r1": {
+        "y": 73,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_l2": {
+        "y": 82,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_r2": {
+        "y": 91,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_l3": {
+        "y": 100,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_r3": {
+        "y": 109,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_l4": {
+        "y": 118,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_r4": {
+        "y": 127,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_l5": {
+        "y": 136,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "wheel_r5": {
+        "y": 145,
+        "w": 21,
+        "l": 9,
+        "h": 21
+      },
+      "launcher": {
+        "y": 154,
+        "w": 24,
+        "l": 34,
+        "h": 66
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}
