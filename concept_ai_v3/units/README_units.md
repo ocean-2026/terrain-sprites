@@ -100,6 +100,8 @@ rig check ok（1 条 warn：body 在切片 (27, 38) 处有 1 px 薄边，非 err
 | 装甲运输车（独立载具单位 RIG，7 parts） | `rigs/vehicle_unit_rig/vehicle_unit_viewer.html` | app_17mfvqmk6sn |
 | 补给货箱（CRATE RIG，1 part） | `rigs/crate_rig/crate_viewer.html` | app_17mfwfjn71d |
 | 产品 130「红色雷暴」聚变电磁突击坦克（TANK P130 RIG，16 parts） | `rigs/tank_p130_rig/tank_p130_viewer.html` | app_17mm66yawk5 |
+| 100 式主战坦克（TANK T100 RIG，12 parts） | `rigs/tank_t100_rig/tank_t100_viewer.html` | app_17mm7cgknwu |
+| 长矛-X 隐身电磁狙击坦克（TANK LANCE-X RIG，10 parts） | `rigs/tank_lancex_rig/tank_lancex_viewer.html` | app_17mm6cs3gtr |
 
 注：生成后把三份 html 的默认 Scale 滑块值调大（机械臂 6 / 运输车 5 / 货箱 7），重新生成时需再调一次。
 `units_showcase_html/` 里的视频展示页（video + 时间轴形式）已按要求移除，不再交付。
@@ -438,7 +440,7 @@ python3 assemble_unfold_anim.py printer
 
 ## 16. 产品 130「红色雷暴」聚变电磁突击坦克（苏联风格）`tank_p130_rig`
 
-> 2026-12-24 · 用户指令：「用精灵切片技术做一个坦克动画。概念命名：产品 130『红色雷暴』聚变电磁突击坦克（苏联风格）」。后续改版：「用钢蓝配色，注意留出一些作为阵营标记色」——主装甲由深橄榄绿改为钢蓝，原白色冬季识别条 / 白漆编号统一改为**朱红阵营标记色**（只用于阵营标记，不沾任何机械件与装甲底色）。
+> 2026-12-24 · 用户指令：「用精灵切片技术做一个坦克动画。概念命名：产品 130『红色雷暴』聚变电磁突击坦克（苏联风格）」。后续改版：「用钢蓝配色，注意留出一些作为阵营标记色」——主装甲由深橄榄绿改为钢蓝，原白色冬季识别条 / 白漆编号统一改为**朱红阵营标记色**（只用于阵营标记，不沾任何机械件与装甲底色）。**再改版（亮色系）**：用户要求「所有载具都改成亮色系，如铝蓝色之类的，不要太暗」——主装甲由深钢蓝整体提亮为**亮色铝蓝**（配色见 16.2），朱红阵营标记色不变，rig / 96 帧动画 / 精灵 / 查看器已全部重出并重新发布（release `7722830558091218208`）。
 > 全流程复用现有体素 sprite-stacking 管线：`build_tank_p130_rig.py`（造型）→ `articulate.py --check --atlas --preview --html`（校验 / 图集 / 预览 / 3D 铰接查看器）→ `render_tank_anim.py` + `assemble_tank_anim.py`（96 帧转台动画）→ `make_tank_sprite.py`（透明底精灵）。
 
 ### 16.1 造型与规模
@@ -461,7 +463,7 @@ python3 assemble_unfold_anim.py printer
 
 - **车体**：首上大倾角箭簇首 + 鼻脊亮线 + 朱红阵营识别条（原白色冬季条）；驾驶员舱埋在前部中央（防弹百叶 x=124/125、舱盖把手）；聚变动力舱 x 85..113：一排 5 块铆接检修盖（两端+中段铆钉 BRASS、提手、琥珀/CYAN 小灯）、两侧翼横片散热百叶（z 22..31）、磁流体冷却管道（粗管 + 铜芯 + 4 卡箍/侧）、粗大波纹管（`ribbed_hose` 沿 x 交替半径 2.9/2.1 两道）、红色手轮阀门、黄黑警示条（动力舱前后 & 车尾）、黄色反应堆警示灯（侧 4 + 顶面 4）；发动机舱 x 4..28：大散热风扇（护圈 + 7 叶 + 轴毂 + 护栅横条）、两侧纵置排气管（锈色热变色段 + 黑管口 + 卡箍）、尾拖曳钩 ×2、红/琥珀示廓灯。
 - **行走**：四履带 + 宽履带板（链节明暗 + 抓地齿 + 履带销点）；厚重侧裙 9 段（检修孔、排泥口、上缘折边、螺栓）；ERA 反应装甲砖 16 块/侧（5×2×6、螺栓 + 中缝）；备用履带板 2 块/侧；车尾两侧格栅装甲（11 竖条 + 3 横梁）。
-- **配色（钢蓝 + 朱红阵营标记色）**：主装甲钢蓝 `SB(46,74,100)` / 受光 `SB_L(72,104,132)` / 暗 `SB_D(28,50,70)` / 阴影腔 `SB_DD(16,30,44)`（钢灰蓝 `STEEL/STEEL_L` 为金属件，铜/黄铜/锈/琥珀只用于管线与灯，青色只用于能量辉光）。**阵营标记色 `FACTION(206,66,50)`** 单独保留：褪色朱红只出现在识别条与徽记上——车首识别条、侧裙识别带（x 113 宽 4 / x 66 宽 3）、炮管 3 道环带、白漆改朱红的「130」`FACTION_HI(232,112,88)`（5×7 点阵 ×2 倍 = 10×14 vx，双面）、标语「为了祖国」（NotoSansCJK-Bold 11px 取阈值位图 → 车体侧翼 40×10 vx，双面）、褪色红星 11×11（气刷掉漆 `chip=FACTION_HI` 抖动）、车首红星与近卫军徽（橙黑圣乔治绶带 + 朱红星 9×9，`paint_front` 沿前斜面贴附）；磨损露底 `FACTION_LO(150,46,36)`。不涂红星的部位（装甲、行走、炮管、炮塔、机械件）一律不出现朱红，远看是「钢蓝铸铁车体 + 一道朱红阵营标」。`paint_side / paint_front` 统一「行 0=顶、列 0=左」，`side='l'` 自动镜像列。
+- **配色（亮色铝蓝 + 朱红阵营标记色）**：主装甲铝蓝 `SB(118,148,172)` / 受光 `SB_L(148,176,198)` / 暗 `SB_D(86,112,136)` / 阴影腔 `SB_DD(58,82,102)`（浅钢灰 `STEEL(148,156,164)/STEEL_D(98,106,114)/STEEL_L(202,208,214)` 为金属件，散热片/风扇改为 `(72,98,122)`、软管 `(74,100,124)`、排气口 `(36,56,74)`、首上警示带 `(170,198,220)`，铜/黄铜/锈/琥珀只用于管线与灯，青色只用于能量辉光）。**阵营标记色 `FACTION(206,66,50)`** 单独保留：褪色朱红只出现在识别条与徽记上——车首识别条、侧裙识别带（x 113 宽 4 / x 66 宽 3）、炮管 3 道环带、白漆改朱红的「130」`FACTION_HI(232,112,88)`（5×7 点阵 ×2 倍 = 10×14 vx，双面）、标语「为了祖国」（NotoSansCJK-Bold 11px 取阈值位图 → 车体侧翼 40×10 vx，双面）、褪色红星 11×11（气刷掉漆 `chip=FACTION_HI` 抖动）、车首红星与近卫军徽（橙黑圣乔治绶带 + 朱红星 9×9，`paint_front` 沿前斜面贴附）；磨损露底 `FACTION_LO(150,46,36)`。不涂红星的部位（装甲、行走、炮管、炮塔、机械件）一律不出现朱红，远看是「亮铝蓝铸铁车体 + 一道朱红阵营标」。`paint_side / paint_front` 统一「行 0=顶、列 0=左」，`side='l'` 自动镜像列。
 - **照明**：红色示廓灯、黄色反应堆警示灯、超导线圈青色发光环、电容状态灯带、炮管加速轨青色辉光、红外滤光镜（均为 `emissive` 通道，随 `emi_gain` 呼吸）。
 
 ### 16.3 转台动画 `tank_p130_anim`
@@ -482,10 +484,10 @@ python3 assemble_unfold_anim.py printer
 
 ### 16.4 交互查看器（ply2d 3D 铰接 rig，自包含单文件）
 
-`rigs/tank_p130_rig/tank_p130_viewer.html`（258 KB，rig + atlas base64 内嵌）：拖拽旋转 / 滚轮缩放 / Turntable 360° / Animate hinges / 右侧 16 零件逐件显隐与 11 个关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°。
+`rigs/tank_p130_rig/tank_p130_viewer.html`（265 KB，rig + atlas base64 内嵌）：拖拽旋转 / 滚轮缩放 / Turntable 360° / Animate hinges / 右侧 16 零件逐件显隐与 11 个关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°。
 - 生成后把自动缩放目标由模板的 `420/maxSpan` 改为 `900/maxSpan`（148 宽 → 默认 6x，否则只有 2x 太小），重新生成时需再改一次。
 - 验证（Chromium headless 1440×900）：0 console error；关节滑块全响应（turret 24° / gun −11° / aa_mount 55° / aa_barrel −18° / searchlight 22° / fan 50°·130°）；平均帧耗时 ≈ 22 ms；Explode 72% + Midnight 正常。
-- 在线：**app_17mm66yawk5**（https://4msum3n2hhgn2.doubao.link/app/app_17mm66yawk5 ，release `7722826328579820773`（钢蓝版）finished，首发 `7722819546348440884`）。
+- 在线：**app_17mm66yawk5**（https://4msum3n2hhgn2.doubao.link/app/app_17mm66yawk5 ，release `7722826328579820773`（钢蓝版）finished，首发 `7722819546348440884`；亮色铝蓝版 release `7722830558091218208` finished）。
 
 ### 16.5 复现与校验
 
@@ -506,3 +508,113 @@ python3 make_tank_sprite.py                                       # sprites/tank
 - 截图：`shots/tank_p130_hero.png`、`tank_p130_sheet.png`、`tank_p130_rig_check.png`、`tank_p130_viewer_hero.png`、`tank_p130_viewer_posed.png`、`tank_p130_viewer_exploded.png`、`tank_p130_sprite.png`。
 - 已知备忘：`paint_side/paint_front/paint_top` 的像素图行序必须 `z = z0 + (hh-1-j)`（翻转前文字/红星都是倒的）；`side='l'` 需镜像列；在斜面（箭簇首）上贴图要 `paint_front` 逐列取最外层 x，且贴图前不要把识别条画到徽记所在 y 区间；备份色板时注意 `WHITE/RED` 现均为 `FACTION` 别名，旧说明里的「白」都是阵营朱红；渲染测试帧若复用 `/tmp/tank_test` 旧路径，`Read` 可能显示旧缓存，需换新文件名查看。
 
+---
+
+## 17. 100 式主战坦克（量产型聚变电磁 MBT）`tank_t100_rig`
+
+> 2026-12-24 · 用户概念：「远看像普通主战坦克加了一根加长炮管，没有夸张外露反应堆，也没有科幻流线……聚变动力舱做成车体后部标准化模块舱，像一只厚装甲集装箱……涂装低可视度灰绿，编号白色模板字……单看很普通，像『够用就好』的工业标准件，成群出现就是压倒性的数量优势」。并强调**别忘了阵营标记色**（朱红，只用于阵营标记）。后续亮色系改版：主装甲提亮为**亮色浅灰绿**。
+> 新增共享工具模块 `stack/tank_helpers.py`（`exposed / hazard / paint_side / paint_front / paint_top / paint_side_region / dot_top / ribbed_hose / text_mask / digits_mask`（5×7 模板字 0-9 X - A L N C E）/ `STAR7 / DIAMOND7 / track_vol / sprocket_vol`），由 P130、100 式、长矛-X 三台共用（`track_vol / sprocket_vol` 用 `TRACK_COL` 字典传色，键 `link, rubber, rubber_hi, steel_d, steel_l, edge, dark_wheel, ring, cap, MAT_*`）。
+
+### 17.1 造型与规模
+
+画布 **152×76×56 vx**（车头朝 +x，关于 y=37.5 镜像），**12 个零件**，合计 **263,907 体素**（外表面 57,287 surf px）。常规双履带重坦底盘，体量比 P130 更收敛。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 141×76×27 @ (1,0,8) | (68, 37.5, 0) 静态 | 178,209 | 方正低矮车体 + 大倾角箭簇首（z 21..30 逐层后收 3 vx）+ 驾驶员舱潜望镜 + 顶置备用履带板 ×3 + 分段侧裙 7 段（交替 ERA 砖 / 工具箱）+ 车尾格栅 + 拖曳钩 + 扶手 + 烟幕弹发射器 + 尾灯 |
+| `power_module` | 42×58×13 @ (3,9,29) | (25, 37.5, 29) 静态 | 23,339 | **标准化聚变动力模块舱**：厚装甲「集装箱」，坐落车体后甲板 z 29..39；顶部低调散热格栅（y ±22 两片）与铆接检修盖、四角吊装快换接口、侧面朱红识别带 |
+| `track_l` / `track_r` | 127×10×19 @ (5,2,0) / (5,64,0) | (68, 6.5/68.5, 9) | 各 13,700 | 常规宽履带（链节明暗 + 抓地齿 + 销点） |
+| `sprocket_front_l` / `sprocket_rear_l` / `sprocket_front_r` / `sprocket_rear_r` | 11×11×11 | (122/14, 6.5/68.5, 9) · **y** · ±180 | 各 520 | 主动 / 诱导轮（轮毂 + 4 辐镂空 + 螺栓） |
+| `turret` | 71×42×21 @ (34,17,29) | (70, 37.5, 29) · **z** · ±180 | 27,749 | 焊接式保守多面体炮塔（圆角铸造体 + taper_top 2.4，棱角克制不夸张）：车长周视镜（玻璃鼓）、激光测距仪双镜头、短天线 ×2、烟幕弹发射器、扶手、铸造焊缝与铆钉；两侧白色模板字「100」+ 朱红 7×7 星徽 |
+| `gun` | 55×21×10 @ (96,30,29) | 父 `turret` · (98, 37.5, 34) · **y** · −18..8（负=抬起） | 4,638 | **加长矩形双轨电磁炮**：x 104..146 矩形双轨（上下两条 y ±3 轨道）+ 普通加强套 + 每 6 vx 散热肋 + 中央芯梁 + 连接箍 + 炮口简单制退框架 x146..150；顶部 1 道朱红识别环 |
+| `aa_mount` | 6×8×6 @ (73,43,40) | 父 `turret` · (76, 47.5, 41) · **z** · ±150 | 168 | 简化的老式高射机枪立柱底座 |
+| `aa_barrel` | 33×4×4 @ (71,45,44) | 父 `aa_mount` · (76, 47.5, 46) · **y** · −30..25 | 324 | 机枪机匣 + 枪管 + 消焰器 + 护盾 |
+
+### 17.2 概念 → 体素落点
+
+- **配色（亮色浅灰绿 + 白色模板字 + 朱红阵营标记色）**：主装甲 `G(122,134,118)` / 受光 `G_L(152,162,146)` / 暗 `G_D(92,102,88)` / 阴影腔 `G_DD(62,70,60)`；动力模块 `MOD(134,146,130)` / `MOD_D(100,110,96)` / `MOD_DD(74,82,72)`；金属 `STEEL(150,156,150)` / `STEEL_D(98,104,100)` / `STEEL_L(198,202,196)`；白色模板字 `WHITE_ST(238,240,232)`。**阵营标记色 `FACTION(206,66,50)` 只用于四处识别**：① 动力模块侧/顶识别带（侧 x12..14 z31..37 双侧 + 顶面 x15..17 全宽）；② 车首斜面两条横带（z24/25，`paint_front`）；③ 炮塔两侧 7×7 星徽 `STAR7`（chip `FACTION_LO`）；④ 侧裙前段小红块。炮管环带 1 道朱红。除这四处外全车无朱红。
+- **工业标准件气质**：模块化动力舱、分段侧裙每段可换、车尾标准快换接口与拖曳钩、顶置备用履带板、外露扶手，无一件科幻造型。
+- **动效**：炮塔 24°·sin(2πt/8) 扫视，炮管 −4°−8°·cos 缓慢俯仰，高射机枪 35°·sin 回旋 / −10°−6°·sin 俯仰，4 个驱动轮 16°/帧滚动。
+
+### 17.3 转台动画 `tank_t100_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **770×770**，S=4.2，pitch 28°，yaw = −32° + 3.75°·f；产物：`anim/tank_t100_anim.mp4`（770×770 h264，2.25 MB）、`tank_t100_anim_web.mp4`（480，0.63 MB）、`tank_t100_anim.gif`（480，6.4 MB）、`tank_t100_sheet.png`（3×3 分镜 1736×1856）；透明底精灵 `sprites/tank_t100_sprite.png`（1256×772 RGBA）。`anim/t100_frames/` 96 帧原始 PNG 入 `.gitignore`。
+
+### 17.4 交互查看器与校验
+
+`rigs/tank_t100_rig/tank_t100_viewer.html`（192 KB，rig + atlas base64 内嵌）：拖拽 / 滚轮 / Turntable / Animate hinges / 12 零件显隐与 6 关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°；生成后已重打 `900/maxSpan` 补丁。Chromium headless 1440×900 验证 0 console error（hero / posed / exploded 三连截图）。
+- 在线：**app_17mm7cgknwu**（release `7722829660781956079` finished）。
+- `articulate.py --check`：0 error，6 条无害 warn（thin_part / rest_overlap）。
+
+### 17.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_t100_rig.py
+python3 tools/articulate.py ../rigs/tank_t100_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_t100_rig/rig_check.png \
+  --html ../rigs/tank_t100_rig/tank_t100_viewer.html \
+  --title "100 式主战坦克 · 量产型聚变电磁 MBT · TYPE 100 STANDARD MBT"
+# 再把查看器里的 `420 / Math.max(32, maxSpan)` 改回 `900 / Math.max(32, maxSpan)`
+python3 render_t100_anim.py --frames ../anim/t100_frames
+python3 assemble_t100_anim.py
+python3 make_t100_sprite.py
+```
+
+截图：`shots/tank_t100_hero.png`、`_sheet.png`、`_rig_check.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`、`_sprite.png`。
+
+---
+
+## 18. 长矛-X 隐身电磁狙击坦克（精锐体系作战平台）`tank_lancex_rig`
+
+> 2026-12-24 · 用户概念：「一看就是高成本精锐装备：低矮楔形车体，多面体隐身装甲拼成，边缘锐利，外露管线极少……聚变舱紧凑藏在车体后部，只有扁平液冷散热板和磁屏蔽格栅……无人多面体炮塔，集成相控阵雷达、光电桅杆、激光告警和主动防护拦截弹发射器……细长电磁轨道炮，分段冷却套和磁屏蔽层，炮口低信号特征消焰/制退结构……灰蓝/炭黑数码迷彩，标识小而克制，车首和炮塔有精锐部队徽记」。并强调**阵营标记色**（朱红）。亮色系改版：数码迷彩整体提亮为**铝蓝 / 柔和石板蓝**。
+
+### 18.1 造型与规模
+
+画布 **152×78×52 vx**（车头朝 +x，关于 y=38.5 镜像），**10 个零件**，合计 **205,761 体素**（外表面 50,547 surf px）。三车中最低矮（H=52）。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 141×78×24 @ (1,0,7) | (70, 38.5, 0) 静态 | 163,299 | 低矮车腹 + 中层外扩 + 楔形分层上甲（z 19..28 逐层前伸 4.8 vx、半宽 30→24.6 逐层削角，band 色 `CB_L/CB/CB_D` 形成折面）；后部液冷散热板 x10..36 顶面 + 磁屏蔽格栅 x14..32；车首与四周近距防卫传感器玻璃窗 + 暗青发光点；车尾两角 APS 拦截弹发射箱、拖曳钩、尾灯；**全包覆 6 段侧裙**（上角斜切、斜向面板折线、传感器窗），第三段 `X-01` 小号编号；车首楔形首上斜面贴 ELITE9 精锐菱形矛徽；**数码迷彩** `digital_camo(vol, seed)`：对 exposed 且颜色恰为 `CB/CB_L/CB_D` 的体素按 2 vx 块随机替换（必须在 `compute_cavity_ao / shade_surface / bevel_edges` **之前**调用，否则颜色已被乘系数几乎不可见） |
+| `track_l` / `track_r` | 129×10×19 @ (4,2,0) / (4,66,0) | (68, 6.5/70.5, 9) | 各 13,140 | 宽履带、轻量化履带板 |
+| `sprocket_front_l` / `sprocket_rear_l` / `sprocket_front_r` / `sprocket_rear_r` | 11×11×11 | (123/13, 6.5/70.5, 9) · **y** · ±180 | 各 520 | 驱动 / 诱导轮 |
+| `turret` | 58×30×15 @ (45,23,28) | (70, 38.5, 28) · **z** · ±180 | 10,700 | **无人多面体炮塔**（rrect 54..96 y±13 z28..35，taper_top 2.8）+ 融合炮盾 88..102；两侧 3 块模块化装甲块（x 57..66 / 68..77 / 79..88，z29..35）带螺栓，其中一块平面贴 ELITE7 朱红菱形精锐徽 + 嵌入式传感器窗；顶面相控阵雷达面板 x57..75（阵元点阵）+ 4 只激光告警穹顶 + 4 组 APS 拦截弹发射器（x46..55 两侧 2×2 筒口）+ 尾部短刀形天线 ×2 |
+| `eo_mast` | 6×13×6 @ (62,40,35) | 父 `turret` · (64, 43.5, 35) · **z** · ±180 | 157 | 光电桅杆：底座 + 伸缩杆 z37..41 + 玻璃球罩 z41..46 + 顶盖 + 前向光学窗（CYAN 发光） |
+| `gun` | 58×18×8 @ (94,33,29) | 父 `turret` · (99, 38.5, 33) · **y** · −14..6 | 3,245 | **细长电磁轨道炮**：与炮塔融合段 x94..112 → 细长双轨 x110..144（两条 y 36..37 / 40..41 轨道，上下炭黑磁屏蔽层，每 8 vx 一格铝蓝冷却套，铜内轨 + 暗青点线，中央芯梁 + 连接箍）→ 炮口低信号消焰器 x144..151（收敛 + 侧向排气孔） |
+
+### 18.2 概念 → 体素落点与配色
+
+- **配色（亮色铝蓝数码迷彩 + 朱红阵营标记色）**：`CB(126,148,170)` 铝蓝主色 / `CB_L(156,176,196)` 浅铝蓝 / `CB_D(98,116,138)` 深铝蓝；`CHAR(70,84,100)` 柔和石板蓝（原炭黑提亮）/ `CHAR_L(92,106,122)` / `CHAR_D(52,64,78)`；`CB_DD(40,50,62)` 阴影腔；金属 `STEEL(150,160,172)` / `STEEL_D(98,108,122)` / `STEEL_L(204,212,222)`。数码迷彩由 `digital_camo` 在 `CB / CB_L / CB_D` 之间按 2 vx 块打散，另把最亮块换 `CHAR` 形成低对比度多面体迷彩；在 `compute_cavity_ao / shade_surface / bevel_edges` 之前调用。
+- **阵营标记色 `FACTION(206,66,50)` 只用于两处精锐菱形矛徽**：车首楔形首上斜面顶部平贴 `ELITE9`（`paint_top` x128, y=CY−4），炮塔两侧模块化装甲块平面 `ELITE7`（`paint_side` x80, z29）。编号 `WHITE_ST(236,240,244)` 小号「X-01」贴第三段侧裙 x96, z13（`paint_side`）。除这两处徽记外全车无朱红——「小而克制」。
+- **踩坑**：① 迷彩必须在 AO/shade 之前；② 浅楔面上用 `paint_front` 会把徽记沿斜面拉成长条碎点 → 改 `paint_top`；③ 贴花跨装甲块缝隙会被切断成碎片 → 移到整块平面；④ 编号原写在炮塔两侧跨缝隙质量差 → 移到整段侧裙。
+- **动效**：炮塔 28°·sin(2πt/8)，炮管 −4°−8°·cos，光电桅杆 70°·sin(2πt/4+0.8) 环视，驱动轮 16°/帧。
+
+### 18.3 转台动画 `tank_lancex_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **774×774**，S=4.2，pitch 28°，yaw = −32° + 3.75°·f；产物：`anim/tank_lancex_anim.mp4`（774×774 h264，2.56 MB）、`tank_lancex_anim_web.mp4`（480，0.61 MB）、`tank_lancex_anim.gif`（480，6.5 MB）、`tank_lancex_sheet.png`（3×3 分镜 1736×1856）；透明底精灵 `sprites/tank_lancex_sprite.png`（1264×753 RGBA）。`anim/lancex_frames/` 96 帧原始 PNG 入 `.gitignore`。
+> 注：`assemble_t100_anim.py` / `assemble_lancex_anim.py` 曾误带一行写死覆盖 `tank_p130_anim_web.mp4`，已删除并用 `git checkout --` 还原 P130 的 web mp4。
+
+### 18.4 交互查看器与校验
+
+`rigs/tank_lancex_rig/tank_lancex_viewer.html`（176 KB，rig + atlas base64 内嵌）：拖拽 / 滚轮 / Turntable / Animate hinges / 10 零件显隐与 4 关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°；生成后已重打 `900/maxSpan` 补丁。Chromium headless 1440×900 验证 0 console error（hero / posed / exploded 三连截图；默认亮色舞台更能看清铝蓝迷彩与朱红徽记）。
+- 在线：**app_17mm6cs3gtr**（release `7722829657431329755` finished）。
+- `articulate.py --check`：0 error，4 条无害 warn（turret / eo_mast thin_part、track / sprocket rest_overlap）。
+
+### 18.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_lancex_rig.py
+python3 tools/articulate.py ../rigs/tank_lancex_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_lancex_rig/rig_check.png \
+  --html ../rigs/tank_lancex_rig/tank_lancex_viewer.html \
+  --title "长矛-X 隐身电磁狙击坦克 · 精锐体系作战平台 · LANCE-X STEALTH RAIL SNIPER"
+# 再把查看器里的 `420 / Math.max(32, maxSpan)` 改回 `900 / Math.max(32, maxSpan)`
+python3 render_lancex_anim.py --frames ../anim/lancex_frames
+python3 assemble_lancex_anim.py
+python3 make_lancex_sprite.py
+```
+
+截图：`shots/tank_lancex_hero.png`、`_sheet.png`、`_rig_check.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`、`_sprite.png`。
+
+> **三车统一亮色系说明（2026-12-24 晚间）**：按用户「所有载具都改成亮色系，如铝蓝色之类的，不要太暗」，P130 深钢蓝 → 亮色铝蓝 `SB(118,148,172)`；100 式低可视灰绿 → 亮色浅灰绿 `G(122,134,118)`；长矛-X 暗灰蓝/炭黑数码 → 亮色铝蓝/柔和石板蓝数码 `CB(126,148,170)`。三台的朱红阵营标记色 `FACTION(206,66,50)` 一律保留且只用于阵营标记；rig、图集、96 帧动画、sheet/gif/mp4/web mp4、透明底精灵、查看器截图与在线 release 均已同步重出。

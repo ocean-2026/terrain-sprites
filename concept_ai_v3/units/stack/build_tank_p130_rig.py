@@ -28,16 +28,16 @@ W, L, H = 148, 88, 58
 CY = 43.5                       # 对称轴（镜像 y' = 87 - y）
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
-# ---------------- 色板（钢蓝装甲 + 朱红阵营标记色） ----------------
-# 主装甲一律走钢蓝（冷色钢灰蓝）；朱红 FACTION 只留给阵营标记（识别条 / 红星 / 近卫军徽 / 编号 / 标语），
+# ---------------- 色板（亮色铝蓝装甲 + 朱红阵营标记色） ----------------
+# 主装甲一律走亮色铝蓝（冷色浅银蓝）；朱红 FACTION 只留给阵营标记（识别条 / 红星 / 近卫军徽 / 编号 / 标语），
 # 不参与任何装甲底色或机械件，保证远看「钢蓝车身 + 一道朱红阵营标」。
-SB = (46, 74, 100)              # 钢蓝主装甲
-SB_L = (72, 104, 132)           # 受光钢蓝
-SB_D = (28, 50, 70)             # 暗钢蓝
-SB_DD = (16, 30, 44)            # 阴影腔体
-STEEL = (100, 110, 118)
-STEEL_D = (58, 66, 74)
-STEEL_L = (156, 166, 176)
+SB = (118, 148, 172)            # 铝蓝主装甲（亮色系）
+SB_L = (148, 176, 198)          # 受光铝蓝
+SB_D = (86, 112, 136)           # 暗铝蓝
+SB_DD = (58, 82, 102)           # 阴影腔体
+STEEL = (148, 156, 164)
+STEEL_D = (98, 106, 114)
+STEEL_L = (202, 208, 214)
 BRASS = (186, 158, 92)
 RUST = (116, 64, 40)
 COPPER = (170, 104, 58)
@@ -344,7 +344,7 @@ def main():
         t = (z - 21) / 12.0
         xf = int(141.0 - 1.30 * (z - 21))
         for dy in (-1, 0, 1):
-            h.rgb[z, int(round(CY + dy)), xf] = (98, 134, 162)
+            h.rgb[z, int(round(CY + dy)), xf] = (170, 198, 220)
 
     # ---------- 驾驶员舱（车体前部中央，窄小观察窗 + 防弹百叶） ----------
     h.rrect_prism(112, 123, CY - 8, CY + 8, 33, 37, 3.6, SB, taper_top=1.6)
@@ -397,8 +397,8 @@ def main():
         for xc in (90, 97, 104, 111):
             h.box(xc, xc + 1, int(cy_p) - 2, int(cy_p) + 2, 25, 30, SB_DD, material=MAT_SATIN)
     # 粗大波纹管（动力舱后侧 → 发动机舱）
-    ribbed_hose(h, 68, 86, 2.4, 23.5, 2.9, 2.1, SB_DD, (40, 66, 88))
-    ribbed_hose(h, 68, 86, 85.6, 23.5, 2.9, 2.1, SB_DD, (40, 66, 88))
+    ribbed_hose(h, 68, 86, 2.4, 23.5, 2.9, 2.1, SB_DD, (74, 100, 124))
+    ribbed_hose(h, 68, 86, 85.6, 23.5, 2.9, 2.1, SB_DD, (74, 100, 124))
     # 阀门 + 红色手轮
     for vy in (1.8, 86.2):
         h.box(92, 95, int(vy) - 1, int(vy) + 2, 30, 33, STEEL_D, material=MAT_SATIN)
@@ -421,7 +421,7 @@ def main():
     h.rgb[hole] = (18, 20, 16)
     th = np.arctan2(yy - fy, xx - fx)
     blade = hole & (dist > 2.6) & (dist <= 9.8) & (np.cos(th * 7.0 + dist * 0.25) > -0.1)
-    h.rgb[blade] = (38, 62, 84)
+    h.rgb[blade] = (68, 94, 118)
     h.occ[hole & (dist <= 2.6) & (zz == 33)] = True
     h.rgb[hole & (dist <= 2.6) & (zz == 33)] = STEEL_D
     h.cyl_z(fx, fy, 2.8, 33, 36, STEEL, material=MAT_SATIN)                     # 风扇轴毂
@@ -489,7 +489,7 @@ def main():
             xb = xa + 4
             if xb > 130:
                 break
-            col = SB_D if k % 3 else (38, 64, 86)
+            col = SB_D if k % 3 else (72, 98, 122)
             h.box(xa, xb, ey0, ey0 + 1 if side == 0 else ey0 + 1, 14, 19, col, material=MAT_SATIN)
             if side == 1:
                 pass
@@ -497,7 +497,7 @@ def main():
             cy_face = ey0 if side == 0 else ey0 + 1
             h.rgb[19, cy_face, xa + 1] = STEEL_L
             h.rgb[19, cy_face, xb - 1] = STEEL_L
-            h.rgb[16, cy_face, xa + 2] = (20, 38, 54)
+            h.rgb[16, cy_face, xa + 2] = (36, 56, 74)
         # 备用履带板 ×2（挂在侧裙前段）
         for k in range(2):
             xa = 19 + k * 5

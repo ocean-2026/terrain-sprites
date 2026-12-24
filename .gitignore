@@ -12,3 +12,6 @@ concept_ai_v3/units/anim/unfold_game_printer_frames/
 
 # 产品 130 坦克动画原始帧（可由 render_tank_anim.py 复现）
 concept_ai_v3/units/anim/tank_frames/
+# 100 式 / 长矛-X 坦克动画原始帧（可由 render_t100_anim.py / render_lancex_anim.py 复现）
+concept_ai_v3/units/anim/t100_frames/
+concept_ai_v3/units/anim/lancex_frames/
