@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""游戏内建筑 / 折叠集装箱 精灵渲染 + 图集打包（TACTICAL GRID v3.2 · UNITS）。
+
+契约（与 tactical_grid_original / v3 完全一致）：
+  isometric-2:1 · yaw 45° · pitch 30° · 1 格 = 128×64 atlas px 底菱形；anchor = 底菱形中心
+  4×4 → 画布宽 512 · S=2.78 · HALF_H=128；2×2 → 画布宽 256 · S=256/(96√2)=1.8856 · HALF_H=64
+每类 6 变体：intact{,_red,_placeholder} + damaged{,_red,_placeholder}（damaged = 去饱和压暗 + 焦斑 + 余烬）。
+「集装箱」= 折叠体（fold_unfold.FoldRenderer t=0）：建筑各层部件折叠收缩后的紧凑体，
+   与展开动画第 0 帧逐像素一致（游戏内放置后自动接展开动画，无跳变）。
+输出：
+  concept_ai_v3/units/sprites/game_units/<type>_<variant>.png （30 张）
+  build/units_game/building_atlas.png + building_meta.json
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "tools"))
+import unit_render as UR  # noqa: E402
+import fold_unfold as FU  # noqa: E402
+
+UNITS = HERE.parent
+PROJ = UNITS.parent.parent          # terrain-sprites/
+RIGS = UNITS / "rigs"
+OUT_SPR = UNITS / "sprites" / "game_units"
+OUT_BUILD = PROJ / "build" / "units_game"
+OUT_SPR.mkdir(parents=True, exist_ok=True)
+OUT_BUILD.mkdir(parents=True, exist_ok=True)
+
+YAW, PITCH = 45.0, 30.0
+S2 = 256.0 / (96.0 * math.sqrt(2.0))
+TEAM = {
+    "blue": None,
+    "red": [((47, 143, 216), (216, 74, 58)), ((74, 168, 236), (240, 112, 94)), ((32, 99, 158), (156, 47, 36))],
+    "placeholder": [((47, 143, 216), (230, 234, 236)), ((74, 168, 236), (238, 241, 242)), ((32, 99, 158), (208, 214, 218))],
+}
+VARIANTS = ["blue", "red", "placeholder"]
+
+# 类型表：kind=rig（静态建筑，整座 rig 渲染）/ kind=fold（折叠集装箱，FoldRenderer t=0）
+ASSETS = [
+    dict(type="construction_yard", kind="fold", target="yard", cells=4, sprite_t=39.0,
+         name="Construction Yard", nameZh="盟军建造场", short="建造场", category="command", kindTag="std",
+         tags=["command", "ally", "4x4", "yard-v2"],
+         desc="RA2 盟军建造场（基地）：大跨度圆拱机库 + 卷帘大门 + 翼徽 + 回旋吊机塔 / 格构吊臂 + 方形混凝土基座，占地 4×4 格；"
+              "折叠态 = 各层部件收缩成的紧凑折叠体（30×54×33 vox，比运输车还小）。"),
+    dict(type="printer_factory", kind="fold", target="printer", cells=2, sprite_t=39.0,
+         name="3D Laser Printing Factory", nameZh="3D激光打印工厂", short="打印工厂", category="production", kindTag="std",
+         tags=["production", "printer", "2x2", "rig-v3"],
+         desc="开放式方形龙门 3D 激光打印厂：四角格构立柱 + 顶部振镜激光扫描网格 + 中置横梁打印头 + 材料卷轴 / 打印床 + 半透明玻璃墙；"
+              "折叠态 = 立柱 / 龙门 / 玻璃 / 内构折叠收缩成的紧凑折叠体（比运输车还小）。"),
+    dict(type="vehicle_factory", kind="rig", rig="vehicle_factory_rig", cells=2,
+         name="Vehicle Assembly Plant", nameZh="载具装配厂", short="装配厂", category="production", kindTag="std",
+         tags=["production", "vehicle-factory", "2x2", "rig-v1"],
+         desc="盟军载具装配厂：拱顶厂房 + 卷帘出车大门 + 顶部行车吊机 + 装配轨道，2×2 格；下线 / 卷出动画见载具装配厂动画页。"),
+    dict(type="yard_container", kind="fold", target="yard", cells=4, foldOf="construction_yard",
+         name="Yard Fold-Out Bundle", nameZh="建造场·折叠集装箱", short="建造场箱", category="command", kindTag="container",
+         tags=["container", "fold-out", "4x4", "unfold"],
+         desc="「集装箱」只是叫法：实为整座盟军建造场各层部件折叠收缩后的紧凑体（30×54×33 vox）。放置后自动展开："
+              "底座铺开溶解为混凝土基座 → 墙体 / 塔架自地底升起 → 屋顶 / 吊臂 / 细部充气展开。"),
+    dict(type="printer_container", kind="fold", target="printer", cells=2, foldOf="printer_factory",
+         name="Printer Fold-Out Bundle", nameZh="打印厂·折叠集装箱", short="打印厂箱", category="production", kindTag="container",
+         tags=["container", "fold-out", "2x2", "unfold"],
+         desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×33 vox，比运输车还小）。放置后自动展开："
+              "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
+]
+
+# 旧 meta（v3.1）里 construction_yard / printer_factory 的 theory 文本可复用；新条目手写
+THEORY = {
+    "construction_yard": {
+        "zh": "盟军建造场",
+        "basis": "大跨度圆拱机库（拱形受力屋面 + 卷帘大门 + 翼徽）+ 回旋吊机塔 / 格构吊臂 + 方形混凝土基座；折叠时各层（基座 / 车库体 / 拱顶 / 塔架 / 吊臂 / 细部）逐层压缩叠放成 30×54×33 vox 的紧凑折叠体，展开即折叠逆过程。",
+    },
+    "printer_factory": {
+        "zh": "3D 激光打印厂",
+        "basis": "X-Y 龙门 + 振镜扫描平面（顶部青色激光网格）+ 中置横梁打印头 + 材料卷轴 / 待命机械臂 + 半透明恒温玻璃墙；折叠时立柱 / 龙门 / 玻璃 / 内构折叠收缩为紧凑折叠体，展开时墙体自地底升起。",
+    },
+    "vehicle_factory": {
+        "zh": "载具装配厂",
+        "basis": "拱顶厂房 + 卷帘出车大门 + 顶部行车吊机 + 装配轨道，2×2 格；用于载具下线 / 卷出。",
+    },
+    "yard_container": {
+        "zh": "建造场 · 折叠集装箱",
+        "basis": "并非箱体：是建造场各层部件折叠收缩后的紧凑体（基座垫底、车库体 / 拱顶 / 塔架 / 吊臂 / 细部逐层叠放，总高 33 vox）。放置后自动展开 → 盟军建造场。",
+    },
+    "printer_container": {
+        "zh": "打印厂 · 折叠集装箱",
+        "basis": "并非箱体：是打印厂各层部件折叠收缩后的紧凑体（底板垫底、框架 / 玻璃 / 龙门 / 横梁 / 内构逐层叠放，总高 33 vox）。放置后自动展开 → 3D 打印厂。",
+    },
+}
+
+
+def recolor_rig(ld, mapping):
+    if not mapping:
+        return ld
+    for v in ld["vols"].values():
+        rgb = v["rgb"]
+        for src, dst in mapping:
+            m = (rgb[..., 0] == src[0]) & (rgb[..., 1] == src[1]) & (rgb[..., 2] == src[2])
+            rgb[m] = dst
+    return ld
+
+
+def rig_layout(rig_name, S, cells):
+    """自然取景窗（体素级包围盒，与 fold_unfold.game_fit 同一公式）：返回 fit,w,h,anchor_x,anchor_y。"""
+    ld = UR.load_rig(RIGS / rig_name / "rig.json")
+    mnx, mxx, mny, mxy = FU.voxel_extent(ld)
+    cx, cy = float(ld["center"][0]), float(ld["center"][1])
+    w = 128 * cells
+    half_h = 32 * cells
+    a_w0 = (cx - cy) / math.sqrt(2.0)
+    a_wy = ((cx + cy) / math.sqrt(2.0)) * 0.5
+    fit = (a_w0 - w * 0.5 / S, a_w0 + w * 0.5 / S, mny - 1.5 / S, a_wy + half_h / S)
+    w_ = int(math.ceil((fit[1] - fit[0]) * S))
+    h_ = int(math.ceil((fit[3] - fit[2]) * S))
+    ax = int(round(S * (a_w0 - fit[0])))
+    ay = int(round(S * (a_wy - fit[2])))
+    return fit, w_, h_, ax, ay
+
+
+def render_rig(rig_name, variant, S, cells, fit):
+    ld = recolor_rig(UR.load_rig(RIGS / rig_name / "rig.json"), TEAM[variant])
+    buf, _ = UR.render_scene([{"loaded": ld, "pos": (0.0, 0.0, 0.0)}], YAW, PITCH, S, pad=0, fit=fit, outline=True)
+    return buf
+
+
+def render_fold(target, variant, t=0.0):
+    fit, S, w, h, ax, ay = FU.game_fit(target)
+    R = FU.FoldRenderer(target, N=FU.SCHED_LEN, yaw=YAW, pitch=PITCH, fit=fit, S=S, pad=0, outline=True,
+                        recolor=TEAM[variant])
+    buf, _ = R.render(t)
+    assert buf.shape[1] == w, (buf.shape, w)
+    if buf.shape[0] != h:
+        out = np.zeros((h, w, 4), np.uint8)
+        n = min(h, buf.shape[0])
+        out[:n] = buf[:n]
+        buf = out
+    return buf, (fit, S, w, h, ax, ay)
+
+
+def make_damaged(buf):
+    """受损态：去饱和 + 压暗 + 焦黑烟斑 + 少量余烬（确定性）。"""
+    rng = np.random.default_rng(7)
+    img = buf.astype(np.float32).copy()
+    a = img[..., 3] > 24
+    rgb = img[..., :3]
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    rgb = lum[..., None] * 0.42 + rgb * 0.58 * 0.70
+    H, W = a.shape
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    for (px, py, r, k) in [(W * 0.42, H * 0.62, 0.09 * W, 0.62), (W * 0.62, H * 0.70, 0.07 * W, 0.55),
+                           (W * 0.30, H * 0.52, 0.06 * W, 0.45)]:
+        d = np.sqrt((xx - px) ** 2 + ((yy - py) * 1.25) ** 2) / max(6.0, r)
+        blot = np.clip(1.0 - d, 0, 1) ** 1.4 * k
+        rgb = rgb * (1 - blot[..., None]) + np.array([18, 16, 15], np.float32) * blot[..., None]
+    for _ in range(26):
+        y0 = rng.integers(int(H * 0.42), int(H * 0.80)); x0 = rng.integers(int(W * 0.2), int(W * 0.8))
+        if 0 <= y0 < H and 0 <= x0 < W and a[y0, x0]:
+            r = int(rng.integers(1, 3))
+            rgb[max(0, y0 - r):y0 + r, max(0, x0 - r):x0 + r] = np.array([255, 150, 40], np.float32)
+    out = buf.copy()
+    out[..., :3] = np.rint(np.clip(rgb, 0, 255)).astype(np.uint8)
+    return out
+
+
+def sprite_entry(a, variant, buf, anchor, atlas_rect, state):
+    H, W = buf.shape[:2]
+    a_ = buf[..., 3] > 24
+    ys = np.nonzero(a_.any(axis=1))[0]; xs = np.nonzero(a_.any(axis=0))[0]
+    top_y = int(ys.min()) if len(ys) else 0
+    topPx = int(anchor[1] - top_y)
+    bbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+    cell = a["cells"]
+    fp_w, fp_h = 128 * cell, 64 * cell
+    sk = "intact_placeholder" if variant == "placeholder" else ("intact_red" if variant == "red" else "intact")
+    if state == "damaged":
+        sk = "damaged_placeholder" if variant == "placeholder" else ("damaged_red" if variant == "red" else "damaged")
+    return {
+        "id": f"{a['type']}_{sk}", "type": a["type"], "name": a["name"], "nameZh": a["nameZh"],
+        "category": a["category"], "size": [cell, cell], "state": state, "stateKey": sk,
+        "accent": variant, "variant": variant,
+        "tags": a["tags"] + [state, f"{variant}-variant", f"{variant}-accent"],
+        "atlasRect": [int(atlas_rect[0]), int(atlas_rect[1]), int(W), int(H)],
+        "anchor": [int(anchor[0]), int(anchor[1])],
+        "footprint": {"cols": cell, "rows": cell, "w": fp_w, "h": fp_h,
+                      "top": [fp_w // 2, int(anchor[1]) - fp_h // 2], "right": [fp_w, int(anchor[1])],
+                      "bottom": [fp_w // 2, int(anchor[1]) + fp_h // 2], "left": [0, int(anchor[1])],
+                      "center": [fp_w // 2, int(anchor[1])]},
+        "topPx": topPx, "height": round(topPx / 2.0, 1), "worldHeight": round(topPx * 0.01104854, 3),
+        "localBBox": bbox, "teamColorKey": "#e6eaec",
+    }
+
+
+def pack_shelf(items, max_w=4096, pad=4):
+    """货架装箱：按高度降序逐行摆放。items = [(id, buf)] → [(id, buf, [x,y])], (W,H)。"""
+    order = sorted(range(len(items)), key=lambda i: (-items[i][1].shape[0], -items[i][1].shape[1], items[i][0]))
+    pos = {}
+    x = pad; y = pad; row_h = 0
+    for i in order:
+        _, buf = items[i]
+        h, w = buf.shape[:2]
+        if x + w + pad > max_w:
+            x = pad; y += row_h + pad; row_h = 0
+        pos[i] = (x, y)
+        x += w + pad
+        row_h = max(row_h, h)
+    total_h = y + row_h + pad
+    W = max(pos[i][0] + items[i][1].shape[1] + pad for i in range(len(items)))
+    W = min(max_w, max(W, 2048 if W > 1024 else W))
+    atlas = np.zeros((total_h, W, 4), np.uint8)
+    for i, (sid, buf) in enumerate(items):
+        px, py = pos[i]
+        atlas[py:py + buf.shape[0], px:px + buf.shape[1]] = buf
+    return atlas, pos
+
+
+def main():
+    # 预取旧 meta 的 theory 兜底文本（若无则用内置）
+    sprites = []
+    types = []
+    items = []      # (sprite_id, buf, anchor, state, asset_idx)
+
+    for ai, a in enumerate(ASSETS):
+        cell = a["cells"]
+        if a["kind"] == "fold":
+            fit, S, w, h, ax, ay = FU.game_fit(a["target"])
+        else:
+            S = 2.78 if cell == 4 else S2
+            fit, w, h, ax, ay = rig_layout(a["rig"], S, cell)
+            assert w == 128 * cell, (a["type"], w)
+        print(a["type"], "canvas", w, "x", h, "anchor", (ax, ay), flush=True)
+        bufs = {}
+        for v in VARIANTS:
+            if a["kind"] == "fold":
+                buf, _ = render_fold(a["target"], v, a.get("sprite_t", 0.0))
+            else:
+                buf = render_rig(a["rig"], v, S, cell, fit)
+            assert buf.shape[:2] == (h, w), (a["type"], v, buf.shape, (h, w))
+            bufs[v] = buf
+            Image.fromarray(buf, "RGBA").save(OUT_SPR / f"{a['type']}_{'intact_' + v if v != 'blue' else 'intact'}.png")
+            key = "intact" if v == "blue" else f"intact_{v}"
+            items.append((f"{a['type']}_{key}", buf, (ax, ay), "intact", ai))
+        for v in VARIANTS:
+            d = make_damaged(bufs[v])
+            Image.fromarray(d, "RGBA").save(OUT_SPR / f"{a['type']}_{'damaged_' + v if v != 'blue' else 'damaged'}.png")
+            key = "damaged" if v == "blue" else f"damaged_{v}"
+            items.append((f"{a['type']}_{key}", d, (ax, ay), "damaged", ai))
+
+    atlas, pos = pack_shelf([(it[0], it[1]) for it in items])
+    AH, AW = atlas.shape[:2]
+    print("atlas", AW, "x", AH, flush=True)
+    Image.fromarray(atlas, "RGBA").save(OUT_BUILD / "building_atlas.png")
+
+    sp_meta = []
+    for i, (sid, buf, anchor, state, ai) in enumerate(items):
+        a = ASSETS[ai]
+        x, y = pos[i]
+        sp_meta.append(sprite_entry(a, sid.rsplit("_", 1)[-1] if False else (
+            "blue" if not (sid.endswith("_red") or sid.endswith("_placeholder")) else ("red" if sid.endswith("_red") else "placeholder")),
+            buf, anchor, (x, y, buf.shape[1], buf.shape[0]), state))
+    # 修正 id 以 sprite_entry 内规则为准
+    for e in sp_meta:
+        pass
+    for i, (sid, buf, anchor, state, ai) in enumerate(items):
+        sp_meta[i]["id"] = sid
+
+    for ai, a in enumerate(ASSETS):
+        keys = {}
+        for state in ("intact", "damaged"):
+            for v in VARIANTS:
+                sk = state if v == "blue" else f"{state}_{v}"
+                keys[sk] = f"{a['type']}_{sk}"
+        t = {"type": a["type"], "name": a["name"], "nameZh": a["nameZh"], "short": a["short"],
+             "category": a["category"], "size": [a["cells"], a["cells"]], "kind": a["kindTag"],
+             "tags": a["tags"], "desc": a["desc"], "theory": THEORY.get(a["type"]),
+             "teamColorKey": "#e6eaec", "sprites": keys}
+        if a.get("foldOf"):
+            t["unfoldTo"] = a["foldOf"]
+            t["unfoldSeq"] = "unfold"
+        types.append(t)
+
+    # 旧 meta 的 projection / teamColor 直接复用
+    old = None
+    for cand in (PROJ / "_v3meta" / "building_meta_v3_yard.json", Path("/tmp/v3ref/building_meta_v3_yard.json")):
+        if cand.exists():
+            old = json.loads(cand.read_text(encoding="utf-8")); break
+    proj = old["projection"] if old else {
+        "type": "isometric-2:1", "pitchDeg": 30, "yawDeg": 45, "ppu": 73.2, "logicalCell": [64, 32],
+        "atlasScale": 2, "atlasCell": [128, 64], "terrainAnchorLiftPx": 224, "worldPerAtlasPx": 0.01104854,
+    }
+    meta = {
+        "version": "3.2.0", "name": "TACTICAL GRID // UNITS v3.2", "roster": "units",
+        "smooth": {"level": "light"},
+        "atlas": {"image": "building_atlas.png", "width": AW, "height": AH, "scale": 2, "packing": "shelf",
+                  "padPx": 4, "spriteCount": len(sp_meta), "typeCount": len(types),
+                  "blueSprites": len(types) * 2, "redSprites": len(types) * 2, "placeholderSprites": len(types) * 2},
+        "projection": proj,
+        "types": types, "sprites": sp_meta,
+    }
+    (OUT_BUILD / "building_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    print("types", len(types), "sprites", len(sp_meta), "->", OUT_BUILD)
+
+
+if __name__ == "__main__":
+    main()

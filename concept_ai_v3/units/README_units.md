@@ -371,3 +371,16 @@ python3 render_unfold_anim.py --target printer --frames ../anim/unfold_printer_f
 python3 assemble_unfold_anim.py yard      # sheet/gif/mp4/web
 python3 assemble_unfold_anim.py printer
 ```
+
+## 15. 游戏内整合 v3.2：3 建筑 + 2 折叠集装箱 + 纯部件运动展开动画（`tactical_grid_v3.html`）
+
+- **玩法**：只有 `construction_yard`(4×4) / `printer_factory`(2×2) / `vehicle_factory`(2×2) 三家 + `yard_container` / `printer_container` 两只折叠集装箱。放置集装箱 → 自动播放 40 帧 @14fps 展开动画 → 播完就地升级为对应建筑（`unfoldTo`）。预置 = 两只集装箱 + 装配厂；BUILD 面板 5 项；顶部 `▶ 重播展开 / + 放置集装箱 / STATE·INTACT`。
+- **展开动画（V3 设定，纯部件运动，无溶解 / 淡入 / 噪声蚀刻 / 缩放充气）**——`stack/fold_unfold.py`：
+  - `spread(t0,t1)`：L1 折叠底座、L6 细部 = 同一片材在平面上铺展到最终尺寸（`ease_out`）。
+  - `ground_rise(ts0,ts1,tr0,tr1)`：L2 车库体 / L4 塔架 / 打印厂 L2 立柱 / L3 玻璃 = 折叠片沉入地下，整面墙按 z≥0 裁切从地底升起。
+  - `hinge(t0,tA,t1,axis,ang,anchor)`：L3 拱顶 / L5 吊臂 / 打印厂 L4 龙门 / L5 横梁 = A 段从折叠包滑出并转到折起姿态（θ=ang），B 段绕固定铰链点 H 翻转到位（尺寸在前半段先伸到位）。`_pose_item()` 用「逆旋转取样 + 2×2×2 超采样」把旋转体积光栅化回轴对齐体素网格，z<0 被地面裁掉。
+  - 时刻表（40 帧）：yard 底座 1–12 / 车库 3–20 / 塔 4–22 / 拱顶 14–19–30 / 吊臂 20–24–33 / 细部 23–35；printer 底座 1–12 / 立柱 3–21 / 玻璃 5–24 / 龙门 13–18–30 / 横梁 19–23–34 / 细部 23–35。36–39 帧 == 静态建筑精灵（逐像素 diff=0），首帧 == 集装箱精灵（diff=0）。
+  - 倒放即建造动画（部件绕铰链折起 / 沉入 → 收缩成 30×54×33 折叠体）。
+- **游戏内调试 API**：`window.__UNITS.hold(sec|null)` 冻结展开时钟（截图定帧用；`buildings()` 带 `unfoldT`）；`replay() / placePair() / unfoldAll() / clearUnfold() / containers() / buildings()`。
+- **构建/验证**：`python3 tools/build_units_game.py --base /tmp/v3ref/tactical_grid_v3_yard.html`（或默认 `git show 5793d10:tactical_grid_v3_yard.html`）→ `tactical_grid_v3.html`（5.9 MB）；`python3 tools/shot_units_game.py` 跑 Playwright 自检 + 13 张 `shots/units_game_*.png`。
+- 在线页（lark）：https://4msum3n2hhgn2.doubao.link/app/app_17mkpkqm3fx

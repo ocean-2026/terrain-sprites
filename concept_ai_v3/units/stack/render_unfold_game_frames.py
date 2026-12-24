@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""游戏内展开动画帧渲染 + 8 列网格动画图集打包（TACTICAL GRID v3.2 · UNITS）。
+
+每目标 40 帧 @ 14 fps ≈ 2.9 s（纯部件运动，无溶解/淡入/充气）：0–1 折叠体静置 / 2–12 折叠底座铺开成基座 /
+3–24 墙体·塔架·玻璃自地底升起 / 14–34 屋顶·龙门·吊臂·横梁绕铰链翻转到位·细部铺开 / 36–39 == 静态建筑精灵（逐像素一致）。
+输出：
+  concept_ai_v3/units/anim/unfold_game_{yard,printer}_frames/f_XX.png + frames_meta.json
+  build/units_game/unfold_game_atlas.webp（8 列网格，两目标共 80 帧）
+  build/units_game/unfold_game_anim_meta.json
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "tools"))
+import fold_unfold as FU  # noqa: E402
+
+UNITS = HERE.parent
+ANIM = UNITS / "anim"
+PROJ = UNITS.parent.parent
+OUT_BUILD = PROJ / "build" / "units_game"
+OUT_BUILD.mkdir(parents=True, exist_ok=True)
+
+COLS = 8
+N = FU.SCHED_LEN
+FPS = FU.GAME_FPS
+SEQ = {"yard": "yard_container", "printer": "printer_container"}
+TO = {"yard": "construction_yard", "printer": "printer_factory"}
+
+
+def main():
+    blocks = {}
+    seq_meta = {}
+    for target in ("yard", "printer"):
+        fit, S, w, h, ax, ay = FU.game_fit(target)
+        R = FU.FoldRenderer(target, N=N, yaw=45.0, pitch=30.0, fit=fit, S=S, pad=0, outline=True)
+        d = ANIM / f"unfold_game_{target}_frames"
+        d.mkdir(parents=True, exist_ok=True)
+        frames = []
+        t0 = time.time()
+        for i in range(N):
+            buf, _ = R.render(float(i))
+            assert buf.shape[:2] == (h, w), (buf.shape, (h, w))
+            Image.fromarray(buf, "RGBA").save(d / f"f_{i:02d}.png")
+            frames.append(buf)
+        print(target, "frames", N, f"{time.time() - t0:.1f}s", "canvas", w, "x", h, "anchor", (ax, ay), flush=True)
+        # 一致性校验：第 0 帧 == 折叠集装箱精灵；末帧 == 静态建筑精灵
+        sp_dir = UNITS / "sprites" / "game_units"
+        for lbl, fn, sp in (("first==container", 0, f"{SEQ[target]}_intact.png"),
+                            ("last==building", N - 1, f"{TO[target]}_intact.png")):
+            a = frames[fn]
+            b = np.array(Image.open(sp_dir / sp).convert("RGBA"))
+            if a.shape == b.shape:
+                diff = int((np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=-1) > 0).sum())
+                print(f"  check {lbl}: diff px = {diff}", flush=True)
+                assert diff == 0, f"{target}: {lbl} differs by {diff} px"
+            else:
+                print(f"  check {lbl}: shape {a.shape} vs {b.shape} (skip exact)", flush=True)
+        (d / "frames_meta.json").write_text(json.dumps({
+            "target": target, "fps": FPS, "n": N, "w": w, "h": h, "anchor": [ax, ay], "cols": COLS,
+            "schedule_len": FU.SCHED_LEN, "settle_from": FU.SETTLE_FROM,
+            "spec": {k: v for k, v in FU.SPECS[target].items() if k in ("slots", "sched", "cx", "cy")},
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+        blocks[target] = (frames, w, h)
+
+    # ---- 8 列网格图集 ----
+    pad = 4
+    rows_y = {}
+    y = 0
+    W = 0
+    for target in ("yard", "printer"):
+        rows_y[target] = y
+        y += ((N + COLS - 1) // COLS) * blocks[target][2] + pad
+        W = max(W, COLS * blocks[target][1])
+    H = y
+    atlas = np.zeros((H, W, 4), np.uint8)
+    for target in ("yard", "printer"):
+        frames, w, h = blocks[target]
+        y0 = rows_y[target]
+        for i, buf in enumerate(frames):
+            c, r = i % COLS, i // COLS
+            atlas[y0 + r * h: y0 + (r + 1) * h, c * w:(c + 1) * w] = buf
+        seq_meta[SEQ[target]] = {"unfold": {
+            "frames": N, "fps": FPS, "loop": False, "dmgLevel": 0,
+            "atlasRect": [0, y0, w, h], "frameSize": [w, h], "cols": COLS,
+            "unfoldTo": TO[target],
+        }}
+        print(target, "block y0", y0, "size", w * COLS, "x", h * ((N + COLS - 1) // COLS))
+
+    im = Image.fromarray(atlas, "RGBA")
+    wp = OUT_BUILD / "unfold_game_atlas.webp"
+    im.save(wp, "WEBP", quality=90, method=6, exact=True)
+    print("atlas", W, "x", H, "webp", round(wp.stat().st_size / 1024, 1), "KB")
+    if wp.stat().st_size > 2_600_000:
+        im.save(wp, "WEBP", quality=82, method=6, exact=True)
+        print("  -> q82", round(wp.stat().st_size / 1024, 1), "KB")
+
+    tc = None
+    for cand in (PROJ / "_v3meta" / "anim_atlas_v3.json", Path("/tmp/v3ref/anim_atlas_v3.json")):
+        if cand.exists():
+            tc = json.loads(cand.read_text(encoding="utf-8")).get("teamColor")
+            break
+    if tc is None:
+        tc = {"factions": {"blue": {"base": "#2f8fd8", "light": "#4aa8ec", "dark": "#20639e"},
+                           "red": {"base": "#d84a3a", "light": "#f0705e", "dark": "#9c2f24"}}}
+    meta = {
+        "version": "3.2.0", "generator": "concept_ai_v3/units/stack/render_unfold_game_frames.py",
+        "kind": "fold-unfold", "teamColor": tc,
+        "atlas": {"image": "unfold_game_atlas.webp", "width": W, "height": H, "cols": COLS,
+                  "frames": N * 2, "sequences": 2, "fps": FPS},
+        "phase_zh": ["折叠体静置", "底座铺开 · 溶解为基座", "墙体 / 塔架自地底升起", "屋顶 / 横梁 / 细部展开", "建成"],
+        "sequences": seq_meta,
+    }
+    (OUT_BUILD / "unfold_game_anim_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    print("anim meta ->", OUT_BUILD / "unfold_game_anim_meta.json")
+
+
+if __name__ == "__main__":
+    main()

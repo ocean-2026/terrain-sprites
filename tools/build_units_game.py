@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""TACTICAL GRID // UNITS v3.2 构建脚本（把 3 建筑 + 2 折叠集装箱 + 游戏内展开动画接进游戏）。
+
+基座：git 5793d10:tactical_grid_v3_yard.html（SMOOTH v3 运行时 + 地形 v6 + three.js 0.160.0）。
+改动（全部为确定性字符串替换，每处断言唯一命中）：
+  1) __BUILDING_META__ / __BUILDINGS_ATLAS_URL__  → 新 5 类 30 精灵（build/units_game/）
+  2) __ANIM_META__ / __ANIM_ATLAS_URL__            → 80 帧折叠→展开动画图集（8 列网格 webp）
+  3) 动画层着色器：aFrame → (col,row) 网格寻址（uFrameCols）；去掉占位色实时换色（帧为蓝方整帧）
+  4) 状态机：容器 b.unfoldT != null 时静态层隐藏（零缩放矩阵）、动画层播 unfold 序列、
+     播完（frames/fps 秒）在 v3Tick 内把容器就地「升级」为目标建筑类型并重建；容器放置即自动展开
+  5) 预置/重置基地 = [载具装配厂(2×2), 建造场·折叠集装箱(4×4), 打印厂·折叠集装箱(2×2)]（加载即演示展开）
+  6) #animctl 改为：▶ 重播展开 / + 放置集装箱一对 / STATE 完好↔受损；window.__UNITS 自检 API
+用法：python3 tools/build_units_game.py [--base PATH]
+"""
+import argparse
+import base64
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UG = ROOT / "build" / "units_game"
+OUT = ROOT / "tactical_grid_v3.html"
+BASE_REV = "5793d10:tactical_grid_v3_yard.html"
+
+
+def rep(s, old, new, cnt=1, label=""):
+    c = s.count(old)
+    assert c == cnt, f"[{label}] expect {cnt} hit, got {c}: {old[:90]!r}"
+    return s.replace(old, new)
+
+
+def cut(s, a, b, new, label=""):
+    i = s.find(a); assert i >= 0 and s.count(a) == 1, f"[{label}] start anchor"
+    j = s.find(b, i); assert j > i, f"[{label}] end anchor"
+    return s[:i] + new + s[j:]
+
+
+def load_base(base):
+    if base:
+        return Path(base).read_text(encoding="utf-8")
+    r = subprocess.run(["git", "show", BASE_REV], cwd=ROOT, capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit("git show 失败: " + r.stderr.decode()[:200])
+    return r.stdout.decode("utf-8")
+
+
+def durl(p, mime):
+    return f"data:{mime};base64," + base64.b64encode(Path(p).read_bytes()).decode()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default=None)
+    args = ap.parse_args()
+    s = load_base(args.base)
+    bmeta = (UG / "building_meta.json").read_text(encoding="utf-8")
+    ameta = (UG / "unfold_game_anim_meta.json").read_text(encoding="utf-8")
+    b_url = durl(UG / "building_atlas.png", "image/png")
+    a_url = durl(UG / "unfold_game_atlas.webp", "image/webp")
+
+    # ---------- 1) 数据块（各占一整行，行尾 </script>） ----------
+    lines = s.split("\n")
+    def repl_prefix(prefix, newline):
+        idx = [i for i, l in enumerate(lines) if l.startswith("<script>" + prefix)]
+        assert len(idx) == 1, f"{prefix} hits {len(idx)}"
+        lines[idx[0]] = "<script>" + newline
+    repl_prefix("window.__BUILDING_META__ = ", "window.__BUILDING_META__ = " + bmeta + ";</script>")
+    repl_prefix("window.__BUILDINGS_ATLAS_URL__ = ", 'window.__BUILDINGS_ATLAS_URL__ = "' + b_url + '";</script>')
+    repl_prefix("window.__ANIM_META__ = ", "window.__ANIM_META__ = " + ameta + ";</script>")
+    repl_prefix("window.__ANIM_ATLAS_URL__ = ", 'window.__ANIM_ATLAS_URL__ = "' + a_url + '";</script>')
+    s = "\n".join(lines)
+
+    # ---------- 2) UI 静态文案 ----------
+    s = rep(s, "<title>TACTICAL GRID // SMOOTH v3 · ANIM</title>",
+            "<title>TACTICAL GRID // UNITS v3.2 · FOLD-OUT</title>", 1, "title")
+    s = rep(s, 'title="恢复预置基地（18 类建筑全阵容：8×2×2 + 9×1×1 + 1×4×4 = 57 格）"',
+            'title="恢复预置基地（折叠集装箱 ×2 自动展开 + 载具装配厂：建造场 4×4 / 打印厂 2×2 / 装配厂 2×2）"', 1, "reset-title")
+    bm = json.loads(bmeta)
+    s = rep(s, '<span class="v">4096×2011 · 120 SPR</span>',
+            f'<span class="v">{bm["atlas"]["width"]}×{bm["atlas"]["height"]} · {bm["atlas"]["spriteCount"]} SPR</span>', 1, "ro-atlas")
+    s = rep(s, '· SMOOTH OPS · ANIM', '· UNITS v3.2 · FOLD-OUT', 1, "brand-sub")
+    s = rep(s, '<span class="v" id="ro-anim">68 SEQ · 408 FR</span>',
+            '<span class="v" id="ro-anim">2 SEQ · 80 FR</span>', 1, "ro-anim")
+    s = rep(s, '<span class="v" id="ro-style">SMOOTH v3 · light</span>',
+            '<span class="v" id="ro-style">UNITS v3.2 · light</span>', 1, "ro-style")
+
+    # ---------- 3) 动画层着色器（网格寻址；整帧蓝方色，无占位换色） ----------
+    i = s.find("  const A_VERT = /* glsl */`"); assert i >= 0 and s.count("  const A_VERT = /* glsl */`") == 1
+    j = s.find("  const animRectArr = new Float32Array(BLD_CAP * 4);", i); assert j > i
+    shaders = '''  const A_VERT = /* glsl */`
+  attribute vec4 aRect;
+  attribute float aFrame;
+  attribute float aFaction;
+  uniform float uFrameCols;
+  varying vec2 vUv;
+  varying vec4 vRect;
+  varying vec2 vFR;
+  varying float vFac;
+  void main() {
+    vUv = uv;
+    vRect = aRect;
+    float cols = max(1.0, uFrameCols);
+    vFR = vec2(mod(aFrame, cols), floor(aFrame / cols));
+    vFac = aFaction;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`;
+  /* 展开动画帧：整帧为蓝方成品色（不再走占位换色）；图集按 cols×rows 网格排布，
+     aFrame → (col,row) 在 aRect 指定的块内寻址。 */
+  const A_FRAG = /* glsl */`
+  uniform sampler2D uAtlas;
+  uniform vec2 uAtlasPx;
+  uniform vec3 uTeamB[3];
+  uniform vec3 uTeamR[3];
+  varying vec2 vUv;
+  varying vec4 vRect;
+  varying vec2 vFR;
+  varying float vFac;
+  void main() {
+    vec2 px = vRect.xy + vec2((vFR.x + vUv.x) * vRect.z, (vFR.y + (1.0 - vUv.y)) * vRect.w);
+    vec4 c = texture2D(uAtlas, px / uAtlasPx);
+    if (c.a < 0.03) discard;
+    gl_FragColor = c;
+  }
+`;
+'''
+    s = s[:i] + shaders + s[j:]
+    s = rep(s, "      uAtlas: { value: animTex }, uAtlasPx: { value: new THREE.Vector2(ANIM_AW, ANIM_AH) },",
+            "      uAtlas: { value: animTex }, uAtlasPx: { value: new THREE.Vector2(ANIM_AW, ANIM_AH) },\n      uFrameCols: { value: (AMETA && AMETA.atlas && AMETA.atlas.cols) || 8 },",
+            1, "anim-uniforms")
+
+    # ---------- 4) 常量 + 放置钩子 ----------
+    s = rep(s, "  const ANIM_SEQ_TOTAL = (AMETA && AMETA.atlas && AMETA.atlas.sequences) || 68;",
+            '''  const ANIM_SEQ_TOTAL = (AMETA && AMETA.atlas && AMETA.atlas.sequences) || 2;
+  const ANIM_COLS = (AMETA && AMETA.atlas && AMETA.atlas.cols) || 8;
+  const UNFOLD_TYPES = ['yard_container', 'printer_container'];
+  let _uPlaceSeq = 0;
+  let _uHold = null;                       /* 调试/截图：冻结展开时钟（秒）；null = 走墙钟 */
+  const _uNow = () => (_uHold != null ? _uHold : performance.now() / 1000);
+  /* 放置钩子（buildings_ext.placeBuilding 调用）：折叠集装箱落地后延迟 0.45s 自动展开（第二个错开 0.65s） */
+  window.__UNITS_ON_PLACE__ = function (b) {
+    const A = ANIM_SEQ[b.type];
+    if (!A || !A.unfold) return;
+    b.unfoldT = performance.now() / 1000 + 0.45 + 0.65 * (_uPlaceSeq++ % 2);
+    b.state = 'intact';
+  };''', 1, "anim-consts")
+
+    # ---------- 5) 短名 / 预置布局 ----------
+    s = cut(s, "  const V3_SHORT = {", "  Object.assign(BLD_SHORT, V3_SHORT);",
+            '''  const V3_SHORT = {
+    construction_yard: '建造场', printer_factory: '打印工厂', vehicle_factory: '装配厂',
+    yard_container: '建造场箱', printer_container: '打印厂箱',
+  };
+''', "V3_SHORT")
+    s = cut(s, "  const V3_PRESET = [", "  PRESET_LAYOUT.length = 0;",
+            '''  /* 预置基地（11×8）：2 只折叠集装箱落地即自动展开 → 建造场 4×4 / 打印厂 2×2；载具装配厂 2×2 直接在场 */
+  const V3_PRESET = [
+    ['yard_container', 0, 0], ['printer_container', 5, 0], ['vehicle_factory', 8, 0],
+  ];
+''', "V3_PRESET")
+
+    # ---------- 6) rebuildBuildings：展开中的建筑隐藏静态层 ----------
+    s = rep(s, '''  for (let k = 0; k < n; k++) {
+    const b = BUILDINGS[k];
+    placeBldMatrix(bldLayer, k, b, bldSpriteId(b.type, b.state, b.accent));
+  }''', '''  for (let k = 0; k < n; k++) {
+    const b = BUILDINGS[k];
+    if (b.unfoldT != null) {
+      /* 展开中：静态层用零缩放矩阵隐藏（帧动画层独占显示折叠体 → 展开 → 建筑） */
+      _m4.makeScale(0, 0, 0); _m4.setPosition(0, -9999, 0);
+      bldMesh.setMatrixAt(k, _m4);
+      continue;
+    }
+    placeBldMatrix(bldLayer, k, b, bldSpriteId(b.type, b.state, b.accent));
+  }''', 1, "rebuild-hide")
+
+    # ---------- 7) placeBuilding：插入放置钩子 ----------
+    s = rep(s, '''  BUILDINGS.push(b);
+  bldRemoveObjectsInCells(res.cells);''', '''  BUILDINGS.push(b);
+  if (typeof window.__UNITS_ON_PLACE__ === 'function') window.__UNITS_ON_PLACE__(b);
+  bldRemoveObjectsInCells(res.cells);''', 1, "place-hook")
+
+    # ---------- 8) pickAnim：展开分支 ----------
+    s = rep(s, '''    const t = BLD_TYPES[b.type], A = ANIM_SEQ[b.type];
+    if (!A) return null;
+    if (b.animActionStart != null) {''', '''    const t = BLD_TYPES[b.type], A = ANIM_SEQ[b.type];
+    if (!A) return null;
+    if (A.unfold) {
+      /* 折叠集装箱：按墙钟时间播 unfold（与 ANIM 暂停无关，保证一定播完）；播完在 v3Tick 里升级为建筑 */
+      const el = _uNow() - b.unfoldT;
+      const fr = Math.floor(el * A.unfold.fps);
+      return { seq: 'unfold', frame: Math.max(0, Math.min(A.unfold.frames - 1, fr)) };
+    }
+    if (b.animActionStart != null) {''', 1, "pickAnim")
+
+    # ---------- 9) v3Tick：播完 → 升级为建筑 ----------
+    s = rep(s, '''    animState.lastWall = now;
+    if (animState.playing) animState.time += dt * animState.speed;
+    v3UpdateFrames();
+  }''', '''    animState.lastWall = now;
+    if (animState.playing) animState.time += dt * animState.speed;
+    /* 展开完成：容器就地升级为目标建筑（同占地 / 同锚点；末帧 == 静态精灵，无缝切换） */
+    for (let i = 0; i < BUILDINGS.length; i++) {
+      const b = BUILDINGS[i];
+      if (b.unfoldT == null) continue;
+      const A = ANIM_SEQ[b.type], u = A && A.unfold;
+      if (!u || _uNow() - b.unfoldT < u.frames / u.fps) continue;
+      const t2 = BLD_TYPES[u.unfoldTo] || {};
+      b.type = u.unfoldTo; b.name = t2.name || b.name; b.nameZh = t2.nameZh || b.nameZh;
+      b.category = t2.category || b.category;
+      delete b.unfoldT;
+      b._unfolded = (b._unfolded || 0) + 1;
+      rebuildBuildings(); v3SyncAnimLayer();
+      setStatus(`UNFOLDED · ${b.nameZh} @ ${b.col},${b.row}`);
+    }
+    v3UpdateFrames();
+  }''', 1, "v3Tick")
+
+    # ---------- 10) 动画控制条：重播展开 / 放置一对集装箱 / STATE ----------
+    i = s.find("    bar.innerHTML ="); assert i >= 0 and s.count("    bar.innerHTML =") == 1
+    j = s.find("    syncAnimUI();\n  }", i); assert j > i
+    bar = '''    bar.innerHTML =
+      '<span class="ac-tag">UNITS</span>' +
+      '<button id="ac-unfold" class="ac-btn hot" title="重置基地并重播折叠集装箱展开动画">▶ 重播展开</button>' +
+      '<button id="ac-place" class="ac-btn" title="在基地旁空地放置一对折叠集装箱（落地自动展开）">+ 放置集装箱</button>' +
+      '<button id="ac-state" class="ac-btn" title="全部建筑 完好 / 受损 切换">STATE · INTACT</button>';
+    vp.appendChild(bar);
+    const $ = (s2) => bar.querySelector(s2);
+    $('#ac-unfold').addEventListener('click', (e) => { e.preventDefault(); restoreBase(); focusBase(); });
+    $('#ac-place').addEventListener('click', (e) => {
+      e.preventDefault();
+      const placed = placeContainerPair();
+      if (placed.length) focusBase();
+      setStatus(placed.length ? `CONTAINERS DEPLOYED × ${placed.length} · AUTO UNFOLD` : 'NO FREE SITE FOR CONTAINERS');
+    });
+    $('#ac-state').addEventListener('click', (e) => {
+      e.preventDefault();
+      const nx = bldGlobalState === 'intact' ? 'damaged' : 'intact';
+      setAllState(nx);
+      e.currentTarget.textContent = `STATE · ${nx === 'intact' ? 'INTACT' : 'DAMAGED'}`;
+    });
+    syncAnimUI();
+  }
+
+  /* 在基地附近找空地放一对折叠集装箱（建造场箱 4×4 + 打印厂箱 2×2） */
+  function placeContainerPair() {
+    const out = [];
+    const tries = [];
+    for (let r = 0; r < MAP_ROWS; r++) for (let c = 0; c < MAP_COLS; c++) tries.push([c, r]);
+    const bc = bldBaseSite.col + 5, br = bldBaseSite.row + 4;
+    tries.sort((a, b) => ((a[0] - bc) ** 2 + (a[1] - br) ** 2) - ((b[0] - bc) ** 2 + (b[1] - br) ** 2));
+    for (const tp of ['printer_container', 'yard_container']) {
+      for (const [c, r] of tries) {
+        if (bldCanPlaceAt(tp, c, r).ok) { const b = placeBuilding(tp, c, r, 'intact', 'blue'); if (b) { out.push(b); break; } }
+      }
+    }
+    return out;
+  }
+'''
+    s = s[:i] + bar + s[j + len("    syncAnimUI();\n  }"):]
+
+    # ---------- 11) 状态文案 ----------
+    s = cut(s, "  const v3OnlineText = () =>", "  function v3ApplyStatus() {",
+            '''  const v3OnlineText = () => (window.innerWidth <= 600 ? 'UNITS v3.2 · 5 TYPES' : `UNITS v3.2 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR`);
+''', "onlineText")
+    s = rep(s, "    if (el) el.textContent = 'SMOOTH v3 · ' + V3_LEVEL;", "    if (el) el.textContent = 'UNITS v3.2 · ' + V3_LEVEL;", 1, "ro-style-js")
+
+    # ---------- 12) 去掉 yard 的「额外找空地再放一座建造场」包装（新预置已含） ----------
+    i = s.find("  /* ---------------- 9b) 盟军建造场（4×4）接入：随基地一起预置 ---------------- */")
+    assert i >= 0
+    j = s.find("  const v3Placed = restoreBase();", i); assert j > i
+    s = s[:i] + s[j:]
+
+    # ---------- 13) __UNITS API ----------
+    s = rep(s, "  window.__ANIM = ANIM_API;\n  window.__V3 = V3_API;", '''  const UNITS_API = {
+    version: '3.2.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
+    containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
+    buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),
+    hold: (sec) => { _uHold = (sec == null || !isFinite(Number(sec))) ? null : Number(sec); v3SyncAnimLayer(); return _uHold; },
+    replay: () => { _uHold = null; _uPlaceSeq = 0; restoreBase(); focusBase(); return BUILDINGS.length; },
+    placePair: () => placeContainerPair().map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row })),
+    unfoldAll: () => { for (const b of BUILDINGS) if (b.unfoldT == null && ANIM_SEQ[b.type]) window.__UNITS_ON_PLACE__(b); v3SyncAnimLayer(); return true; },
+    clearUnfold: () => { for (const b of BUILDINGS) delete b.unfoldT; rebuildBuildings(); return true; },
+  };
+  window.__UNITS = UNITS_API;
+  window.__ANIM = ANIM_API;
+  window.__V3 = V3_API;''', 1, "units-api")
+    s = rep(s, "  Object.assign(window.__TACTICAL, { ANIM: ANIM_API, V3: V3_API, animMesh });",
+            "  Object.assign(window.__TACTICAL, { ANIM: ANIM_API, V3: V3_API, UNITS: UNITS_API, animMesh });", 1, "tactical")
+    # GAME_FPS 辅助（取自 ANIM_SEQ）
+    s = rep(s, "  const UNITS_API = {", "  const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };\n  const UNITS_API = {", 1, "gamefps")
+
+    OUT.write_text(s, encoding="utf-8")
+    print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
+
+
+if __name__ == "__main__":
+    main()
