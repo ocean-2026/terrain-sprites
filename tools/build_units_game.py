@@ -731,6 +731,10 @@ def main():
     from units_v37_patch import apply_v37
     s = apply_v37(s, R, cut)
 
+    # ---------- 21) v3.8：三座能源建筑的折叠集装箱形态 + 展开动画 ----------
+    from units_v38_patch import apply_v38
+    s = apply_v38(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

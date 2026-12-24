@@ -82,6 +82,19 @@ ASSETS = [
          tags=["container", "fold-out", "2x2", "unfold"],
          desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×33 vox，比运输车还小）。放置后自动展开："
               "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
+    # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 30~33 vox）----
+    dict(type="fusion_container", kind="fold", target="fusion", cells=4, foldOf="fusion_plant",
+         name="Fusion Plant Fold-Out Bundle", nameZh="核聚变站·折叠集装箱", short="聚变站箱", category="power", kindTag="container",
+         tags=["container", "fold-out", "4x4", "unfold"],
+         desc="核聚变发电站·折叠集装箱：各层部件（基座 / 真空室 / 冷却塔 / 恒温柱 / 线圈 / 变压器）折叠收缩后的紧凑体（底 30×54 · 高 33 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 真空室 / 冷却塔 / 恒温柱自地底升起 → 8 组线圈绕铰链翻到位 → 细部铺开。"),
+    dict(type="ring_container", kind="fold", target="ring", cells=2, foldOf="confinement_ring",
+         name="Confinement Ring Fold-Out Bundle", nameZh="约束环·折叠集装箱", short="约束环箱", category="power", kindTag="container",
+         tags=["container", "fold-out", "2x2", "unfold"],
+         desc="约束环装置·折叠集装箱：基座 / 四柱 / 磁通芯 / 约束环 / 杜瓦罐折叠收缩后的紧凑体（底 30×54 · 高 30 vox）。放置后选中按 D 展开：四柱与磁通芯自地底升起 → 约束环绕铰链翻到位 → 细部铺开。"),
+    dict(type="antimatter_container", kind="fold", target="antimatter", cells=4, foldOf="antimatter_plant",
+         name="Antimatter Plant Fold-Out Bundle", nameZh="反物质站·折叠集装箱", short="反物质箱", category="power", kindTag="container",
+         tags=["container", "fold-out", "4x4", "unfold"],
+         desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 33 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
 ]
 
 # 旧 meta（v3.1）里 construction_yard / printer_factory 的 theory 文本可复用；新条目手写
@@ -109,6 +122,18 @@ THEORY = {
     "antimatter_plant": {
         "zh": "反物质发电站",
         "basis": "六边形屏蔽墙围合彭宁阱（同心电极环 + 悬浮反物质芯），墙顶超导线圈环、四角放电针角塔、厅内电容柱；4×4 格。",
+    },
+    "fusion_container": {
+        "zh": "聚变站 · 折叠集装箱",
+        "basis": "并非箱体：是核聚变发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 33 vox）。展开 = 折叠逆过程（纯部件运动）。",
+    },
+    "ring_container": {
+        "zh": "约束环 · 折叠集装箱",
+        "basis": "并非箱体：是约束环装置 5 层部件折叠收缩后的紧凑体（底 30×54 · 高 30 vox）。展开 = 折叠逆过程（纯部件运动）。",
+    },
+    "antimatter_container": {
+        "zh": "反物质站 · 折叠集装箱",
+        "basis": "并非箱体：是反物质发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 33 vox）。展开 = 折叠逆过程（纯部件运动）。",
     },
     "yard_container": {
         "zh": "建造场 · 折叠集装箱",
@@ -168,6 +193,11 @@ def rig_layout(rig_name, S, cells):
 
 def render_rig(rig_name, variant, S, cells, fit):
     ld = recolor_rig(UR.load_rig(RIGS / rig_name / "rig.json"), TEAM[variant])
+    # v3.8 修复：UR.render_scene 对 rig 用「世界坐标 = 画布坐标 − center」渲染，而 rig_layout / game_fit 给出的 fit 与
+    # 锚点都是**画布坐标**（FoldRenderer 的 make_item 也按画布坐标摆位）→ 不归零 center 时静态精灵整体上移
+    # (cx+cy)/√2*0.5*S 像素（4×4 约 132px：底边跑到锚点之上、顶部被裁、与占地菱形/选中框错位）。
+    # 把 center 置零 → 渲染与 fit 同处画布坐标系；归零后末帧折叠画面与静态精灵逐像素一致（render_unfold_game_frames 的断言）。
+    ld["center"] = np.zeros(3, dtype=np.float64)
     buf, _ = UR.render_scene([{"loaded": ld, "pos": (0.0, 0.0, 0.0)}], YAW, PITCH, S, pad=0, fit=fit, outline=True)
     return buf
 
