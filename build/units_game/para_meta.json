@@ -1,0 +1,15 @@
+{
+ "image": "para_yard.png",
+ "w": 288,
+ "h": 351,
+ "anchor": [
+  144,
+  345
+ ],
+ "canopy": [
+  288,
+  195
+ ],
+ "radiusVox": 34.0,
+ "scale": 2.78
+}

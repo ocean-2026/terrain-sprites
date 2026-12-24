@@ -146,6 +146,49 @@ def main():
         pg.wait_for_function("window.__UNITS.containers().length === 0", timeout=14000)
         time.sleep(0.6)
         pg.screenshot(path=str(SHOTS / "units_game_12_red_team.png"))
+        # ---- 空投建造场箱（v3.4）：重置为干净基地 → 冻结时钟逐时刻 ----
+        pg.evaluate("window.__UNITS.hold(null); window.__UNITS.replay()")
+        pg.wait_for_function("window.__UNITS.containers().length === 0 && window.__UNITS.buildings().length === 2", timeout=14000)
+        time.sleep(0.5)
+        pg.evaluate("window.__UNITS.hold(100)")
+        air = pg.evaluate("window.__UNITS.airdrop({t0: 100})")
+        print("airdrop:", air)
+        assert air and air["type"] == "yard_container" and air["airDur"] > 1.0, air
+        air_tags = {}
+        for tag, p_sec, name in [("para", 0.62, "units_game_14_airdrop_para"),
+                                 ("low", 1.25, "units_game_15_airdrop_low"),
+                                 ("flare", 1.68, "units_game_16_airdrop_flare"),
+                                 ("collapse", 1.95, "units_game_17_airdrop_collapse"),
+                                 ("unfold", 2.75, "units_game_18_airdrop_unfold"),
+                                 ("built", 6.50, "units_game_19_airdrop_built")]:
+            pg.evaluate(f"window.__UNITS.hold({100 + p_sec})")
+            time.sleep(0.45)
+            air_tags[tag] = pg.evaluate("""() => ({ air: window.__UNITS.air(), bs: window.__UNITS.buildings().map(b => b.type + (b.unfolding ? '*' : '')) })""")
+            pg.screenshot(path=str(SHOTS / f"{name}.png"))
+            print(tag, air_tags[tag])
+        assert len(air_tags["para"]["air"]) == 1 and not air_tags["para"]["air"][0]["landed"], air_tags["para"]
+        assert len(air_tags["flare"]["air"]) == 1 and not air_tags["flare"]["air"][0]["landed"], air_tags["flare"]
+        assert air_tags["collapse"]["air"] and air_tags["collapse"]["air"][0]["landed"], air_tags["collapse"]
+        assert len(air_tags["unfold"]["bs"]) == 3 and any(x.endswith("*") for x in air_tags["unfold"]["bs"]), air_tags["unfold"]
+        assert air_tags["built"]["air"] == [] and air_tags["built"]["bs"].count("construction_yard") == 2 and len(air_tags["built"]["bs"]) == 3, air_tags["built"]
+        pg.evaluate("window.__UNITS.hold(null)")
+        time.sleep(0.3)
+
+        # ---- 空投按钮（实时钟，不冻结）：点击 ✈ → 几秒后多出一座建造场 ----
+        pg.evaluate("window.__UNITS.replay()")
+        pg.wait_for_function("window.__UNITS.containers().length === 0 && window.__UNITS.buildings().length === 2", timeout=14000)
+        time.sleep(0.4)
+        pg.click("#ac-air")
+        mid = pg.evaluate("({air: window.__UNITS.air().length, bs: window.__UNITS.buildings().map(b => b.type + (b.unfolding ? '*' : '')), st: (document.querySelector('#status-text') || {}).textContent || ''})")
+        print("live airdrop right after click:", mid)
+        assert len(mid["bs"]) == 3 and mid["bs"][2].startswith("yard_container"), mid
+        pg.wait_for_function("window.__UNITS.buildings().length === 3 && window.__UNITS.air().length === 0 && window.__UNITS.containers().length === 0", timeout=16000)
+        time.sleep(0.5)
+        after = pg.evaluate("window.__UNITS.buildings().map(b => b.type)")
+        print("live airdrop after:", after)
+        assert after.count("construction_yard") == 2 and len(after) == 3, after
+        pg.screenshot(path=str(SHOTS / "units_game_21_airdrop_click_built.png"))
+
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:5]))
         print("desktop OK, no console errors")

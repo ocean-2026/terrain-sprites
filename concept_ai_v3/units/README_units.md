@@ -389,3 +389,16 @@ python3 assemble_unfold_anim.py printer
 - **丢弃载具装配厂**：`build_units_game.py` 构建时从 `building_meta` 过滤 `vehicle_factory`（4 类 24 精灵图集不变，仅多余像素不用）；BUILD 面板 4 项（建造场 / 打印工厂 / 建造场箱 / 打印厂箱）；预置 = 折叠集装箱 ×2（居中：`['yard_container',2,1], ['printer_container',7,1]`），落地自动展开成 建造场 4×4 + 打印工厂 2×2。
 - **右栏只留 小地图 + 建筑栏**：MAP DATA / TARGET 整块包进 `<div id="rb-hidden" style="display:none">`（JS 读数元素仍在，不报错），小地图放大到整栏宽。
 - **修复「建造场缺了一角」**：4×4 建造场底座（512×297，anchor y=168）底部内容在锚点下方 124px，超过 `BLD_BIAS=0.72` 的深度补偿范围 → 被前排地形格 billboard 盖住底角。改为按精灵底部余量补偏置 `biasDeep = max(0, (H − ay) − 48) * BLD_S_PX * 1.34`（静态层 `placeBldMatrix` 与展开动画层 `placeAnimInstance` 同步），建造场 / 建造场箱 总偏置 ≈ 1.9、打印厂 ≈ 0.95、折叠体内容本身短不受影响（透明像素 discard 不写深度）。
+
+### 15.2 v3.4 空投建造场箱（2026-12-24）
+- **需求**：做一个「空投建造场集装箱」动画 —— 集装箱从天上掉下来（降落伞可选，决定做）。
+- **降落伞精灵**（`build/units_game/para_yard.png` 288×351，anchor=(144,345) 为底部挂点）：`concept_ai_v3/units/stack/render_para_sprite.py` 用与建筑同一体素管线（`unit_render.render_scene`, yaw45/pitch30/S=2.78/outline）渲一个穹顶伞衣（半径 34 vox、高 17 vox、壳厚 3、顶部排气孔、8 扇区蓝白相间、伞缘裙边加厚压暗），再用 PIL 画 8 根 1px 收拢吊索（下半段 2px 加粗）汇聚到挂点。元数据 `para_meta.json`。
+- **游戏内空投状态机**（`tools/build_units_game.py` §16，全部在动画层上做，不动静态层）：
+  - 新增 `b.airT`（起飞时刻）/ `b.airDur`；`_uAirNext` 让「下一只放置的折叠集装箱」走空投路径（`__UNITS_ON_PLACE__` 里 `b.airT=_uNow(); delete b.unfoldT`）。空投中 `rebuildBuildings` 同样零缩放隐藏静态层、`pickAnim` 返回 `unfold` 第 0 帧（折叠态）。
+  - 运动学 `airOff(b)`：`lift = AIR_H·(1−kk)`，`AIR_H=7.6` 世界单位、`AIR_DUR=1.7 s`；末段 15% 二次拉平减速（flare）；`sway = AIR_SWAY·sin(2πk)·(1−k)^0.55`（左右钟摆，起落两端归零），`phi = AIR_ROT·同名波形`（屏幕平面内摆角，`placeAnimInstance` 旋转 right/up 基向量实现），深度 `CAM_N += lift·0.06` 使高空箱盖过地面物体。`AIR_SWAY=0.5`、`AIR_ROT=0.15 rad`。
+  - 伞层 `paraMesh`（独立 `ShaderMaterial` InstancedMesh，renderOrder 902，depthWrite=false，NoColorSpace 直出同管线）：`placeParaInstance` 把伞底挂点钉在集装箱帧 0 内容顶边中轴（`sp.topPx`：yard 91 / printer 67），随箱同摆；**触地收伞** `c=(el−dur)/AIR_COLLAPSE`（0.6 s）：伞盖纵向缩 95%、横向缩 40%、倾角 +0.24c、下压 0.10c、横漂 0.30c、深度退 0.03c 到箱后，被箱体前沿遮住 → c=1 后移除。
+  - `v3Tick`：`el ≥ airDur` → `b.unfoldT = _uNow()+0.06`（交回既有 40 帧展开动画，状态栏 `TOUCHDOWN`）；`el ≥ airDur + AIR_COLLAPSE` → `delete b.airT`；空投存活期间每 tick `v3SyncAnimLayer()` 重摆容器 + 伞。
+  - UI：动画控制条新增 `✈ 空投建造场箱`（`#ac-air`，蓝框高亮）→ `airdropYard()`（基地附近找 4×4 空地 → 走空投路径）；`window.__UNITS` 新增 `airdrop({col,row,t0,dur}) / airStart(t) / air() / airParams()`，`clearUnfold()` 一并清 `airT`。
+  - 数据注入：`__PARA_META__` / `__PARA_URL__` 两行 `<script>` 插到 `</head>` 前（data URL）。
+- **验证**：`python3 tools/shot_units_game.py` 新增断言 —— 冻结钟 `hold(100)` + `airdrop({t0:100})`：0.62 s 伞+箱在半空（landed=False）→ 1.25 s 低空 → 1.68 s 触地前拉平 → 1.95 s landed=True 且进入 unfold（`yard_container*`）→ 2.75 s 展开中 → 6.5 s 升级为第 2 座建造场；再用真实时钟点击 `#ac-air` 验证 2 → 3 建筑；全程 0 console error。截图 `shots/units_game_14_airdrop_para.png` … `21_airdrop_click_built.png`。
+- 在线页（lark）：https://4msum3n2hhgn2.doubao.link/app/app_17mkpkqm3fx（同一 app_id 复发）。

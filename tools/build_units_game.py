@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""TACTICAL GRID // UNITS v3.2 构建脚本（把 3 建筑 + 2 折叠集装箱 + 游戏内展开动画接进游戏）。
+"""TACTICAL GRID // UNITS v3.4 构建脚本（建造场 / 打印工厂 + 2 折叠集装箱 + 游戏内展开动画 + 空投建造场箱）。
 
 基座：git 5793d10:tactical_grid_v3_yard.html（SMOOTH v3 运行时 + 地形 v6 + three.js 0.160.0）。
 改动（全部为确定性字符串替换，每处断言唯一命中）：
@@ -68,6 +68,8 @@ def main():
     ameta = (UG / "unfold_game_anim_meta.json").read_text(encoding="utf-8")
     b_url = durl(UG / "building_atlas.png", "image/png")
     a_url = durl(UG / "unfold_game_atlas.webp", "image/webp")
+    para_meta = json.dumps(json.loads((UG / "para_meta.json").read_text(encoding="utf-8")), ensure_ascii=False)
+    para_url = durl(UG / "para_yard.png", "image/png")
 
     # ---------- 1) 数据块（各占一整行，行尾 </script>） ----------
     lines = s.split("\n")
@@ -83,17 +85,17 @@ def main():
 
     # ---------- 2) UI 静态文案 ----------
     s = rep(s, "<title>TACTICAL GRID // SMOOTH v3 · ANIM</title>",
-            "<title>TACTICAL GRID // UNITS v3.2 · FOLD-OUT</title>", 1, "title")
+            "<title>TACTICAL GRID // UNITS v3.4 · FOLD-OUT + AIRDROP</title>", 1, "title")
     s = rep(s, 'title="恢复预置基地（18 类建筑全阵容：8×2×2 + 9×1×1 + 1×4×4 = 57 格）"',
             'title="恢复预置基地（折叠集装箱 ×2 落地自动展开：建造场 4×4 / 打印厂 2×2）"', 1, "reset-title")
     bm = bmj
     s = rep(s, '<span class="v">4096×2011 · 120 SPR</span>',
             f'<span class="v">{bm["atlas"]["width"]}×{bm["atlas"]["height"]} · {bm["atlas"]["spriteCount"]} SPR</span>', 1, "ro-atlas")
-    s = rep(s, '· SMOOTH OPS · ANIM', '· UNITS v3.2 · FOLD-OUT', 1, "brand-sub")
+    s = rep(s, '· SMOOTH OPS · ANIM', '· UNITS v3.4 · FOLD-OUT + AIRDROP', 1, "brand-sub")
     s = rep(s, '<span class="v" id="ro-anim">68 SEQ · 408 FR</span>',
             '<span class="v" id="ro-anim">2 SEQ · 80 FR</span>', 1, "ro-anim")
     s = rep(s, '<span class="v" id="ro-style">SMOOTH v3 · light</span>',
-            '<span class="v" id="ro-style">UNITS v3.2 · light</span>', 1, "ro-style")
+            '<span class="v" id="ro-style">UNITS v3.4 · light</span>', 1, "ro-style")
 
     # ---------- 3) 动画层着色器（网格寻址；整帧蓝方色，无占位换色） ----------
     i = s.find("  const A_VERT = /* glsl */`"); assert i >= 0 and s.count("  const A_VERT = /* glsl */`") == 1
@@ -146,12 +148,19 @@ def main():
   const ANIM_COLS = (AMETA && AMETA.atlas && AMETA.atlas.cols) || 8;
   const UNFOLD_TYPES = ['yard_container', 'printer_container'];
   let _uPlaceSeq = 0;
-  let _uHold = null;                       /* 调试/截图：冻结展开时钟（秒）；null = 走墙钟 */
+  let _uAirNext = false;                   /* 下一只放置的折叠集装箱走「空投」路径（airT：高空落下 → 触地收伞 → 展开） */
+  let _uHold = null;                       /* 调试/截图：冻结时钟（秒）；null = 走墙钟 */
   const _uNow = () => (_uHold != null ? _uHold : performance.now() / 1000);
-  /* 放置钩子（buildings_ext.placeBuilding 调用）：折叠集装箱落地后延迟 0.45s 自动展开（第二个错开 0.65s） */
+  /* 放置钩子（buildings_ext.placeBuilding 调用）：折叠集装箱落地后延迟 0.45s 自动展开（第二个错开 0.65s）；
+     若 _uAirNext 置位则改走空投路径（先 airT，落地时由 v3Tick 再设 unfoldT） */
   window.__UNITS_ON_PLACE__ = function (b) {
     const A = ANIM_SEQ[b.type];
     if (!A || !A.unfold) return;
+    if (_uAirNext) {
+      _uAirNext = false;
+      b.airT = _uNow(); b.airDur = AIR_DUR; delete b.unfoldT; b.state = 'intact';
+      return;
+    }
     b.unfoldT = performance.now() / 1000 + 0.45 + 0.65 * (_uPlaceSeq++ % 2);
     b.state = 'intact';
   };''', 1, "anim-consts")
@@ -176,8 +185,8 @@ def main():
     placeBldMatrix(bldLayer, k, b, bldSpriteId(b.type, b.state, b.accent));
   }''', '''  for (let k = 0; k < n; k++) {
     const b = BUILDINGS[k];
-    if (b.unfoldT != null) {
-      /* 展开中：静态层用零缩放矩阵隐藏（帧动画层独占显示折叠体 → 展开 → 建筑） */
+    if (b.unfoldT != null || b.airT != null) {
+      /* 空投中 / 展开中：静态层用零缩放矩阵隐藏（动画层独占显示 空投箱 → 展开 → 建筑） */
       _m4.makeScale(0, 0, 0); _m4.setPosition(0, -9999, 0);
       bldMesh.setMatrixAt(k, _m4);
       continue;
@@ -197,6 +206,8 @@ def main():
     if (b.animActionStart != null) {''', '''    const t = BLD_TYPES[b.type], A = ANIM_SEQ[b.type];
     if (!A) return null;
     if (A.unfold) {
+      /* 空投中（airT 已设、unfoldT 未设）：显示折叠态第 0 帧，位置由 placeAnimInstance 叠加坠落 / 摆动 / 摆角 */
+      if (b.unfoldT == null) return { seq: 'unfold', frame: 0 };
       /* 折叠集装箱：按墙钟时间播 unfold（与 ANIM 暂停无关，保证一定播完）；播完在 v3Tick 里升级为建筑 */
       const el = _uNow() - b.unfoldT;
       const fr = Math.floor(el * A.unfold.fps);
@@ -210,6 +221,20 @@ def main():
     v3UpdateFrames();
   }''', '''    animState.lastWall = now;
     if (animState.playing) animState.time += dt * animState.speed;
+    /* 空投：触地（el >= airDur）→ 设 unfoldT 交给既有展开；伞盖收拢（airDur + AIR_COLLAPSE）后移除 airT */
+    let airLive = false;
+    for (let i = 0; i < BUILDINGS.length; i++) {
+      const b = BUILDINGS[i];
+      if (b.airT == null) continue;
+      const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
+      if (b.unfoldT == null && el >= dur) {
+        b.unfoldT = _uNow() + 0.06;
+        setStatus(`TOUCHDOWN · ${b.nameZh} @ ${b.col},${b.row}`);
+      }
+      if (el >= dur + AIR_COLLAPSE) { delete b.airT; v3SyncAnimLayer(); }
+      else airLive = true;
+    }
+    if (airLive) v3SyncAnimLayer();
     /* 展开完成：容器就地升级为目标建筑（同占地 / 同锚点；末帧 == 静态精灵，无缝切换） */
     for (let i = 0; i < BUILDINGS.length; i++) {
       const b = BUILDINGS[i];
@@ -234,6 +259,7 @@ def main():
       '<span class="ac-tag">UNITS</span>' +
       '<button id="ac-unfold" class="ac-btn hot" title="重置基地并重播折叠集装箱展开动画">▶ 重播展开</button>' +
       '<button id="ac-place" class="ac-btn" title="在基地旁空地放置一对折叠集装箱（落地自动展开）">+ 放置集装箱</button>' +
+      '<button id="ac-air" class="ac-btn hot2" title="空投一只建造场折叠集装箱：降落伞从高空落地 → 收伞 → 自动展开为建造场">✈ 空投建造场箱</button>' +
       '<button id="ac-state" class="ac-btn" title="全部建筑 完好 / 受损 切换">STATE · INTACT</button>';
     vp.appendChild(bar);
     const $ = (s2) => bar.querySelector(s2);
@@ -243,6 +269,12 @@ def main():
       const placed = placeContainerPair();
       if (placed.length) focusBase();
       setStatus(placed.length ? `CONTAINERS DEPLOYED × ${placed.length} · AUTO UNFOLD` : 'NO FREE SITE FOR CONTAINERS');
+    });
+    $('#ac-air').addEventListener('click', (e) => {
+      e.preventDefault();
+      const b = airdropYard();
+      if (b) { focusBase(); setStatus(`AIRDROP INBOUND · ${b.nameZh} → ${b.col},${b.row}`); }
+      else setStatus('NO FREE SITE FOR AIRDROP');
     });
     $('#ac-state').addEventListener('click', (e) => {
       e.preventDefault();
@@ -267,14 +299,35 @@ def main():
     }
     return out;
   }
+
+  /* 空投一只建造场折叠集装箱：在基地附近找空地 → 标记「下一只」走空投路径（airT）→ 从高空带伞落到该地块 */
+  function airdropYard(opt) {
+    const o = opt || {};
+    const tries = [];
+    for (let r = 0; r < MAP_ROWS; r++) for (let c = 0; c < MAP_COLS; c++) tries.push([c, r]);
+    const bc = bldBaseSite.col + 5, br = bldBaseSite.row + 4;
+    tries.sort((a, b) => ((a[0] - bc) ** 2 + (a[1] - br) ** 2) - ((b[0] - bc) ** 2 + (b[1] - br) ** 2));
+    let site = null;
+    if (o.col != null && o.row != null && bldCanPlaceAt('yard_container', o.col, o.row).ok) site = [o.col, o.row];
+    else for (const [c, r] of tries) { if (bldCanPlaceAt('yard_container', c, r).ok) { site = [c, r]; break; } }
+    if (!site) return null;
+    _uAirNext = true;
+    const b = placeBuilding('yard_container', site[0], site[1], 'intact', 'blue');
+    _uAirNext = false;
+    if (!b) return null;
+    if (o.t0 != null) b.airT = Number(o.t0);
+    if (o.dur != null) b.airDur = Number(o.dur);
+    v3SyncAnimLayer();
+    return b;
+  }
 '''
     s = s[:i] + bar + s[j + len("    syncAnimUI();\n  }"):]
 
     # ---------- 11) 状态文案 ----------
     s = cut(s, "  const v3OnlineText = () =>", "  function v3ApplyStatus() {",
-            '''  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.2 · ${BLD_META.types.length} TYPES` : `UNITS v3.2 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR`);
+            '''  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.4 · ${BLD_META.types.length} TYPES` : `UNITS v3.4 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
 ''', "onlineText")
-    s = rep(s, "    if (el) el.textContent = 'SMOOTH v3 · ' + V3_LEVEL;", "    if (el) el.textContent = 'UNITS v3.2 · ' + V3_LEVEL;", 1, "ro-style-js")
+    s = rep(s, "    if (el) el.textContent = 'SMOOTH v3 · ' + V3_LEVEL;", "    if (el) el.textContent = 'UNITS v3.4 · ' + V3_LEVEL;", 1, "ro-style-js")
 
     # ---------- 12) 去掉 yard 的「额外找空地再放一座建造场」包装（新预置已含） ----------
     i = s.find("  /* ---------------- 9b) 盟军建造场（4×4）接入：随基地一起预置 ---------------- */")
@@ -284,7 +337,7 @@ def main():
 
     # ---------- 13) __UNITS API ----------
     s = rep(s, "  window.__ANIM = ANIM_API;\n  window.__V3 = V3_API;", '''  const UNITS_API = {
-    version: '3.2.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    version: '3.4.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
     seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
     containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
     buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),
@@ -292,7 +345,12 @@ def main():
     replay: () => { _uHold = null; _uPlaceSeq = 0; restoreBase(); focusBase(); return BUILDINGS.length; },
     placePair: () => placeContainerPair().map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row })),
     unfoldAll: () => { for (const b of BUILDINGS) if (b.unfoldT == null && ANIM_SEQ[b.type]) window.__UNITS_ON_PLACE__(b); v3SyncAnimLayer(); return true; },
-    clearUnfold: () => { for (const b of BUILDINGS) delete b.unfoldT; rebuildBuildings(); return true; },
+    clearUnfold: () => { for (const b of BUILDINGS) { delete b.unfoldT; delete b.airT; } rebuildBuildings(); v3SyncAnimLayer(); return true; },
+    /* 空投：airdrop({col,row,t0,dur}) → 放一只建造场折叠集装箱走空投路径；airStart(t) 设绝对起飞时刻（配合 hold 定帧）；air() 查状态 */
+    airdrop: (o) => { const b = airdropYard(o); return b ? { uid: b.uid, type: b.type, col: b.col, row: b.row, airT: b.airT, airDur: b.airDur } : null; },
+    airStart: (t) => { for (const b of BUILDINGS) if (b.airT != null) b.airT = Number(t); v3SyncAnimLayer(); return true; },
+    air: () => BUILDINGS.filter((b) => b.airT != null).map((b) => { const el = _uNow() - b.airT; return { uid: b.uid, col: b.col, row: b.row, el, dur: b.airDur || AIR_DUR, landed: b.unfoldT != null }; }),
+    airParams: () => ({ AIR_H, AIR_DUR, AIR_SWAY, AIR_ROT, AIR_COLLAPSE }),
   };
   window.__UNITS = UNITS_API;
   window.__ANIM = ANIM_API;
@@ -328,6 +386,152 @@ def main():
             "      .addScaledVector(CAM_N, BLD_BIAS + 0.0016 + 0.0006 * (b.col + b.row) + Math.max(0, (H - ay) - 48) * BLD_S_PX * 1.34);",
             1, "bias-anim")
 
+    def R(a, b, label):
+        nonlocal s
+        c = s.count(a)
+        assert c == 1, f'[{label}] expect 1 hit, got {c}'
+        s = s.replace(a, b)
+
+    # ---------- 16) v3.4 空投建造场箱：降落伞精灵 + 空投状态（airT）----------
+    #   数据：__PARA_META__ / __PARA_URL__（para_yard.png：体素穹顶伞衣 + 像素吊索）
+    k = s.find('</head>'); assert k > 0
+    s = s[:k] + '<script>window.__PARA_META__ = ' + para_meta + ';</script>\n<script>window.__PARA_URL__ = "' + para_url + '";</script>\n' + s[k:]
+
+    #   (a) 伞层网格（InstancedMesh，容量 4；与建筑精灵同密度 BLD_S_PX，按容器飞行姿态 + 落地收伞逐帧摆位）
+    R('''  scene.add(animMesh);
+  const animLayer = { mesh: animMesh''', '''  scene.add(animMesh);
+  /* ---- 3b) 降落伞层（空投建造场箱）：独立 ShaderMaterial（NoColorSpace 直出，与建筑精灵同管线） ---- */
+  const PARA = window.__PARA_META__ || { w: 1, h: 1, anchor: [0, 0] };
+  const paraTex = new THREE.Texture();
+  const paraImg = new Image();
+  paraImg.onload = () => {
+    paraTex.image = paraImg; paraTex.flipY = true;
+    paraTex.magFilter = THREE.NearestFilter; paraTex.minFilter = THREE.NearestFilter;
+    paraTex.generateMipmaps = false; paraTex.colorSpace = THREE.NoColorSpace;
+    paraTex.needsUpdate = true;
+  };
+  paraImg.src = window.__PARA_URL__ || '';
+  const PARA_VERT = /* glsl */`
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`;
+  const PARA_FRAG = /* glsl */`
+  uniform sampler2D uTex;
+  varying vec2 vUv;
+  void main() {
+    vec4 c = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
+    if (c.a < 0.03) discard;
+    gl_FragColor = c;
+  }
+`;
+  const paraMat = new THREE.ShaderMaterial({
+    uniforms: { uTex: { value: paraTex } }, vertexShader: PARA_VERT, fragmentShader: PARA_FRAG,
+    transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending,
+  });
+  const paraGeo = new THREE.PlaneGeometry(1, 1);
+  const paraMesh = new THREE.InstancedMesh(paraGeo, paraMat, 4);
+  paraMesh.frustumCulled = false; paraMesh.count = 0; paraMesh.renderOrder = 902;
+  scene.add(paraMesh);
+  const _paraA = new THREE.Vector3(), _paraB = new THREE.Vector3(), _paraC = new THREE.Vector3();
+  const animLayer = { mesh: animMesh''', 'para-mesh')
+
+    #   (b) 空投运动学 + 伞盖摆位（airOff / placeParaInstance）：插在 placeAnimInstance 之前
+    R('''  function placeAnimInstance(slot, b, seqName, frame) {''', '''  /* ---- 3c) 空投运动学：集装箱沿 CAM_U 从 AIR_H 高空下落（末段 15% 拉平减速）＋ 左右钟摆摆动 + 摆动倾角 ---- */
+  const AIR_H = 7.6, AIR_DUR = 1.7, AIR_SWAY = 0.5, AIR_ROT = 0.15, AIR_COLLAPSE = 0.6, AIR_CAP = 4;
+  function airOff(b) {
+    const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
+    const k = Math.max(0, Math.min(1, el / dur));
+    const kk = k < 0.85 ? k : 0.85 + 0.15 * (1 - Math.pow(1 - (k - 0.85) / 0.15, 2));   /* 触地前拉平减速 */
+    const w = Math.sin(k * Math.PI * 2) * Math.pow(1 - k, 0.55);                        /* 钟摆：起落两端归零 */
+    return { lift: AIR_H * (1 - kk), sway: AIR_SWAY * w, phi: AIR_ROT * w, k };
+  }
+  /* 伞盖：底部挂点 = 集装箱帧 0 内容顶边中轴（sp.topPx）；飞行中随箱同摆；落地后 c:0→1 伞盖下坠、纵向折扁、被风带向一侧 */
+  function placeParaInstance(slot, b) {
+    const UF = ANIM_SEQ[b.type].unfold, W = UF.frameSize[0], H = UF.frameSize[1];
+    const sp = BLD_SPR[bldSpriteId(b.type, b.state, b.accent)];
+    const ay = (sp && sp.anchor) ? sp.anchor[1] : (H - 32);
+    const tp = (sp && sp.topPx) ? sp.topPx : H * 0.3;
+    const [gx, gy, gz] = bldGroundAnchor(b);
+    const o = airOff(b);
+    const el = _uNow() - b.airT, dur = b.airDur || AIR_DUR;
+    const c = Math.max(0, Math.min(1, (el - dur) / AIR_COLLAPSE));
+    const baseBias = BLD_BIAS + 0.0016 + 0.0006 * (b.col + b.row) + Math.max(0, (H - ay) - 48) * BLD_S_PX * 1.34 + o.lift * 0.06;
+    const cs = Math.cos(o.phi), sn = Math.sin(o.phi);
+    _paraA.copy(CAM_R).multiplyScalar(cs).addScaledVector(CAM_U, sn);
+    _paraB.copy(CAM_U).multiplyScalar(cs).addScaledVector(CAM_R, -sn);
+    _bPos.set(gx, gy, gz)
+      .addScaledVector(CAM_U, (ay - H / 2) * BLD_S_PX)
+      .addScaledVector(CAM_N, baseBias)
+      .addScaledVector(CAM_R, o.sway).addScaledVector(CAM_U, o.lift);
+    _paraC.copy(_bPos).addScaledVector(_paraB, (H / 2 - (ay - tp)) * BLD_S_PX);        /* 挂点（世界坐标） */
+    const PW = PARA.w, PH = PARA.h, PAX = PARA.anchor[0], PAY = PARA.anchor[1];
+    const sy = 1 - 0.95 * c, sx = 1 - 0.40 * c;
+    const phi2 = o.phi + 0.24 * c;
+    const cs2 = Math.cos(phi2), sn2 = Math.sin(phi2);
+    _paraA.copy(CAM_R).multiplyScalar(cs2).addScaledVector(CAM_U, sn2);
+    _paraB.copy(CAM_U).multiplyScalar(cs2).addScaledVector(CAM_R, -sn2);
+    _bPos.copy(_paraC)
+      .addScaledVector(_paraA, (PW / 2 - PAX) * BLD_S_PX * sx)
+      .addScaledVector(_paraB, (PAY - PH / 2) * BLD_S_PX * sy)
+      .addScaledVector(CAM_U, -0.10 * c)
+      .addScaledVector(CAM_R, 0.30 * c)
+      .addScaledVector(CAM_N, 0.004 * (1 - c) - 0.030 * c);                          /* 收伞：落回箱顶堆叠并被箱体前沿遮住 */
+    _bRight.copy(_paraA).multiplyScalar(PW * BLD_S_PX * sx);
+    _bUp.copy(_paraB).multiplyScalar(PH * BLD_S_PX * sy);
+    _m4.makeBasis(_bRight, _bUp, CAM_N);
+    _m4.setPosition(_bPos.x, _bPos.y, _bPos.z);
+    paraMesh.setMatrixAt(slot, _m4);
+  }
+  function placeAnimInstance(slot, b, seqName, frame) {''', 'air-kine')
+
+    #   (c) placeAnimInstance：空投偏移 / 摆角
+    R('''    _bRight.copy(CAM_R).multiplyScalar(W * BLD_S_PX);
+    _bUp.copy(CAM_U).multiplyScalar(H * BLD_S_PX);
+    _m4.makeBasis(_bRight, _bUp, CAM_N);
+    _m4.setPosition(_bPos.x, _bPos.y, _bPos.z);
+    animMesh.setMatrixAt(slot, _m4);
+    const r = A.atlasRect;''', '''    let _arot = 0;
+    if (b.airT != null) {
+      /* 空投中：叠加 沿 CAM_U 的升空高度 + CAM_R 摆动 + 屏幕平面内摆角（基向量旋转），深度随高度前移盖过地面物体 */
+      const ao = airOff(b); _arot = ao.phi;
+      _bPos.addScaledVector(CAM_R, ao.sway).addScaledVector(CAM_U, ao.lift).addScaledVector(CAM_N, ao.lift * 0.06);
+    }
+    if (_arot) {
+      const _cs = Math.cos(_arot), _sn = Math.sin(_arot);
+      _bRight.copy(CAM_R).multiplyScalar(W * BLD_S_PX * _cs).addScaledVector(CAM_U, W * BLD_S_PX * _sn);
+      _bUp.copy(CAM_U).multiplyScalar(H * BLD_S_PX * _cs).addScaledVector(CAM_R, -H * BLD_S_PX * _sn);
+    } else {
+      _bRight.copy(CAM_R).multiplyScalar(W * BLD_S_PX);
+      _bUp.copy(CAM_U).multiplyScalar(H * BLD_S_PX);
+    }
+    _m4.makeBasis(_bRight, _bUp, CAM_N);
+    _m4.setPosition(_bPos.x, _bPos.y, _bPos.z);
+    animMesh.setMatrixAt(slot, _m4);
+    const r = A.atlasRect;''', 'air-quad')
+
+    #   (d) v3SyncAnimLayer：挂伞实例
+    R('''    animFacAttr.needsUpdate = true;
+    return slot;
+  }''', '''    animFacAttr.needsUpdate = true;
+    /* 降落伞：仅空投中的集装箱挂伞（飞行 + 触地收伞 AIR_COLLAPSE 秒） */
+    let pc = 0;
+    for (const b of BUILDINGS) {
+      if (b.airT == null || pc >= AIR_CAP) continue;
+      const el = _uNow() - b.airT;
+      if (el > (b.airDur || AIR_DUR) + AIR_COLLAPSE) continue;
+      placeParaInstance(pc++, b);
+    }
+    paraMesh.count = pc;
+    if (pc > 0) paraMesh.instanceMatrix.needsUpdate = true;
+    return slot;
+  }''', 'para-sync')
+
+    #   (e) 空投按钮强调色
+    k = s.find('</head>'); assert k > 0
+    s = s[:k] + '<style>\n  #ac-air.hot2 { border-color: rgba(94,196,255,.85); color: #d7f0ff; background: rgba(38,110,170,.42); }\n</style>\n' + s[k:]
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 
