@@ -721,6 +721,12 @@ def main():
     s = s.replace('`UNITS v3.4.1 ONLINE · ', '`UNITS v3.5 ONLINE · ')
     s = s.replace("if (el) el.textContent = 'UNITS v3.4.1 · ' + V3_LEVEL;", "if (el) el.textContent = 'UNITS v3.5 · ' + V3_LEVEL;")
     s = s.replace("version: '3.4.1', types: BLD_META.types", "version: '3.5.0', types: BLD_META.types")
+
+    # ---------- 19) v3.6：战争迷雾 / 地图生成器+导入导出 / n 出生点空投 / 集装箱按 D 展开 / 血条 / 开局无打印厂 ----------
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from units_v36_patch import apply_v36
+    s = apply_v36(s, R)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

@@ -415,6 +415,27 @@ python3 assemble_unfold_anim.py printer
 - **交互**：页签点击切换（切离 `build` 页签会自动 `cancelBuildMode()` 取消放置）；鼠标悬停/点击建筑卡时说明框显示 `BLD_TYPES[type].desc`（标题 = `短名 · 英文名`），移开恢复默认提示；MutationObserver 自动给 `createBuildList()` 重建出来的卡片补绑悬停事件。`window.__RA = { tab(), setTab(n), desc() }` 供自检用。
 - **验证**：`shot_units_game.py` 新增断言 —— 3 个页签文案/顺序、`#ra-body` 默认 `build` 且只显示 `#build-grid`(4 项)、点 防御/载具 后只显示对应网格且空态文案含 EMPTY、说明框标题随之切换、悬停建造场卡后说明框含「建造场」及完整描述；截图 `shots/units_game_22_rightbar_ra_layout.png`、`23_ra_tab_defense.png`、`23_ra_tab_vehicle.png`；桌面 + 移动端（390×844）均通过、0 console error。
 
+### 15.5 v3.6 战争迷雾 + 地图生成器 / 导入导出 + 出生点空投 + D 展开 + 血条（2026-12-24）
+实现方式：`tools/units_v36_patch.py`（`apply_v36(s, R)`，在 `tools/build_units_game.py` §19 于写盘前调用），全部为源码级补丁，不改动 v3.2–v3.5 既有段。
+
+- **战争迷雾（三态）**：`FOG.state`（`Uint8Array(256*192)`）0=未探索 / 1=已探索（记忆压暗）/ 2=可见。可见区 = 蓝方（`accent !== 'red'`）建筑的矩形占地 + 圆形半径 `FOG_R`（建造场 7.5 / 打印厂 5 / 建造场箱 5.5 / 打印厂箱 4）。`recompute()` 把失去视野的 2 降为 `min(state,1)`（保留记忆，永不回 0）。着色：地形/物件/建筑静态层/展开动画层/降落伞层的顶点着色器统一加 `attribute float aShade`，片元 `c.rgb * vShade`；`FOG_SHADE = [0.045, 0.40, 1.0]`。小地图叠一张 `256×192` 雾图（未探索 α255 / 已探索 α150 / 可见透明），在建筑标记之后绘制。
+- **血条 overlay**：`<canvas id="hp-canvas">`（`pointer-events:none; z-index:6`，挂在 `#viewport`，随 `animate` 每帧重绘）。建筑 `bw=112/64, bh=6`；集装箱 `bw=42, bh=3`（建筑明显更粗）。颜色 >60% 绿 / >30% 黄 / 其余红；选中加白框。`HP 上限`：建造场 2000 / 打印厂 1200 / 建造场箱 800 / 打印厂箱 600；`damaged` 态同步为 40%。迷雾中（非可见格）与空投中的不绘制。
+- **不再自动展开**：`__UNITS_ON_PLACE__` 里普通放置只 `delete b.unfoldT`；空投触地也不再设 `unfoldT`，只置 `_touch` 并提示「TOUCHDOWN · … 选中后按 D 展开」。选中集装箱后：状态栏追加 `· D 展开`、底部出现浮动按钮 `D · 展开集装箱`（`#unfold-btn`）；按 `D`（或点按钮，或 `window.__UNITS.unfoldNow(uid)`）才开始 40 帧展开动画。展开完成回调 `__V36_ON_UPGRADE__` 重置 HP 并重算迷雾。
+- **地图生成器**：`window.__MAPGEN = { newMap, startGame, importMapJson, exportMapJson, findSpawns, tryUnfold, players, seed }`。
+  - `newMap({players})`：随机 seed（100000–999999）写 `window.__MAP_SEED__`（`makeGridNoise / hash2 / u32` 三个噪声入口混入 seed）→ `generateMap()` → 重建实例/小地图静态底图 → `startGame()`。
+  - 出生点：`findSpawns(n)` 用二维前缀和在「4×4 全可用格（GRASS/DIRT/ROCK/SAND/SNOW、lvl=0、无坡/覆盖/积水），且 6×6 外圈至多 2 格不可用」的候选里，随机起点 + 最远点采样（带抖动）分散全图。`startGame` 在 n 个出生点各空投一只 `yard_container`（i=0 蓝方，其余红方；`airT` 错开 0.4 s），相机 `focusSpawn(spawn0)`（`focusBase` 只取蓝方建筑，避免多出生点时居中到地图中央的迷雾里）。
+  - 导出 JSON（`⬇ 导出`，约 640–760 KB）：
+    ```json
+    {"format":"tactical-grid-map","version":1,"name":"TACTICAL GRID MAP","seed":153594,
+     "cols":256,"rows":192,"players":4,"spawns":[[159,106],[10,10],[11,178],[241,18]],
+     "terrain":{"mat":"<base64 49152 B>","lvl":"…","slope":"…","cover":"…","pond":"…"},
+     "objects":[[col,row,"tree_1",dx,dz,k], …]}
+    ```
+  - 导入（`⬆ 导入` 文件选择器或 `importMapJson(obj)`）：① 含 `terrain.mat` → 完整还原地形/物件/出生点；② 仅 `{seed, players?, spawns?}` → 同 seed 重新生成，最小示例 `{"seed":153594,"players":4}`。缺字段 / base64 长度不符 / 材质越界均抛错，状态栏显示 `IMPORT FAILED · …`。
+- **开局不再预置 3D 打印厂**：`V3_PRESET = [['yard_container', 0, 0]]`；`startGame` 在出生点空投 `yard_container`；`RESET`（`restoreBase`）同样只回空投出生点，所有建筑都靠玩家在 BUILD 面板自建。
+- **控制条新增**：`⟲ 重开` / `+ 放置集装箱` / `✈ 空投建造场箱` / `STATE·INTACT` / `🗺 新地图` / 玩家数下拉（2/3/4/6） / `⬆ 导入` / `⬇ 导出`。
+- **验证**：`python3 tools/shot_units_game.py`（重写为 v3.6 版）断言：初始 2 出生点空投、开局仅 `yard_container`、落地 `unfolding=false`、迷雾计数 48952/0/200、点选→D 展开→`construction_yard` hp 2000、`x` 受损 hp 800、BUILD 面板建打印厂 hp 1200、蓝方箱放置→拆除后出现 60 格「已探索」记忆区、4 人新地图（seed/matSum 变化、4 出生点、蓝+红×3、相机对准玩家出生点）、导出→换图→文件选择器导入后 `matSum/seed/spawns` 完全一致、seed-only 导入 3 人、非法 JSON 抛错、`+ 放置集装箱` 等 4.2 s 仍不自动展开→选中按 D 升级为打印厂、RESET 回 2 只箱；桌面 1440×820 + 移动端 390×844 全部通过、0 console error。截图：`shots/units_game_01_airdrop_2p.png` … `18_mobile.png`（含 `10_hpbar_compare.png` 血条粗细对比）。
+
 ## 16. 产品 130「红色雷暴」聚变电磁突击坦克（苏联风格）`tank_p130_rig`
 
 > 2026-12-24 · 用户指令：「用精灵切片技术做一个坦克动画。概念命名：产品 130『红色雷暴』聚变电磁突击坦克（苏联风格）」。

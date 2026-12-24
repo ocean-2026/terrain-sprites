@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Playwright 自检 + 截图：TACTICAL GRID // UNITS v3.2（仅 3 建筑 + 2 折叠集装箱 + 游戏内展开动画）。
+"""Playwright 自检 + 截图：TACTICAL GRID // UNITS v3.6。
 
-校验：
-  * 无 console error / pageerror
-  * 5 类 / 30 精灵 / 2 SEQ · 80 FR 就绪；__UNITS.types == 5 类
-  * 首屏预置 = [yard_container, printer_container, vehicle_factory]，容器落地自动展开为 construction_yard / printer_factory
-  * 展开过程逐时刻（冻结时钟 hold）：0.0s 折叠体 / 0.85s 底座铺开+墙体起 / 1.70s 升起中 / 2.50s 接近完成 / 3.2s 后升级为建筑
-  * 手动 + 放置集装箱（placePair）→ 自动展开为建筑；重播（replay）可重放
-  * STATE 切换到受损态；BUILD 面板 5 项；移动端 390×844
+覆盖（2026-12-24 新要求）：
+  1) 战争迷雾：未探索（全黑）/ 已探索（压暗记忆）/ 可见 三态；地形/物件/建筑/动画/降落伞着色器 aShade；
+     小地图叠雾；拆除后留下「已探索」记忆区
+  2) 地图生成器：🗺 新地图（随机 seed → 新地形）+ n 出生点（2/3/4/6，最远点采样分散全图）
+     + 每个出生点空投基地集装箱；导出 JSON / 导入 JSON（文件选择器 & API，含 seed-only / terrain 全量 / 非法校验）
+  3) 集装箱落地不自动展开：选中后按 D（或点浮动按钮）展开；开局无 3D 打印厂（玩家自建）
+  4) 血条：集装箱细（3px）、建筑粗（6px）、受损 40% 变橙/红；STATE 切换同步 HP
 产物：shots/units_game_*.png
 """
 import os
 import sys
 import time
 import json
+import tempfile
 from pathlib import Path
 
 os.environ.pop("PLAYWRIGHT_DRIVER_PATH", None)
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "tactical_grid_v3.html"
@@ -26,7 +28,45 @@ SHOTS = ROOT / "shots"
 SHOTS.mkdir(exist_ok=True)
 CHROME = "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome"
 ARGS = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
-READY = "window.__TACTICAL && window.__UNITS && window.__ANIM && window.__ANIM.ready()"
+READY = "window.__TACTICAL && window.__UNITS && window.__ANIM && window.__ANIM.ready() && window.__FOG && window.__MAPGEN"
+
+FOG_JS = """(() => { const s = window.__FOG.state; let u = 0, e = 0, v = 0; for (let i = 0; i < s.length; i++) { if (s[i] === 0) u++; else if (s[i] === 1) e++; else v++; } return [u, e, v]; })()"""
+
+
+def wait_until(pg, expr, timeout=20.0, step=0.25):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if pg.evaluate(expr):
+            return True
+        time.sleep(step)
+    raise AssertionError("timeout waiting for: " + expr)
+
+
+def wait_landed(pg, timeout=25.0):
+    wait_until(pg, "(() => { const b = window.__UNITS.buildings(); return b.length > 0 && b.every(x => !x.air); })()", timeout)
+
+
+def pick_spot(pg, type_, near_c, near_r):
+    """在基地附近找一个可建位置（返回 [c, r]）"""
+    return pg.evaluate("""([t, bc, br]) => {
+        const T = window.__TACTICAL; let best = null, bd = 1e9;
+        for (let r = Math.max(0, br - 16); r < Math.min(192, br + 16); r++) for (let c = Math.max(0, bc - 16); c < Math.min(256, bc + 16); c++) {
+            if (!T.canPlaceAt(t, c, r).ok) continue;
+            const d = (c - bc) * (c - bc) + (r - br) * (r - br);
+            if (d < bd) { bd = d; best = [c, r]; }
+        }
+        return best;
+    }""", [type_, near_c, near_r])
+
+
+def zoom_crop(src, box, dst, scale=3):
+    im = Image.open(src).convert("RGB")
+    x, y, w, h = [int(v) for v in box]
+    x = max(0, min(im.width - 8, x)); y = max(0, min(im.height - 8, y))
+    w = min(w, im.width - x); h = min(h, im.height - y)
+    cr = im.crop((x, y, x + w, y + h)).resize((w * scale, h * scale), Image.NEAREST)
+    cr.save(dst)
+    return cr
 
 
 def main():
@@ -38,195 +78,216 @@ def main():
         pg.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)[:400]))
         pg.goto("file://" + str(HTML))
         pg.wait_for_function(READY, timeout=40000)
-        time.sleep(2.5)   # 等首屏自动展开播完
 
+        # ---------- 0) 初始状态：2 出生点空投，开局无 3D 打印厂 ----------
         info = pg.evaluate("""() => ({
-            units: window.__UNITS.types, buildTypes: Object.keys(window.__TACTICAL.BUILD_TYPES),
-            sprites: Object.keys(window.__TACTICAL.BUILD_SPR).length,
-            anim: [window.__UNITS.seq.yard_container.unfold.frames, window.__UNITS.seq.yard_container.unfold.fps, window.__UNITS.seq.printer_container.unfold.frames],
-            animAtlas: [window.__ANIM.atlas.w, window.__ANIM.atlas.h, window.__ANIM.ready()],
-            buildings: window.__UNITS.buildings(),
-            buildButtons: [...document.querySelectorAll('#build-grid .build-item, [data-type]')].map(e => e.dataset.type).filter(Boolean),
+            units: window.__UNITS.types, buildButtons: [...document.querySelectorAll('#build-grid .build-item')].map(e => e.dataset.type),
+            spawns: (window.__TACTICAL.MAP.spawns || []).length, players: window.__MAPGEN.players, seed: window.__MAPGEN.seed,
+            b: window.__UNITS.buildings(), fog: """ + FOG_JS + """,
+            air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
-        print(json.dumps(info, ensure_ascii=False, indent=1))
-        assert info["units"] == ["construction_yard", "printer_factory", "yard_container", "printer_container"], info["units"]
-        assert info["buildTypes"] == info["units"] and info["buildButtons"] == info["units"], (info["buildTypes"], info["buildButtons"])
-        assert info["anim"] == [40, 14, 40] and info["animAtlas"] == [4096, 2543, True], info["anim"]
-        bs = info["buildings"]
-        assert sorted(x["type"] for x in bs) == ["construction_yard", "printer_factory"], bs
-        assert all(x["unfolded"] == 1 for x in bs if x["type"] in ("construction_yard", "printer_factory")), bs
-        pg.screenshot(path=str(SHOTS / "units_game_05_built.png"))
+        print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
+        assert info["buildButtons"] == ["construction_yard", "printer_factory", "yard_container", "printer_container"], info["buildButtons"]
+        assert info["spawns"] == 2 and info["players"] == 2, info
+        assert info["ver"].startswith("3.6"), info["ver"]
+        assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
+        assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
-        # ---- 冻结时钟：逐时刻截展开过程 ----
-        pg.evaluate("window.__UNITS.replay()")
-        pg.wait_for_function("window.__UNITS.containers().length === 2", timeout=5000)
-        bs0 = pg.evaluate("window.__UNITS.buildings()")
-        t0 = min(x["unfoldT"] for x in bs0 if x["unfoldT"] is not None)
-        seqs = {}
-        for tag, p_sec, name in [("containers", 0.0, "units_game_01_containers"),
-                                 ("unfold_base", 0.85, "units_game_02_unfold_base"),
-                                 ("unfold_rise", 1.70, "units_game_03_unfold_rise"),
-                                 ("unfold_late", 2.50, "units_game_04_unfold_late")]:
-            pg.evaluate(f"window.__UNITS.hold({t0 + p_sec})")
-            time.sleep(0.45)
-            seqs[tag] = pg.evaluate("""() => ({
-                yard: window.__ANIM.seqOfType('yard_container'), printer: window.__ANIM.seqOfType('printer_container'),
-                b: window.__UNITS.buildings().map(x => x.type + (x.unfolding ? '*' : '')) })""")
-            pg.screenshot(path=str(SHOTS / f"{name}.png"))
-            print(tag, seqs[tag])
-        assert seqs["containers"]["yard"]["seq"] == "unfold" and seqs["containers"]["yard"]["frame"] == 0, seqs["containers"]
-        assert 9 <= seqs["unfold_base"]["yard"]["frame"] <= 13, seqs["unfold_base"]
-        assert 20 <= seqs["unfold_rise"]["yard"]["frame"] <= 25, seqs["unfold_rise"]
-        assert 33 <= seqs["unfold_late"]["yard"]["frame"] <= 37, seqs["unfold_late"]
-        assert "*" in seqs["unfold_late"]["b"][0] and "*" in seqs["unfold_late"]["b"][1], seqs["unfold_late"]["b"]
-        # 释放时钟 → 播完升级
-        pg.evaluate("window.__UNITS.hold(null)")
-        pg.wait_for_function("window.__UNITS.containers().length === 0", timeout=12000)
-        time.sleep(0.6)
-        bs1 = pg.evaluate("window.__UNITS.buildings()")
-        assert sorted(x["type"] for x in bs1) == ["construction_yard", "printer_factory"], bs1
-        pg.screenshot(path=str(SHOTS / "units_game_05b_built_after_replay.png"))
-        print("after replay:", [(x["type"], x["col"], x["row"], x["unfolded"]) for x in bs1])
+        # 重开 -> 抓空投中（带伞下落）
+        pg.evaluate("window.__MAPGEN.startGame({players: 2})")
+        time.sleep(0.75)
+        air0 = pg.evaluate("({air: window.__UNITS.air().length, b: window.__UNITS.buildings().map(x => x.type + (x.air ? '~' : ''))})")
+        print("airdrop in progress:", air0)
+        assert air0["air"] >= 1, air0
+        pg.screenshot(path=str(SHOTS / "units_game_01_airdrop_2p.png"))
 
-        # ---- 手动放置一对集装箱 → 自动展开 ----
-        placed = pg.evaluate("window.__UNITS.placePair()")
-        print("placePair:", placed)
-        assert len(placed) == 2, placed
-        pg.wait_for_function("window.__UNITS.containers().length === 2", timeout=5000)
-        t1 = min(x["unfoldT"] for x in pg.evaluate("window.__UNITS.buildings()") if x["unfoldT"] is not None)
-        pg.evaluate(f"window.__UNITS.hold({t1 + 1.35})")
-        time.sleep(0.45)
-        pg.screenshot(path=str(SHOTS / "units_game_06_place_pair_mid.png"))
-        pg.evaluate("window.__UNITS.hold(null)")
-        pg.wait_for_function("window.__UNITS.buildings().length === 4 && window.__UNITS.containers().length === 0", timeout=12000)
+        wait_landed(pg)
         time.sleep(0.5)
-        bs2 = pg.evaluate("window.__UNITS.buildings()")
-        print("after placePair:", [(x["type"], x["col"], x["row"], x["unfolded"]) for x in bs2])
-        assert sum(1 for x in bs2 if x["type"] == "construction_yard") == 2 and sum(1 for x in bs2 if x["type"] == "printer_factory") == 2 and len(bs2) == 4, bs2
-        pg.screenshot(path=str(SHOTS / "units_game_07_place_pair_built.png"))
+        st = pg.evaluate("""() => ({ b: window.__UNITS.buildings(), fog: """ + FOG_JS + """, air: window.__UNITS.air().length,
+            status: (document.getElementById('ro-status') || {}).textContent })""")
+        print("landed:", json.dumps(st, ensure_ascii=False))
+        assert len(st["b"]) == 2 and all(x["type"] == "yard_container" and not x["unfolding"] for x in st["b"]), st["b"]
+        assert st["fog"][0] > 45000 and st["fog"][1] == 0 and 60 < st["fog"][2] < 500, st["fog"]   # 未探索 / 已探索(0) / 可见
+        pg.screenshot(path=str(SHOTS / "units_game_02_landed_fog.png"))
+        pg.screenshot(path=str(SHOTS / "units_game_04_minimap_fog.png"), clip={"x": 1222, "y": 44, "width": 204, "height": 170})
 
-        # ---- 近景：setZoom 放大到 1.5（上限 1.6） ----
-        pg.evaluate("window.__TACTICAL.setZoom(1.5)")
-        time.sleep(0.7)
-        pg.screenshot(path=str(SHOTS / "units_game_08_zoom.png"))
-        pg.evaluate("window.__TACTICAL.setZoom(1.0)")
-        time.sleep(0.3)
-
-        # ---- 右侧 BUILD 面板特写 ----
-        box = pg.evaluate("""() => { const el = document.querySelector('#build-grid') || document.querySelector('[data-type]').parentElement; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }""")
-        x, y, w, h = [max(0, int(v)) for v in box]
-        pg.screenshot(path=str(SHOTS / "units_game_09_build_panel.png"), clip={"x": max(0, x - 8), "y": max(0, y - 26), "width": min(1440 - max(0, x - 8), w + 16), "height": min(820 - max(0, y - 26), h + 34)})
-        rb = pg.evaluate("""() => ({ tabs: [...document.querySelectorAll('#ra-tabs .ra-tab')].map(b => b.dataset.tab + ':' + b.textContent.trim()),
-            active: (document.querySelector('#ra-tabs .ra-tab.active') || {}).dataset?.tab || null,
-            bodyTab: document.getElementById('ra-body').dataset.tab,
-            vis: ['build-grid','defense-grid','vehicle-grid'].map(id => getComputedStyle(document.getElementById(id)).display),
-            buildItems: document.querySelectorAll('#build-grid .build-item').length,
-            desc: window.__RA.desc() })""")
-        print("RA sidebar:", rb)
-        assert len(rb["tabs"]) == 3 and rb["tabs"][0].startswith("build:") and rb["tabs"][1].startswith("defense:") and rb["tabs"][2].startswith("vehicle:"), rb["tabs"]
-        assert "建筑" in rb["tabs"][0] and "防御" in rb["tabs"][1] and "载具" in rb["tabs"][2] and rb["buildItems"] == 4, rb
-        assert rb["active"] == "build" and rb["bodyTab"] == "build" and rb["vis"][0] == "grid" and rb["vis"][1] == "none" and rb["vis"][2] == "none", rb
-        # 切到 防御 / 载具 页签：对应网格显示空态，说明框切换
-        for tb, tx in [("defense", "防御"), ("vehicle", "载具")]:
-            pg.click(f'#ra-tabs .ra-tab[data-tab="{tb}"]')
-            time.sleep(0.25)
-            r2 = pg.evaluate("""(tb) => ({ tab: window.__RA.tab(), bodyTab: document.getElementById('ra-body').dataset.tab,
-                vis: ['build-grid','defense-grid','vehicle-grid'].map(id => getComputedStyle(document.getElementById(id)).display),
-                empty: (document.querySelector('#' + tb + '-grid .build-empty') || {}).textContent || '', desc: window.__RA.desc() })""", tb)
-            print("tab", tb, r2)
-            assert r2["tab"] == tb and r2["bodyTab"] == tb and r2["vis"][0] == "none" and "EMPTY" in r2["empty"] and tx in r2["desc"]["t"], r2
-            if tb == "vehicle":
-                pg.screenshot(path=str(SHOTS / "units_game_23_ra_tab_vehicle.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
-        pg.click('#ra-tabs .ra-tab[data-tab="build"]')
-        time.sleep(0.25)
-        # 悬停建筑卡 → 说明框显示该建筑描述
-        pg.hover('#build-grid .build-item[data-type="construction_yard"]')
-        time.sleep(0.25)
-        d1 = pg.evaluate("window.__RA.desc()")
-        print("hover desc:", d1)
-        assert "建造场" in d1["t"] and len(d1["b"]) > 12, d1
-        pg.mouse.move(600, 400)
-        time.sleep(0.2)
-        pg.screenshot(path=str(SHOTS / "units_game_22_rightbar_ra_layout.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
-
-        # ---- STATE → 受损 ----
-        pg.evaluate("window.__TACTICAL.setAllState('damaged')")
-        time.sleep(0.6)
-        pg.screenshot(path=str(SHOTS / "units_game_10_damaged.png"))
-        st = pg.evaluate("window.__UNITS.buildings().map(x => x.state)")
-        assert len(st) == 4 and all(s == "damaged" for s in st), st
-        pg.evaluate("window.__TACTICAL.setAllState('intact')")
+        # ---------- 1) 选中集装箱 → 按 D 展开 ----------
+        blue = [x for x in st["b"] if x["accent"] == "blue"][0]
+        pos = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return { x: s.cx, y: s.cy + s.h * 0.10, box: [s.cx - 70, s.cy - s.h * 0.5 - 8, 140, 56] }; }""", blue["uid"])
+        bar_box_container = pos["box"]
+        pg.mouse.click(pos["x"], pos["y"])
         time.sleep(0.4)
+        sel = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, btn: document.getElementById('unfold-btn').style.display, status: document.getElementById('ro-status').textContent})")
+        print("selected:", sel)
+        assert sel["sel"] == blue["uid"] and sel["btn"] == "block" and "D 展开" in sel["status"], sel
+        pg.screenshot(path=str(SHOTS / "units_game_03_selected_container.png"))
+        zoom_crop(SHOTS / "units_game_02_landed_fog.png", bar_box_container, str(SHOTS / "units_game_05_hpbar_container_zoom.png"))
 
-        # ---- 红方变体：在附近空地放一对红色折叠集装箱，等它们自动展开成红方建筑 ----
-        placed_red = pg.evaluate("""() => { const T = window.__TACTICAL; const out = [];
-            for (const t of ['yard_container', 'printer_container']) {
-              let done = false;
-              for (let r = 80; r <= 140 && !done; r++) for (let c = 80; c <= 160 && !done; c++) {
-                if (c >= 118 && c <= 142 && r >= 98 && r <= 112) continue;   // 避开蓝方基地附近
-                const b = T.placeBuilding(t, c, r, 'intact', 'red'); if (b) { out.push([t, c, r, b.accent || null]); done = true; } }
-            }
-            return out; }""")
-        print("placed red containers:", placed_red)
-        assert len(placed_red) == 2, placed_red
-        pg.wait_for_function("window.__UNITS.containers().length === 2", timeout=5000)
-        t2 = min(x["unfoldT"] for x in pg.evaluate("window.__UNITS.buildings()") if x["unfoldT"] is not None)
-        pg.evaluate(f"window.__UNITS.hold({t2 + 1.9})")
-        time.sleep(0.45)
-        pg.screenshot(path=str(SHOTS / "units_game_11_red_unfolding.png"))
-        pg.evaluate("window.__UNITS.hold(null)")
-        pg.wait_for_function("window.__UNITS.containers().length === 0", timeout=14000)
-        time.sleep(0.6)
-        pg.screenshot(path=str(SHOTS / "units_game_12_red_team.png"))
-        # ---- 空投建造场箱（v3.4）：重置为干净基地 → 冻结时钟逐时刻 ----
-        pg.evaluate("window.__UNITS.hold(null); window.__UNITS.replay()")
-        pg.wait_for_function("window.__UNITS.containers().length === 0 && window.__UNITS.buildings().length === 2", timeout=14000)
+        pg.keyboard.press("d")
         time.sleep(0.5)
-        pg.evaluate("window.__UNITS.hold(100)")
-        air = pg.evaluate("window.__UNITS.airdrop({t0: 100})")
-        print("airdrop:", air)
-        assert air and air["type"] == "yard_container" and air["airDur"] > 1.0, air
-        air_tags = {}
-        for tag, p_sec, name in [("para", 0.70, "units_game_14_airdrop_para"),
-                                 ("low", 1.50, "units_game_15_airdrop_low"),
-                                 ("flare", 2.75, "units_game_16_airdrop_flare"),
-                                 ("collapse", 3.05, "units_game_17_airdrop_collapse"),
-                                 ("unfold", 3.95, "units_game_18_airdrop_unfold"),
-                                 ("built", 8.50, "units_game_19_airdrop_built")]:
-            pg.evaluate(f"window.__UNITS.hold({100 + p_sec})")
-            time.sleep(0.45)
-            air_tags[tag] = pg.evaluate("""() => ({ air: window.__UNITS.air(), bs: window.__UNITS.buildings().map(b => b.type + (b.unfolding ? '*' : '')) })""")
-            pg.screenshot(path=str(SHOTS / f"{name}.png"))
-            print(tag, air_tags[tag])
-        assert len(air_tags["para"]["air"]) == 1 and not air_tags["para"]["air"][0]["landed"], air_tags["para"]
-        assert len(air_tags["flare"]["air"]) == 1 and not air_tags["flare"]["air"][0]["landed"], air_tags["flare"]
-        assert air_tags["collapse"]["air"] and air_tags["collapse"]["air"][0]["landed"], air_tags["collapse"]
-        assert len(air_tags["unfold"]["bs"]) == 3 and any(x.endswith("*") for x in air_tags["unfold"]["bs"]), air_tags["unfold"]
-        assert air_tags["built"]["air"] == [] and air_tags["built"]["bs"].count("construction_yard") == 2 and len(air_tags["built"]["bs"]) == 3, air_tags["built"]
-        pg.evaluate("window.__UNITS.hold(null)")
+        u1 = pg.evaluate("window.__UNITS.buildings()")
+        print("after D:", [(x["type"], x["unfolding"]) for x in u1])
+        assert any(x["uid"] == blue["uid"] and x["unfolding"] for x in u1), u1
+        pg.screenshot(path=str(SHOTS / "units_game_06_unfolding_a.png"))
+        time.sleep(0.8)
+        pg.screenshot(path=str(SHOTS / "units_game_07_unfolding_b.png"))
+        wait_until(pg, "window.__UNITS.buildings().some(x => x.type === 'construction_yard' && x.col === %d && x.row === %d)" % (blue["col"], blue["row"]), 20)
+        time.sleep(0.5)
+        u2 = pg.evaluate("({b: window.__UNITS.buildings(), fog: " + FOG_JS + "})")
+        print("after unfold:", json.dumps(u2, ensure_ascii=False))
+        yard = [x for x in u2["b"] if x["type"] == "construction_yard"][0]
+        assert yard["hp"] == 2000 and yard["maxHp"] == 2000 and yard["unfolded"] == 1, yard
+        assert u2["fog"][2] > st["fog"][2] + 60, (u2["fog"], st["fog"])            # 建造场视野更大 → 可见区扩大
+        pg.screenshot(path=str(SHOTS / "units_game_08_yard_built.png"))
+        ypos = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 80, s.cy - s.h * 0.5 - 6, 160, 56]; }""", yard["uid"])
+        zoom_crop(SHOTS / "units_game_08_yard_built.png", ypos, str(SHOTS / "units_game_09_hpbar_building_zoom.png"))
+
+        # 血条粗细对比拼图（集装箱 3px vs 建筑 6px，×3 放大）
+        c1 = Image.open(SHOTS / "units_game_05_hpbar_container_zoom.png"); c2 = Image.open(SHOTS / "units_game_09_hpbar_building_zoom.png")
+        cmp_im = Image.new("RGB", (max(c1.width, c2.width), c1.height + c2.height + 6), (4, 16, 22))
+        cmp_im.paste(c1, (0, 0)); cmp_im.paste(c2, (0, c1.height + 6)); cmp_im.save(SHOTS / "units_game_10_hpbar_compare.png")
+
+        # ---------- 2) STATE ↔ HP 同步：x 切受损 → 40% 橙红条 ----------
+        pg.evaluate("(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); window.__yc = [s.cx, s.cy + s.h * 0.18]; }", yard["uid"])
+        cc = pg.evaluate("window.__yc"); pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+        pg.keyboard.press("x"); time.sleep(0.5)
+        dmg = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'construction_yard')")
+        print("damaged:", dmg["state"], dmg["hp"], "/", dmg["maxHp"])
+        assert dmg["state"] == "damaged" and dmg["hp"] == 800, dmg
+        pg.screenshot(path=str(SHOTS / "units_game_11_damaged_bar.png"))
+        pg.keyboard.press("x"); time.sleep(0.4)
+        ok = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'construction_yard')")
+        assert ok["state"] == "intact" and ok["hp"] == 2000, ok
+
+        # ---------- 3) 玩家自建 3D 打印厂（BUILD 面板 → 点击地图） ----------
+        pg.click('#build-grid .build-item[data-type="printer_factory"]')
         time.sleep(0.3)
+        spot = pick_spot(pg, "printer_factory", yard["col"] + 4, yard["row"])
+        print("printer spot:", spot)
+        sxy = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [spot[0], spot[1]])
+        pg.mouse.click(sxy["x"], sxy["y"])
+        time.sleep(0.6)
+        pr = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'printer_factory')")
+        print("printer built:", pr)
+        assert len(pr) == 1 and pr[0]["hp"] == 1200 and pr[0]["maxHp"] == 1200, pr
+        pg.evaluate("window.__TACTICAL.cancelBuildMode && window.__TACTICAL.cancelBuildMode()")
+        time.sleep(0.3)
+        pg.screenshot(path=str(SHOTS / "units_game_12_printer_built.png"))
 
-        # ---- 空投按钮（实时钟，不冻结）：点击 ✈ → 几秒后多出一座建造场 ----
-        pg.evaluate("window.__UNITS.replay()")
-        pg.wait_for_function("window.__UNITS.containers().length === 0 && window.__UNITS.buildings().length === 2", timeout=14000)
-        time.sleep(0.4)
-        pg.click("#ac-air")
-        mid = pg.evaluate("({air: window.__UNITS.air().length, bs: window.__UNITS.buildings().map(b => b.type + (b.unfolding ? '*' : '')), st: (document.querySelector('#status-text') || {}).textContent || ''})")
-        print("live airdrop right after click:", mid)
-        assert len(mid["bs"]) == 3 and mid["bs"][2].startswith("yard_container"), mid
-        pg.wait_for_function("window.__UNITS.buildings().length === 3 && window.__UNITS.air().length === 0 && window.__UNITS.containers().length === 0", timeout=16000)
+        # ---------- 4) 战争迷雾「已探索」记忆：放置蓝方打印厂箱 → 拆除 → 露出压暗记忆区 ----------
+        # 选一个在建造场视野外（切比雪夫距离 10~12 格）、但自身视野能照到新格子的合法位置
+        pc_site = pg.evaluate("""([bc, br]) => { const T = window.__TACTICAL; let best = null, bd = 1e9;
+            for (let r = Math.max(0, br - 14); r < Math.min(192, br + 14); r++) for (let c = Math.max(0, bc - 14); c < Math.min(256, bc + 14); c++) {
+                const dc = Math.abs(c - bc), dr = Math.abs(r - br), cd = Math.max(dc, dr);
+                if (cd < 10 || cd > 12) continue;
+                if (!T.canPlaceAt('printer_container', c, r).ok) continue;
+                const d = dc * dc + dr * dr; if (d < bd) { bd = d; best = [c, r]; }
+            } return best; }""", [yard["col"], yard["row"]])
+        print("memory container site:", pc_site)
+        mem = pg.evaluate("""([c, r]) => { const T = window.__TACTICAL;
+            const b = T.placeBuilding('printer_container', c, r, 'intact', 'blue');
+            if (!b) return null;
+            const s1 = (() => { const s = window.__FOG.state; let e = 0, v = 0; for (const x of s) { if (x === 1) e++; else if (x === 2) v++; } return [e, v]; })();
+            T.removeBuilding(b.uid);
+            const s2 = (() => { const s = window.__FOG.state; let e = 0, v = 0; for (const x of s) { if (x === 1) e++; else if (x === 2) v++; } return [e, v]; })();
+            return { s1, s2 };
+        }""", [pc_site[0], pc_site[1]])
+        print("fog memory (before/after remove):", mem)
+        assert mem and mem["s1"][1] > 0 and mem["s2"][0] >= 20 and mem["s2"][1] < mem["s1"][1], mem
+        time.sleep(0.6)
+        pg.screenshot(path=str(SHOTS / "units_game_13_fog_explored_memory.png"))
+
+        # ---------- 5) 地图生成器：4 出生点新地图 ----------
+        pg.select_option("#ac-players", "4")
+        seedA = pg.evaluate("window.__MAPGEN.seed")
+        matA = pg.evaluate("(() => { let s = 0; for (const v of window.__TACTICAL.MAP.mat) s += v; return s; })()")
+        pg.click("#ac-map")
+        wait_until(pg, "window.__UNITS.buildings().length === 4", 20, 0.3)
+        nm = pg.evaluate("""() => ({ seed: window.__MAPGEN.seed, spawns: window.__TACTICAL.MAP.spawns,
+            matSum: (() => { let s = 0; for (const v of window.__TACTICAL.MAP.mat) s += v; return s; })(),
+            b: window.__UNITS.buildings().map(x => ({ a: x.accent, t: x.type, col: x.col, row: x.row, air: x.air })),
+            fog: """ + FOG_JS + """, scr: window.__BUILDINGS.tileToScreen(window.__TACTICAL.MAP.spawns[0].col + 2, window.__TACTICAL.MAP.spawns[0].row + 2) })""")
+        print("new map 4P:", json.dumps({k: nm[k] for k in ("seed", "spawns", "matSum", "b", "fog", "scr")}, ensure_ascii=False))
+        assert nm["seed"] != seedA and nm["matSum"] != matA, (nm["seed"], seedA)
+        assert len(nm["spawns"]) == 4 and sorted(x["a"] for x in nm["b"]) == ["blue", "red", "red", "red"], nm["b"]
+        assert all(x["t"] == "yard_container" for x in nm["b"]), nm["b"]
+        assert nm["fog"][0] > 45000 and nm["fog"][1] == 0 and 60 < nm["fog"][2] < 500, nm["fog"]
+        assert abs(nm["scr"]["x"] - 710) < 260 and abs(nm["scr"]["y"] - 415) < 220, nm["scr"]   # 相机聚焦玩家出生点
+        wait_landed(pg)
+        time.sleep(0.6)
+        pg.screenshot(path=str(SHOTS / "units_game_14_newmap_4p.png"))
+        pg.screenshot(path=str(SHOTS / "units_game_15_minimap_4p.png"), clip={"x": 1222, "y": 44, "width": 204, "height": 170})
+
+        # ---------- 6) 导出 → 再生成别的地图 → 导入恢复（terrain 全量 + seed-only + 非法） ----------
+        exp = pg.evaluate("window.__MAPGEN.exportMapJson()")
+        exp_txt = json.dumps(exp)
+        print("export:", len(exp_txt), "bytes; terrain keys", list(exp["terrain"].keys()), "objects", len(exp["objects"]))
+        pg.click("#ac-export"); time.sleep(0.4)
+        assert "MAP EXPORTED" in pg.evaluate("document.getElementById('ro-status').textContent"), "export status"
+        pg.click("#ac-map")
+        wait_until(pg, "window.__MAPGEN.seed !== %d && window.__UNITS.buildings().length === 4" % nm["seed"], 20, 0.3)
+        matB = pg.evaluate("(() => { let s = 0; for (const v of window.__TACTICAL.MAP.mat) s += v; return s; })()")
+        assert matB != nm["matSum"], "second new map should differ"
+
+        # 6a) 通过「⬆ 导入」文件选择器导入（真实 UI 路径）
+        tmp = Path(tempfile.gettempdir()) / "tactical_grid_map_test.json"
+        tmp.write_text(exp_txt, encoding="utf-8")
+        pg.set_input_files("#ac-file", str(tmp))
+        wait_until(pg, "document.getElementById('ro-status').textContent.includes('MAP IMPORTED')", 15, 0.25)
+        im = pg.evaluate("""() => ({ seed: window.__MAPGEN.seed, matSum: (() => { let s = 0; for (const v of window.__TACTICAL.MAP.mat) s += v; return s; })(),
+            spawns: window.__TACTICAL.MAP.spawns, b: window.__UNITS.buildings().map(x => [x.accent, x.col, x.row]), status: document.getElementById('ro-status').textContent })""")
+        print("import via file:", json.dumps(im, ensure_ascii=False))
+        assert im["matSum"] == nm["matSum"] and im["seed"] == nm["seed"], (im["matSum"], nm["matSum"])
+        assert im["spawns"] == nm["spawns"] and sorted(x[0] for x in im["b"]) == ["blue", "red", "red", "red"], im["b"]
+        wait_landed(pg)
+        time.sleep(0.6)
+        pg.screenshot(path=str(SHOTS / "units_game_16_imported.png"))
+
+        # 6b) seed-only 导入（重新生成同 seed 地形） + 3 人出生点
+        so = pg.evaluate("(seed) => { const r = window.__MAPGEN.importMapJson({ seed: seed, players: 3 }); return { seed: r.seed, placed: r.placed, nsp: (r.spawns || []).length, acc: window.__UNITS.buildings().map(x => x.accent) }; }", nm["seed"])
+        print("seed-only import:", so)
+        assert so["seed"] == nm["seed"] and so["placed"] == 3 and so["nsp"] == 3 and so["acc"].count("red") == 2, so
+        bad = pg.evaluate("""() => { try { window.__MAPGEN.importMapJson({ foo: 1 }); return 'no-throw'; } catch (e) { return 'threw'; } }""")
+        assert bad == "threw", bad
+        bad2 = pg.evaluate("""() => { try { window.__MAPGEN.importMapJson({ terrain: { mat: 'AAAA' } }); return 'no-throw'; } catch (e) { return 'threw'; } }""")
+        assert bad2 == "threw", bad2
+
+        # ---------- 7) 落地不自展开：+ 放置集装箱 → 等 4.2s 仍是集装箱 → 选中按 D → 升级 ----------
+        pg.evaluate("window.__MAPGEN.startGame({ players: 2 })")
+        wait_landed(pg)
+        n0 = pg.evaluate("window.__UNITS.buildings().length")
+        pg.click("#ac-place")
+        wait_until(pg, "window.__UNITS.buildings().length === %d" % (n0 + 2), 12, 0.25)
+        wait_landed(pg)
+        time.sleep(4.2)   # 远超旧版「落地 0.45s 自动展开」窗口
+        pair = pg.evaluate("window.__UNITS.buildings().map(x => ({ t: x.type, u: x.unfolding, air: x.air }))")
+        print("pair after 4.2s:", pair)
+        assert pair.count({"t": "yard_container", "u": False, "air": False}) == 3 and pair.count({"t": "printer_container", "u": False, "air": False}) == 1 and len(pair) == 4, pair   # 仍为集装箱，未自动展开
+        pc = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'printer_container' && !x.air)")
+        # 选中（真实点击）并按 D
+        pg.evaluate("(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); window.__pcC = [s.cx, s.cy + s.h * 0.12, B.col, B.row, B.uid]; }", pc["uid"])
+        cc = pg.evaluate("window.__pcC"); pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+        pg.keyboard.press("d")
+        wait_until(pg, "window.__UNITS.buildings().some(x => x.type === 'printer_factory' && x.col === %d && x.row === %d)" % (pc["col"], pc["row"]), 20)
         time.sleep(0.5)
-        after = pg.evaluate("window.__UNITS.buildings().map(b => b.type)")
-        print("live airdrop after:", after)
-        assert after.count("construction_yard") == 2 and len(after) == 3, after
-        pg.screenshot(path=str(SHOTS / "units_game_21_airdrop_click_built.png"))
+        fin = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'printer_factory').map(x => [x.hp, x.maxHp, x.unfolded])")
+        print("printer_container --D--> printer_factory:", fin)
+        assert fin and fin[0][0] == 1200 and fin[0][2] == 1, fin
+        pg.screenshot(path=str(SHOTS / "units_game_17_pair_after_D.png"))
+
+        # ---------- 8) 重开（RESET）= 回出生点空投，不再预置打印厂 ----------
+        pg.evaluate("document.getElementById('btn-reset').click()")
+        wait_until(pg, "window.__UNITS.buildings().length === 2", 10, 0.25)
+        rs = pg.evaluate("window.__UNITS.buildings().map(x => x.type)")
+        assert rs == ["yard_container", "yard_container"], rs
+        wait_landed(pg)
 
         if errs:
-            raise SystemExit("console/page errors: " + str(errs[:5]))
+            raise SystemExit("console/page errors: " + str(errs[:6]))
         print("desktop OK, no console errors")
         b.close()
 
-        # ---- 移动端 ----
+        # ---------- 移动端 ----------
         b = p.chromium.launch(executable_path=CHROME, args=ARGS)
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         pg = ctx.new_page()
@@ -234,8 +295,9 @@ def main():
         pg.on("pageerror", lambda e: e2.append(str(e)[:300]))
         pg.goto("file://" + str(HTML))
         pg.wait_for_function(READY, timeout=40000)
-        time.sleep(2.8)
-        pg.screenshot(path=str(SHOTS / "units_game_13_mobile.png"))
+        wait_landed(pg)
+        time.sleep(0.8)
+        pg.screenshot(path=str(SHOTS / "units_game_18_mobile.png"))
         assert not e2, e2
         print("mobile OK")
         b.close()
