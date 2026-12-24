@@ -39,7 +39,12 @@ def load_rig(rig_path: Path) -> dict:
             ev = A._decode_strip_vol(rig_dir / p["emissive"], w, l, h)[..., 3] > 127
         else:
             ev = np.zeros((h, l, w), dtype=bool)
-        vols[p["name"]] = {"occ": occ, "rgb": rgb, "norm": nv, "mat": mv, "emi": ev}
+        # 阵营色掩码（team strip：0=非阵营色 1=BL 2=BL_L 3=BL_D；见 team_color.py）
+        if p.get("team") and (rig_dir / p["team"]).exists():
+            tv = A._decode_strip_vol(rig_dir / p["team"], w, l, h)[..., 0].astype(np.uint8)
+        else:
+            tv = np.zeros((h, l, w), dtype=np.uint8)
+        vols[p["name"]] = {"occ": occ, "rgb": rgb, "norm": nv, "mat": mv, "emi": ev, "team": tv}
     return {"bounds": rig["bounds"], "center": np.asarray(rig["center"], dtype=np.float64), "parts": rig["parts"], "vols": vols}
 
 

@@ -59,6 +59,19 @@ ASSETS = [
          name="Vehicle Assembly Plant", nameZh="载具装配厂", short="装配厂", category="production", kindTag="std",
          tags=["production", "vehicle-factory", "2x2", "rig-v1"],
          desc="盟军载具装配厂：拱顶厂房 + 卷帘出车大门 + 顶部行车吊机 + 装配轨道，2×2 格；下线 / 卷出动画见载具装配厂动画页。"),
+    # ---- v3.7 全新三座能源建筑（2026-12-24，全新 rig，不复用旧聚变/反物质资产）----
+    dict(type="fusion_plant", kind="rig", rig="fusion_plant_rig", cells=4,
+         name="Nuclear Fusion Power Plant", nameZh="核聚变发电站", short="聚变电站", category="power", kindTag="std",
+         tags=["power", "fusion", "4x4", "rig-v3.7"],
+         desc="核聚变发电站（4×4）：环形托架 + D 截面真空室（一侧剖开展示等离子体环带）+ 8 组 D 形超导线圈 + 中央低温恒温柱与检修平台 + 3 组散热翅片塔 + 双曲线冷却塔 + 变压器列 / 铜母线桥 / 低温冷却液罐；裙边与环壳腰部留阵营蓝带（red/placeholder 变体自动换色）。"),
+    dict(type="confinement_ring", kind="rig", rig="confinement_ring_rig", cells=2,
+         name="Confinement Ring Device", nameZh="约束环装置", short="约束环", category="power", kindTag="std",
+         tags=["power", "confinement", "2x2", "rig-v3.7"],
+         desc="约束环装置（2×2）：四根立柱托起环形真空室（铜绕组 + 青色状态条）+ 中央约束磁通芯与上下磁镜极靴 + 顶部信标 + 液氦杜瓦罐 ×2 + 低温管路 / 控制柜；立柱腰环与底裙蓝带为阵营色位。"),
+    dict(type="antimatter_plant", kind="rig", rig="antimatter_plant_rig", cells=4,
+         name="Antimatter Power Plant", nameZh="反物质发电站", short="反物质站", category="power", kindTag="std",
+         tags=["power", "antimatter", "4x4", "rig-v3.7"],
+         desc="反物质发电站（4×4）：六边形钨黑屏蔽墙（压顶石 + 扶壁 + 冷紫腰线）围合大厅，中央下沉彭宁阱（同心电极环 ×3 + 悬浮的品红反物质芯，极小克制），墙顶 6 组六边形超导线圈环 + 环向冷却主管，四角放电针角塔，厅内 6 根电容柱；裙边 / 墙腰 / 角塔 / 电容蓝带为阵营色位。"),
     dict(type="yard_container", kind="fold", target="yard", cells=4, foldOf="construction_yard",
          name="Yard Fold-Out Bundle", nameZh="建造场·折叠集装箱", short="建造场箱", category="command", kindTag="container",
          tags=["container", "fold-out", "4x4", "unfold"],
@@ -85,6 +98,18 @@ THEORY = {
         "zh": "载具装配厂",
         "basis": "拱顶厂房 + 卷帘出车大门 + 顶部行车吊机 + 装配轨道，2×2 格；用于载具下线 / 卷出。",
     },
+    "fusion_plant": {
+        "zh": "核聚变发电站",
+        "basis": "托卡马克式环形真空室（D 截面环壳 + 等离子体环带 + 8 组 D 形超导线圈）+ 中央低温恒温柱 + 散热翅片塔 / 冷却塔 + 变压器与母线；4×4 格。",
+    },
+    "confinement_ring": {
+        "zh": "约束环装置",
+        "basis": "四柱托举的环形约束室 + 中央磁通芯 / 上下磁镜极靴 + 液氦杜瓦罐与低温管路；2×2 格。",
+    },
+    "antimatter_plant": {
+        "zh": "反物质发电站",
+        "basis": "六边形屏蔽墙围合彭宁阱（同心电极环 + 悬浮反物质芯），墙顶超导线圈环、四角放电针角塔、厅内电容柱；4×4 格。",
+    },
     "yard_container": {
         "zh": "建造场 · 折叠集装箱",
         "basis": "并非箱体：是建造场各层部件折叠收缩后的紧凑体（基座垫底、车库体 / 拱顶 / 塔架 / 吊臂 / 细部逐层叠放，总高 33 vox）。放置后自动展开 → 盟军建造场。",
@@ -96,14 +121,31 @@ THEORY = {
 }
 
 
+TEAM_SRC = [(47, 143, 216), (74, 168, 236), (32, 99, 158)]     # BL / BL_L / BL_D（与 team_color.CODES 同序）
+_LUM = np.array([0.299, 0.587, 0.114], np.float32)
+
+
 def recolor_rig(ld, mapping):
+    """按 rig 自带的 team 掩码换阵营色（保留明暗：按亮度比例缩放目标色）。
+    旧 rig 没有 team strip 时退回精确 RGB 相等（兼容）。"""
     if not mapping:
         return ld
+    dsts = [m[1] for m in mapping]
     for v in ld["vols"].values():
-        rgb = v["rgb"]
-        for src, dst in mapping:
-            m = (rgb[..., 0] == src[0]) & (rgb[..., 1] == src[1]) & (rgb[..., 2] == src[2])
-            rgb[m] = dst
+        team = v.get("team")
+        if team is not None and team.any():
+            for code, (src, dst) in enumerate(zip(TEAM_SRC, dsts), 1):
+                m = team == code
+                if not m.any():
+                    continue
+                s_ = np.asarray(src, np.float32); d_ = np.asarray(dst, np.float32)
+                t = (v["rgb"][m].astype(np.float32) @ _LUM) / float(s_ @ _LUM)
+                v["rgb"][m] = np.clip(d_[None, :] * t[:, None], 0, 255).astype(np.uint8)
+        else:
+            rgb = v["rgb"]
+            for src, dst in mapping:
+                m = (rgb[..., 0] == src[0]) & (rgb[..., 1] == src[1]) & (rgb[..., 2] == src[2])
+                rgb[m] = dst
     return ld
 
 

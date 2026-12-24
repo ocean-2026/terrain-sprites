@@ -727,6 +727,10 @@ def main():
     from units_v36_patch import apply_v36
     s = apply_v36(s, R)
 
+    # ---------- 20) v3.7：三座全新能源建筑接入（聚变 / 约束环 / 反物质）----------
+    from units_v37_patch import apply_v37
+    s = apply_v37(s, R, cut)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

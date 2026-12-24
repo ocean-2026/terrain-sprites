@@ -618,3 +618,60 @@ python3 make_lancex_sprite.py
 截图：`shots/tank_lancex_hero.png`、`_sheet.png`、`_rig_check.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`、`_sprite.png`。
 
 > **三车统一亮色系说明（2026-12-24 晚间）**：按用户「所有载具都改成亮色系，如铝蓝色之类的，不要太暗」，P130 深钢蓝 → 亮色铝蓝 `SB(118,148,172)`；100 式低可视灰绿 → 亮色浅灰绿 `G(122,134,118)`；长矛-X 暗灰蓝/炭黑数码 → 亮色铝蓝/柔和石板蓝数码 `CB(126,148,170)`。三台的朱红阵营标记色 `FACTION(206,66,50)` 一律保留且只用于阵营标记；rig、图集、96 帧动画、sheet/gif/mp4/web mp4、透明底精灵、查看器截图与在线 release 均已同步重出。
+
+---
+
+## 19. v3.7 三座全新能源建筑（全新 rig，不复用旧聚变/反物质资产）+ 接入游戏（2026-12-24）
+
+> 用户要求：分别设计核聚变发电站、约束环装置、反物质发电站；**不得复用既有的反物质 / 聚变资产（旧 ring / titan 为反面教材）**；
+> **留出阵营色位置**（BL / BL_L / BL_D 精确 RGB，供 red / placeholder 变体换色）；先出方案 `ENERGY_BUILDINGS_PLAN.md` 再实施。
+
+### 19.1 三座建筑一览
+
+| type | 中文 | 格位 | HP | 视野 FOG_R | 分类码 | rig | 查看器（已发布） |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `fusion_plant` | 核聚变发电站 | 4×4 | 2200 | 6.5 | PWR | `rigs/fusion_plant_rig`（6 层 · 136×136×88） | 已发布（`app_17mm8k2pryy`） |
+| `confinement_ring` | 约束环装置 | 2×2 | 900 | 4.5 | PWR | `rigs/confinement_ring_rig`（5 层 · 96×96×76） | 已发布（`app_17mm4redt69`） |
+| `antimatter_plant` | 反物质发电站 | 4×4 | 2600 | 7.0 | PWR | `rigs/antimatter_plant_rig`（6 层 · 136×136×88） | 已发布（`app_17mm5wkxaxc`） |
+
+生成脚本（都在 `stack/`）：
+- `build_fusion_plant_rig.py`：托卡马克式环形真空室（D 截面环壳一侧剖开展示等离子体环带）+ 8 组 D 形超导线圈 + 中央低温恒温柱 / 检修平台 + 3 组散热翅片塔 + 双曲线冷却塔 ×2 + 变压器列 / 铜母线桥 / 低温冷却液罐 ×2。
+- `build_confinement_ring_rig.py`：四柱托举环形约束室（铜绕组 + 青色状态条 + 4 个电流引线盒）+ 中央约束磁通芯与上下磁镜极靴 + 顶部信标 + 液氦杜瓦罐 ×2 + 低温管路 / 控制柜。
+- `build_antimatter_plant_rig.py`：六边形钨黑屏蔽墙（压顶石 / 扶壁 / 冷紫腰线 / 蓝带）围合大厅 + 中央下沉彭宁阱（同心电极环 ×3 + **极小的**悬浮反物质芯：品红小亮核 r1.9 + 细环 R5.4）+ 墙顶 6 组六边形超导线圈环 + 环向冷却主管 + 四角放电针角塔 + 厅内 6 根电容柱 / 铜排 / 控制柜。
+- `patch_energy_viewer.py fusion|ring|antimatter`：查看器图层补丁（图层中文名 / LAYER_RANK、Explode 竖直拆层、初始 scale 540/maxSpan）。
+
+### 19.2 阵营色验证（`team_color.py` —— 重要易错点）
+
+`build_*_rig.py` 末尾的 `shade_surface()` 会按顶面/阴影对 rgb 做乘性明暗，**精确 RGB (47,143,216) 等在导出条带里已经不存在** → 旧 `recolor_rig` 的「精确 RGB 相等」换色会静默失效（red 变体仍是蓝的）。
+修复：
+1. `stack/team_color.py::capture(v)` 在 `shade_surface()` **之前** 采出阵营色掩码（1=BL 2=BL_L 3=BL_D）→ `write_strip()` 写成 `<part>_team.png`（与 slices 同构的横向条带，R 通道 = 码值），`export_part` 的 part 字典加 `"team"` 键。
+2. `stack/unit_render.py::load_rig` 读取 `team` 条带挂到 `vols[name]['team']`。
+3. `stack/render_units_game_sprites.py::recolor_rig` 按码值换色：`dst' = dst × (voxel 亮度 / 源色亮度)`（保留明暗）。
+
+### 19.3 接入游戏（`tools/build_units_game.py` → `tactical_grid_v3.html`，6.51 MB）
+
+- 精灵：`render_units_game_sprites.py` 的 `ASSETS` 追加 3 条 `kind="rig"`（cells 4 / 2 / 4，category `power`）+ `THEORY` 三条 → 8 类 48 精灵（含被 build 过滤掉的 vehicle_factory 8 张），`build/units_game/building_atlas.png` 3904×1529。
+- 新补丁 `tools/units_v37_patch.py::apply_v37`（在 `apply_v36` 之后）：`V3_SHORT` 补三条中文短名；`BLD_CAT_SHORT` 补 `power: 'PWR'`；v3.6 运行时 `FOG_R` / `BLD_HP_MAX` / `isBldType`（建筑粗血条判定）补三座；版本 → v3.7（`UNITS v3.7`，`version: '3.7.0'`）。
+- **易错点**：`apply_v37(s, R, cut)` 若调用 `build_units_game.main` 传入的 `R` 闭包，`R` 改的是 main 的 `s`，而 `apply_v37` 内部 `return s` 返回的是入参旧值 → 覆盖掉全部修改；且该闭包签名是 `R(a, b, label)` 三参。改为 `apply_v37` 内部自建本地 `rep(old, new, label="", cnt=1)`。
+- BUILD 面板现为 7 项：建造场 / 打印工厂 / 聚变电站 / 约束环 / 反物质站 / 建造场箱 / 打印厂箱（`*_container` 仍列在面板中，可手动放置后按 D 展开）。
+
+### 19.4 自检（`tools/shot_units_game.py`，v3.7 追加第 9 节）
+
+- `buildButtons == [construction_yard, printer_factory, fusion_plant, confinement_ring, antimatter_plant, yard_container, printer_container]`；`ver=3.7.0`。
+- 三座能源建筑逐一：点 BUILD 面板卡 → 状态条 `BLUEPRINT · 核聚变发电站/约束环装置/反物质发电站` → 鼠标点地图落位 → `hp==maxHp`（2200 / 900 / 2600）、无 unfolding / air。
+- 战争迷雾可见格 `200 → 428`（三座提供视野）。
+- 反物质站 x 切受损：`damaged 1040 / 2600`（橙红 40% 血条）。
+- 结果：`desktop OK, no console errors` / `mobile OK`；新截图 `shots/units_game_19_energy_three.png`、`20_energy_zoom.png`（反物质站 2× 特写）、`21_energy_damaged.png`。
+- 游戏在线页：`app_17mkpkqm3fx`（本轮已复发布 finished）。
+
+### 19.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_fusion_plant_rig.py && python3 build_confinement_ring_rig.py && python3 build_antimatter_plant_rig.py
+for r in fusion_plant_rig confinement_ring_rig antimatter_plant_rig; do
+  python3 tools/articulate.py ../rigs/$r/rig.json --check --atlas --preview ../rigs/$r/rig_check.png; done
+# 查看器（如需重建：--html 后必须重跑 patch_energy_viewer.py，否则图层中文名 / Explode 拆层丢失）
+python3 render_units_game_sprites.py
+cd ../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_game.py
+```

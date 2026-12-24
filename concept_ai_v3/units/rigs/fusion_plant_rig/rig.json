@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 136,
+    "l": 136,
+    "h": 88
+  },
+  "center": [
+    67.5,
+    67.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "L1_base",
+      "w": 131,
+      "l": 130,
+      "h": 5,
+      "offset": [
+        3.0,
+        3.0,
+        0.0
+      ],
+      "pivot": [
+        68.5,
+        68.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "L1_base_slices.png",
+      "voxels": 80694,
+      "normals": "L1_base_normals.png",
+      "emissive": "L1_base_emissive.png",
+      "materials": "L1_base_materials.png",
+      "team": "L1_base_team.png"
+    },
+    {
+      "name": "L2_vessel",
+      "w": 117,
+      "l": 110,
+      "h": 51,
+      "offset": [
+        8.0,
+        11.0,
+        4.0
+      ],
+      "pivot": [
+        66.5,
+        66.0,
+        4.0
+      ],
+      "axis": null,
+      "slices": "L2_vessel_slices.png",
+      "voxels": 159224,
+      "normals": "L2_vessel_normals.png",
+      "emissive": "L2_vessel_emissive.png",
+      "materials": "L2_vessel_materials.png",
+      "team": "L2_vessel_team.png"
+    },
+    {
+      "name": "L3_coils",
+      "w": 110,
+      "l": 110,
+      "h": 47,
+      "offset": [
+        13.0,
+        13.0,
+        13.0
+      ],
+      "pivot": [
+        68.0,
+        68.0,
+        13.0
+      ],
+      "axis": null,
+      "slices": "L3_coils_slices.png",
+      "voxels": 25102,
+      "normals": "L3_coils_normals.png",
+      "emissive": "L3_coils_emissive.png",
+      "materials": "L3_coils_materials.png",
+      "team": "L3_coils_team.png"
+    },
+    {
+      "name": "L4_core",
+      "w": 56,
+      "l": 56,
+      "h": 67,
+      "offset": [
+        40.0,
+        40.0,
+        4.0
+      ],
+      "pivot": [
+        68.0,
+        68.0,
+        4.0
+      ],
+      "axis": null,
+      "slices": "L4_core_slices.png",
+      "voxels": 52156,
+      "normals": "L4_core_normals.png",
+      "emissive": "L4_core_emissive.png",
+      "materials": "L4_core_materials.png",
+      "team": "L4_core_team.png"
+    },
+    {
+      "name": "L5_cooling",
+      "w": 113,
+      "l": 41,
+      "h": 46,
+      "offset": [
+        12.0,
+        8.0,
+        4.0
+      ],
+      "pivot": [
+        68.5,
+        28.5,
+        4.0
+      ],
+      "axis": null,
+      "slices": "L5_cooling_slices.png",
+      "voxels": 38299,
+      "normals": "L5_cooling_normals.png",
+      "materials": "L5_cooling_materials.png",
+      "team": "L5_cooling_team.png"
+    },
+    {
+      "name": "L6_details",
+      "w": 120,
+      "l": 72,
+      "h": 44,
+      "offset": [
+        10.0,
+        57.0,
+        4.0
+      ],
+      "pivot": [
+        70.0,
+        93.0,
+        4.0
+      ],
+      "axis": null,
+      "slices": "L6_details_slices.png",
+      "voxels": 16467,
+      "normals": "L6_details_normals.png",
+      "emissive": "L6_details_emissive.png",
+      "materials": "L6_details_materials.png",
+      "team": "L6_details_team.png"
+    }
+  ],
+  "atlas": {
+    "width": 5967,
+    "height": 519,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "L1_base": {
+        "y": 0,
+        "w": 131,
+        "l": 130,
+        "h": 5
+      },
+      "L2_vessel": {
+        "y": 130,
+        "w": 117,
+        "l": 110,
+        "h": 51
+      },
+      "L3_coils": {
+        "y": 240,
+        "w": 110,
+        "l": 110,
+        "h": 47
+      },
+      "L4_core": {
+        "y": 350,
+        "w": 56,
+        "l": 56,
+        "h": 67
+      },
+      "L5_cooling": {
+        "y": 406,
+        "w": 113,
+        "l": 41,
+        "h": 46
+      },
+      "L6_details": {
+        "y": 447,
+        "w": 120,
+        "l": 72,
+        "h": 44
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

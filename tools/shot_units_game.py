@@ -9,6 +9,8 @@
      + 每个出生点空投基地集装箱；导出 JSON / 导入 JSON（文件选择器 & API，含 seed-only / terrain 全量 / 非法校验）
   3) 集装箱落地不自动展开：选中后按 D（或点浮动按钮）展开；开局无 3D 打印厂（玩家自建）
   4) 血条：集装箱细（3px）、建筑粗（6px）、受损 40% 变橙/红；STATE 切换同步 HP
+  5) v3.7：三座全新能源建筑（核聚变发电站 4×4 HP2200 / 约束环装置 2×2 HP900 / 反物质发电站 4×4 HP2600）
+     从 BUILD 面板出现 → 落位 → HP/血条上限 → 视野扩大（战争迷雾）→ 截图
 产物：shots/units_game_*.png
 """
 import os
@@ -87,9 +89,9 @@ def main():
             air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
         print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
-        assert info["buildButtons"] == ["construction_yard", "printer_factory", "yard_container", "printer_container"], info["buildButtons"]
+        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container"], info["buildButtons"]
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.6"), info["ver"]
+        assert info["ver"].startswith("3.7"), info["ver"]
         assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
         assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
@@ -281,6 +283,47 @@ def main():
         rs = pg.evaluate("window.__UNITS.buildings().map(x => x.type)")
         assert rs == ["yard_container", "yard_container"], rs
         wait_landed(pg)
+
+        # ---------- 9) v3.7：三座全新能源建筑（BUILD 面板 → 落位 → HP / 视野 / 粗血条） ----------
+        EN = [("fusion_plant", 2200, 4, "核聚变发电站"), ("confinement_ring", 900, 2, "约束环装置"), ("antimatter_plant", 2600, 4, "反物质发电站")]
+        base = pg.evaluate("window.__UNITS.buildings().find(x => x.accent === 'blue')")
+        bc, br = base["col"] + 2, base["row"] + 2
+        f0 = pg.evaluate("(() => { const s = window.__FOG.state; let v = 0; for (const x of s) if (x === 2) v++; return v; })()")
+        for (tp, hp, cells, zh) in EN:
+            pg.click('#build-grid .build-item[data-type="%s"]' % tp); time.sleep(0.35)
+            bm = pg.evaluate("({st: document.getElementById('ro-status').textContent, desc: window.__RA.desc()})")
+            print("panel ->", tp, bm)
+            assert ("BLUEPRINT" in bm["st"]) and (zh in bm["st"]), bm
+            # 点击地图落位（真实 UI 路径）：选最近的可建格 → tileToScreen → 鼠标点击
+            spot = pick_spot(pg, tp, bc, br)
+            assert spot, tp
+            sxy = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [spot[0], spot[1]])
+            pg.mouse.click(sxy["x"], sxy["y"]); time.sleep(0.65)
+            bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", tp)
+            if not b:   # 该格点被面板遮挡等情况：退回 API 落位（同一 placeBuilding 入口）
+                pg.evaluate("([t, c, r]) => window.__TACTICAL.placeBuilding(t, c, r, 'intact', 'blue')", [tp, spot[0], spot[1]]); time.sleep(0.4)
+                bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", tp)
+            print("energy built:", tp, [(x["col"], x["row"], x["hp"], x["maxHp"], x["unfolding"], x["air"]) for x in bl])
+            assert len(bl) == 1 and bl[0]["hp"] == hp and bl[0]["maxHp"] == hp and bl[0]["unfolding"] is False and bl[0]["air"] is False, (tp, bl)
+            pg.evaluate("window.__TACTICAL.cancelBuildMode && window.__TACTICAL.cancelBuildMode()"); time.sleep(0.25)
+            bc, br = spot[0] + cells, spot[1] + cells
+        time.sleep(0.5)
+        f1 = pg.evaluate("(() => { const s = window.__FOG.state; let v = 0; for (const x of s) if (x === 2) v++; return v; })()")
+        print("energy fog visible:", f0, "->", f1)
+        assert f1 > f0 + 30, (f0, f1)                     # 三座能源建筑提供视野 → 可见区扩大
+        pg.screenshot(path=str(SHOTS / "units_game_19_energy_three.png"))
+        # 反物质发电站特写（3× 放大裁切）+ 能源建筑受损态（x 切换 → 40% 血条）
+        ap = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
+        apbox = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 150, s.cy - s.h * 0.55, 300, 220]; }""", ap["uid"])
+        zoom_crop(SHOTS / "units_game_19_energy_three.png", apbox, str(SHOTS / "units_game_20_energy_zoom.png"), 2)
+        pg.evaluate("(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); window.__apC = [s.cx, s.cy + s.h * 0.16]; }", ap["uid"])
+        cc = pg.evaluate("window.__apC"); pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+        pg.keyboard.press("x"); time.sleep(0.5)
+        apd = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
+        print("antimatter damaged:", apd["state"], apd["hp"], "/", apd["maxHp"])
+        assert apd["state"] == "damaged" and apd["hp"] == 1040, apd
+        pg.screenshot(path=str(SHOTS / "units_game_21_energy_damaged.png"))
+        pg.keyboard.press("x"); time.sleep(0.4)
 
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:6]))
