@@ -107,7 +107,7 @@ def make_backdrop(w, h, mapper):
     dr = ImageDraw.Draw(ov)
     c0 = mapper((0.0, 0.0, 0.0))
     ax, bx = 74.0 * S, 74.0 * S * SQ * 0.62
-    dr.ellipse([c0[0] - ax, c0[1] - bx, c0[0] + ax, c0[1] + bx], fill=(20, 28, 34, 120), outline=(70, 88, 82, 200), width=2)
+    dr.ellipse([c0[0] - ax, c0[1] - bx, c0[0] + ax, c0[1] + bx], fill=(18, 26, 34, 120), outline=(72, 94, 112, 200), width=2)
     ax2, bx2 = ax * 0.90, bx * 0.90
     dr.ellipse([c0[0] - ax2, c0[1] - bx2, c0[0] + ax2, c0[1] + bx2], outline=(48, 64, 62, 170), width=1)
     for ang in range(0, 360, 10):
@@ -116,7 +116,7 @@ def make_backdrop(w, h, mapper):
         y0 = c0[1] + math.sin(rr) * bx * 0.955
         x1 = c0[0] + math.cos(rr) * ax
         y1 = c0[1] + math.sin(rr) * bx
-        dr.line([x0, y0, x1, y1], fill=(104, 122, 100, 160), width=2 if ang % 30 == 0 else 1)
+        dr.line([x0, y0, x1, y1], fill=(102, 124, 142, 160), width=2 if ang % 30 == 0 else 1)
     img = Image.alpha_composite(img, ov).convert("RGB")
     return img
 

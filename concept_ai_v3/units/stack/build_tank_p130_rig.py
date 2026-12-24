@@ -28,21 +28,26 @@ W, L, H = 148, 88, 58
 CY = 43.5                       # 对称轴（镜像 y' = 87 - y）
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
-# ---------------- 色板（深橄榄绿 + 苏联工业） ----------------
-OL = (74, 86, 52)               # 橄榄绿主装甲
-OL_L = (92, 103, 65)           # 受光橄榄
-OL_D = (50, 59, 36)             # 暗橄榄
-OL_DD = (32, 38, 24)            # 阴影腔体
-STEEL = (104, 110, 112)
-STEEL_D = (62, 68, 72)
-STEEL_L = (158, 164, 164)
+# ---------------- 色板（钢蓝装甲 + 朱红阵营标记色） ----------------
+# 主装甲一律走钢蓝（冷色钢灰蓝）；朱红 FACTION 只留给阵营标记（识别条 / 红星 / 近卫军徽 / 编号 / 标语），
+# 不参与任何装甲底色或机械件，保证远看「钢蓝车身 + 一道朱红阵营标」。
+SB = (46, 74, 100)              # 钢蓝主装甲
+SB_L = (72, 104, 132)           # 受光钢蓝
+SB_D = (28, 50, 70)             # 暗钢蓝
+SB_DD = (16, 30, 44)            # 阴影腔体
+STEEL = (100, 110, 118)
+STEEL_D = (58, 66, 74)
+STEEL_L = (156, 166, 176)
 BRASS = (186, 158, 92)
 RUST = (116, 64, 40)
 COPPER = (170, 104, 58)
 COPPER_D = (112, 66, 40)
-WHITE = (214, 218, 208)         # 冬季识别条（脏白）
-RED = (190, 62, 48)             # 褪色红星
-RED_L = (218, 100, 78)
+FACTION = (206, 66, 50)         # 阵营标记色：褪色朱红（识别条 / 车首条带 / 炮管环带）
+FACTION_HI = (232, 112, 88)     # 朱红高光（红星掉漆/磨损）
+FACTION_LO = (150, 46, 36)      # 朱红暗部（涂装磨损露底）
+WHITE = FACTION                 # 兼容旧引用：原白色涂装全部改用阵营朱红
+RED = FACTION                   # 褪色红星 = 阵营色
+RED_L = FACTION_HI
 RED_EM = (244, 54, 38)          # 红色示廓灯
 AMBER = (236, 172, 52)          # 黄色反应堆警示灯
 CYAN = (84, 214, 238)           # 超导线圈辉光
@@ -51,7 +56,7 @@ GLASS_D = (24, 32, 38)
 RUBBER = (28, 30, 34)
 RUBBER_HI = (60, 64, 70)
 LINK = (52, 56, 62)
-DARK = (22, 26, 22)
+DARK = (20, 24, 28)
 
 
 def mirror_y(y):
@@ -321,42 +326,42 @@ def main():
     # =====================================================================
     h = VoxelVolume(W, L, H)
     # 底部托带舱 / 车腹
-    h.rrect_prism(5, 133, 21, 66, 9, 21, 6.0, OL_D, taper_bottom=2.0)
-    h.box(10, 128, 26, 61, 8, 9, OL_DD, material=MAT_MATTE)
+    h.rrect_prism(5, 133, 21, 66, 9, 21, 6.0, SB_D, taper_bottom=2.0)
+    h.box(10, 128, 26, 61, 8, 9, SB_DD, material=MAT_MATTE)
     for xs in (22, 40, 58, 76, 94, 112, 126):                       # 车腹加强肋
         h.box(xs, xs + 1, 23, 64, 8, 8, DARK, material=MAT_MATTE)
 
     # 扁平飞碟式上装甲壳体（外扩盖住履带上方）
-    h.rrect_prism(3, 135, 3, 84, 19, 33, 14.0, OL, taper_bottom=4.2, taper_top=2.2)
+    h.rrect_prism(3, 135, 3, 84, 19, 33, 14.0, SB, taper_bottom=4.2, taper_top=2.2)
     # 首上大倾角楔形鼻（IS-7 / 279 混合）：逐层后收的箭簇首
     for z in range(21, 34):
         t = (z - 21) / 12.0
         xf = 141.0 - 1.30 * (z - 21)
         hw = 29.0 - 4.6 * t
-        h.rrect_prism(108, xf, CY - hw, CY + hw, z, z, 4.5, OL_L if z >= 26 else OL, material=MAT_SATIN)
+        h.rrect_prism(108, xf, CY - hw, CY + hw, z, z, 4.5, SB_L if z >= 26 else SB, material=MAT_SATIN)
     # 首上鼻脊亮线
     for z in range(24, 34):
         t = (z - 21) / 12.0
         xf = int(141.0 - 1.30 * (z - 21))
         for dy in (-1, 0, 1):
-            h.rgb[z, int(round(CY + dy)), xf] = (124, 134, 88)
+            h.rgb[z, int(round(CY + dy)), xf] = (98, 134, 162)
 
     # ---------- 驾驶员舱（车体前部中央，窄小观察窗 + 防弹百叶） ----------
-    h.rrect_prism(112, 123, CY - 8, CY + 8, 33, 37, 3.6, OL, taper_top=1.6)
+    h.rrect_prism(112, 123, CY - 8, CY + 8, 33, 37, 3.6, SB, taper_top=1.6)
     h.box(124, 124, CY - 5, CY + 5, 34, 36, GLASS_D, material=MAT_GLASS)      # 观察窗
     for zz in (34, 36):                                                       # 厚重防弹百叶
         h.box(124, 125, CY - 6, CY + 6, zz, zz, STEEL_D, material=MAT_SATIN)
     h.box(124, 125, CY - 6, CY - 5, 35, 35, STEEL_D, material=MAT_SATIN)
     h.box(124, 125, CY + 5, CY + 6, 35, 35, STEEL_D, material=MAT_SATIN)
-    h.box(114, 121, CY - 5, CY + 5, 37, 38, OL_D, material=MAT_SATIN)         # 舱盖
+    h.box(114, 121, CY - 5, CY + 5, 37, 38, SB_D, material=MAT_SATIN)         # 舱盖
     h.box(114, 115, CY - 4, CY + 4, 38, 38, STEEL_D, material=MAT_SATIN)      # 铰链
     h.box(120, 121, CY - 1, CY + 1, 38, 39, BRASS, material=MAT_CHROME)       # 把手
 
     # ---------- 聚变动力舱（车体中部）：检修盖 / 散热百叶 / MHD 冷却管 / 波纹管 / 阀门 / 警示条 ----------
-    h.rrect_prism(85, 113, CY - 20, CY + 20, 33, 34, 5.0, OL_D, taper_top=1.8)
+    h.rrect_prism(85, 113, CY - 20, CY + 20, 33, 34, 5.0, SB_D, taper_top=1.8)
     covers = [90.0, 95.2, 100.4, 105.6, 110.4]
     for ci, xc in enumerate(covers):
-        h.rrect_prism(xc - 2.2, xc + 2.2, CY - 14, CY + 14, 34, 36, 1.6, OL_L, taper_top=0.9)
+        h.rrect_prism(xc - 2.2, xc + 2.2, CY - 14, CY + 14, 34, 36, 1.6, SB_L, taper_top=0.9)
         # 铆钉（两端 + 中段）
         for ry in (CY - 13, CY - 7, CY, CY + 7, CY + 13):
             for rx in (xc - 1, xc + 1):
@@ -372,8 +377,8 @@ def main():
     zz_g, yy_g, xx_g = np.mgrid[0:H, 0:L, 0:W]
     louver_reg = (xx_g >= 88) & (xx_g <= 112) & (zz_g >= 22) & (zz_g <= 31) & ((yy_g <= 8) | (yy_g >= 79)) & ex
     slat = (zz_g % 2 == 0)
-    h.rgb[louver_reg & slat] = OL_DD
-    h.rgb[louver_reg & ~slat] = OL_L
+    h.rgb[louver_reg & slat] = SB_DD
+    h.rgb[louver_reg & ~slat] = SB_L
     h.mat[louver_reg] = MAT_SATIN
 
     # 黄黑警示条：动力舱前后两侧翼
@@ -390,10 +395,10 @@ def main():
         h.tube((86, cy_p, 27.6), (114, cy_p, 27.6), 1.9, STEEL_D, material=MAT_SATIN)
         h.tube((88, cy_p, 27.6), (112, cy_p, 27.6), 1.2, COPPER, material=MAT_SATIN)
         for xc in (90, 97, 104, 111):
-            h.box(xc, xc + 1, int(cy_p) - 2, int(cy_p) + 2, 25, 30, OL_DD, material=MAT_SATIN)
+            h.box(xc, xc + 1, int(cy_p) - 2, int(cy_p) + 2, 25, 30, SB_DD, material=MAT_SATIN)
     # 粗大波纹管（动力舱后侧 → 发动机舱）
-    ribbed_hose(h, 68, 86, 2.4, 23.5, 2.9, 2.1, OL_DD, (72, 80, 56))
-    ribbed_hose(h, 68, 86, 85.6, 23.5, 2.9, 2.1, OL_DD, (72, 80, 56))
+    ribbed_hose(h, 68, 86, 2.4, 23.5, 2.9, 2.1, SB_DD, (40, 66, 88))
+    ribbed_hose(h, 68, 86, 85.6, 23.5, 2.9, 2.1, SB_DD, (40, 66, 88))
     # 阀门 + 红色手轮
     for vy in (1.8, 86.2):
         h.box(92, 95, int(vy) - 1, int(vy) + 2, 30, 33, STEEL_D, material=MAT_SATIN)
@@ -408,7 +413,7 @@ def main():
 
     # ---------- 发动机舱（车尾）：大散热风扇 / 排气管 / 拖曳钩 ----------
     fx, fy = 15.0, CY
-    h.cyl_z(fx, fy, 12.0, 33, 35, OL_D, r_in=10.2, material=MAT_SATIN)          # 风扇护圈
+    h.cyl_z(fx, fy, 12.0, 33, 35, SB_D, r_in=10.2, material=MAT_SATIN)          # 风扇护圈
     zz, yy, xx = np.mgrid[0:H, 0:L, 0:W]
     dist = np.hypot(xx - fx, yy - fy)
     hole = (dist <= 10.2) & (zz == 33) & h.occ[33]
@@ -416,7 +421,7 @@ def main():
     h.rgb[hole] = (18, 20, 16)
     th = np.arctan2(yy - fy, xx - fx)
     blade = hole & (dist > 2.6) & (dist <= 9.8) & (np.cos(th * 7.0 + dist * 0.25) > -0.1)
-    h.rgb[blade] = (66, 72, 50)
+    h.rgb[blade] = (38, 62, 84)
     h.occ[hole & (dist <= 2.6) & (zz == 33)] = True
     h.rgb[hole & (dist <= 2.6) & (zz == 33)] = STEEL_D
     h.cyl_z(fx, fy, 2.8, 33, 36, STEEL, material=MAT_SATIN)                     # 风扇轴毂
@@ -431,9 +436,9 @@ def main():
         h.cyl_x(ey, 33.6, 1.6, 2, 4, (12, 12, 12), material=MAT_MATTE)         # 管口
         h.box(20, 28, ey - 2, ey + 2, 34, 35, RUST, material=MAT_SATIN)         # 热变色段
         for xc in (9, 16, 23):
-            h.box(xc, xc + 1, ey - 3, ey + 3, 31, 33, OL_DD, material=MAT_SATIN)  # 卡箍座
-    h.box(4, 29, CY - 5, CY + 5, 33, 34, OL_D, material=MAT_SATIN)              # 尾甲板凹槽框
-    h.box(6, 27, CY - 3, CY + 3, 34, 34, OL_DD, material=MAT_MATTE)
+            h.box(xc, xc + 1, ey - 3, ey + 3, 31, 33, SB_DD, material=MAT_SATIN)  # 卡箍座
+    h.box(4, 29, CY - 5, CY + 5, 33, 34, SB_D, material=MAT_SATIN)              # 尾甲板凹槽框
+    h.box(6, 27, CY - 3, CY + 3, 34, 34, SB_DD, material=MAT_MATTE)
 
     # 尾拖曳钩（两支）+ 尾灯
     for ty in (22, 65):
@@ -445,7 +450,7 @@ def main():
         h.box(lx, lx + 1, ly, ly + 1, lz, lz + 1, RED_EM, emissive=True, material=MAT_MATTE)
     # 车首大灯（带防弹栅）+ 车尾灯
     for ly in (13, 72):
-        h.box(133, 136, ly, ly + 3, 24, 27, OL_DD, material=MAT_SATIN)
+        h.box(133, 136, ly, ly + 3, 24, 27, SB_DD, material=MAT_SATIN)
         h.box(136, 137, ly + 1, ly + 2, 25, 26, AMBER, emissive=True, material=MAT_MATTE)
         for zz_ in (25, 26):
             h.box(137, 137, ly, ly + 3, zz_, zz_, STEEL_D, material=MAT_SATIN)
@@ -466,11 +471,11 @@ def main():
             xb = xa + 12
             if xb > 133:
                 xb = 133
-            h.box(xa, xb, sy0, sy1, 12, 23, OL_D, material=MAT_SATIN)
-            h.box(xa, xb, sy0, sy0, 22, 23, OL, material=MAT_SATIN)             # 上缘折边
+            h.box(xa, xb, sy0, sy1, 12, 23, SB_D, material=MAT_SATIN)
+            h.box(xa, xb, sy0, sy0, 22, 23, SB, material=MAT_SATIN)             # 上缘折边
             # 检修孔（深色圆角方孔）
             if seg % 2 == 0:
-                h.box(xa + 4, xa + 7, sy0, sy1, 15, 18, OL_DD, material=MAT_MATTE)
+                h.box(xa + 4, xa + 7, sy0, sy1, 15, 18, SB_DD, material=MAT_MATTE)
                 h.box(xa + 5, xa + 6, sy0 if side == 0 else sy1, sy0 if side == 0 else sy1, 16, 17, DARK, material=MAT_MATTE)
             # 排泥口（底部竖槽）
             for xs_ in (xa + 2, xa + 9):
@@ -484,7 +489,7 @@ def main():
             xb = xa + 4
             if xb > 130:
                 break
-            col = OL_D if k % 3 else (62, 72, 44)
+            col = SB_D if k % 3 else (38, 64, 86)
             h.box(xa, xb, ey0, ey0 + 1 if side == 0 else ey0 + 1, 14, 19, col, material=MAT_SATIN)
             if side == 1:
                 pass
@@ -492,7 +497,7 @@ def main():
             cy_face = ey0 if side == 0 else ey0 + 1
             h.rgb[19, cy_face, xa + 1] = STEEL_L
             h.rgb[19, cy_face, xb - 1] = STEEL_L
-            h.rgb[16, cy_face, xa + 2] = (40, 46, 30)
+            h.rgb[16, cy_face, xa + 2] = (20, 38, 54)
         # 备用履带板 ×2（挂在侧裙前段）
         for k in range(2):
             xa = 19 + k * 5
@@ -508,8 +513,8 @@ def main():
         for k in range(11):
             xa = 6 + k * 2
             h.box(xa, xa, gy, gy, 24, 31, STEEL_D, material=MAT_SATIN)
-        h.box(5, 29, gy, gy, 31, 31, OL_D, material=MAT_SATIN)
-        h.box(5, 29, gy, gy, 24, 24, OL_D, material=MAT_SATIN)
+        h.box(5, 29, gy, gy, 31, 31, SB_D, material=MAT_SATIN)
+        h.box(5, 29, gy, gy, 24, 24, SB_D, material=MAT_SATIN)
         h.box(5, 29, gy, gy, 27, 27, STEEL_D, material=MAT_SATIN)
 
     # ---------- 车体顶面细节：扶手 / 铆钉 / 焊缝 / 铆接盖板 ----------
@@ -523,7 +528,7 @@ def main():
     for yy_ in (10, 77):
         for xc in range(34, 118, 2):
             if h.occ[33, yy_, xc]:
-                h.rgb[33, yy_, xc] = OL_DD if xc % 4 == 0 else OL
+                h.rgb[33, yy_, xc] = SB_DD if xc % 4 == 0 else SB
     # 车顶铆钉（左右两条）
     for xc in range(58, 82, 4):
         dot_top(h, xc, 9, BRASS)
@@ -531,7 +536,7 @@ def main():
     # 车体侧上沿焊缝深线
     ex = exposed(h)
     reg = (np.abs(zz_g - 22) == 0) & (xx_g >= 34) & (xx_g <= 84) & ((yy_g <= 6) | (yy_g >= 81)) & ex
-    h.rgb[reg] = OL_DD
+    h.rgb[reg] = SB_DD
 
     # ---------- 涂装：车首白色冬季识别条 / 红星 / 近卫军徽 ----------
     for z in range(23, 34):
@@ -561,12 +566,12 @@ def main():
     # 侧面标语「为了祖国」
     slogan = text_mask("为了祖国", 11)
     for side, x0 in (("l", 46), ("r", 46)):
-        paint_side(h, side, x0, 24, slogan, WHITE, mat=MAT_MATTE, chip=(170, 176, 168))
+        paint_side(h, side, x0, 24, slogan, FACTION, mat=MAT_MATTE, chip=FACTION_LO)
     # 侧面白色冬季识别条（动力舱前段一条粗白带 + 车尾一条）：画在侧裙上
     for side in ("l", "r"):
         for x0_, w_ in ((113, 4), (66, 3)):
             m = np.ones((6, w_), dtype=bool)
-            paint_side(h, side, x0_, 17, m, WHITE, mat=MAT_MATTE, chip=(168, 174, 164))
+            paint_side(h, side, x0_, 17, m, FACTION, mat=MAT_MATTE, chip=FACTION_LO)
 
     h.compute_cavity_ao(0.16)
     h.shade_surface(warm_top=1.12, cool_shadow=0.82, z_ao_min=0.95)
@@ -597,11 +602,11 @@ def main():
     # =====================================================================
     t = VoxelVolume(W, L, H)
     # 大型铸造低矮炮塔主体（略前窄后宽）
-    t.rrect_prism(42, 88, CY - 18, CY + 18, 33, 46, 10.0, OL, taper_top=3.0, taper_bottom=1.2)
+    t.rrect_prism(42, 88, CY - 18, CY + 18, 33, 46, 10.0, SB, taper_top=3.0, taper_bottom=1.2)
     # 后部加长尾舱（超导储能线圈 / 电容组）
-    t.rrect_prism(28, 52, CY - 14, CY + 14, 33, 44, 6.0, OL, taper_top=2.2)
+    t.rrect_prism(28, 52, CY - 14, CY + 14, 33, 44, 6.0, SB, taper_top=2.2)
     # 炮塔前部防盾座（粗壮耳轴座）
-    t.rrect_prism(82, 95, CY - 8, CY + 8, 34, 49, 4.0, OL_D, taper_top=1.8)
+    t.rrect_prism(82, 95, CY - 8, CY + 8, 34, 49, 4.0, SB_D, taper_top=1.8)
     t.cyl_y(41.5, 44.5, 4.6, int(CY - 10), int(CY + 10), STEEL_D, material=MAT_SATIN)  # 耳轴横销
     for sy_ in (int(CY - 10), int(CY + 10)):
         t.cyl_y(41.5, 44.5, 3.0, sy_, sy_ + 1, STEEL_L, material=MAT_CHROME)
@@ -610,32 +615,32 @@ def main():
     for xc in range(46, 86, 3):
         for yy_ in (int(CY - 15), int(CY + 15)):
             if t.occ[45, yy_, xc]:
-                t.rgb[45, yy_, xc] = OL_DD if xc % 6 == 0 else OL_L
+                t.rgb[45, yy_, xc] = SB_DD if xc % 6 == 0 else SB_L
     # 铸造炮塔顶面铆钉（边缘）
     for xc in range(48, 66, 4):
         dot_top(t, xc, int(CY - 13), BRASS)
         dot_top(t, xc, int(CY + 13), BRASS)
 
     # 指挥塔（车长舱盖）+ 潜望镜
-    t.rrect_prism(58, 70, CY - 16, CY - 5, 46, 49, 4.0, OL, taper_top=1.6)
-    t.box(60, 68, CY - 14, CY - 7, 49, 50, OL, material=MAT_SATIN)            # 舱盖
+    t.rrect_prism(58, 70, CY - 16, CY - 5, 46, 49, 4.0, SB, taper_top=1.6)
+    t.box(60, 68, CY - 14, CY - 7, 49, 50, SB, material=MAT_SATIN)            # 舱盖
     t.box(60, 61, CY - 13, CY - 8, 50, 50, STEEL_D, material=MAT_SATIN)         # 铰链
     t.box(66, 67, CY - 12, CY - 9, 50, 51, BRASS, material=MAT_CHROME)          # 把手
     for py_ in (CY - 15, CY - 13, CY - 11):
         t.box(70, 71, int(py_), int(py_), 47, 48, GLASS_D, material=MAT_GLASS)  # 潜望镜缝
     # 装填手舱盖
-    t.rrect_prism(72, 80, CY + 4, CY + 13, 46, 48, 3.2, OL_D, taper_top=1.2)
-    t.box(73, 79, CY + 6, CY + 11, 48, 49, OL, material=MAT_SATIN)
+    t.rrect_prism(72, 80, CY + 4, CY + 13, 46, 48, 3.2, SB_D, taper_top=1.2)
+    t.box(73, 79, CY + 6, CY + 11, 48, 49, SB, material=MAT_SATIN)
     t.box(78, 79, CY + 7, CY + 10, 49, 49, STEEL_D, material=MAT_SATIN)
     # 顶置激光测距仪（双镜头，炮塔左前）
-    t.rrect_prism(72, 84, CY - 15, CY - 8, 46, 50, 2.0, OL_D, taper_top=0.8)
-    t.cyl_x(CY - 12.8, 48.2, 1.8, 84, 86, OL_DD, material=MAT_SATIN)
-    t.cyl_x(CY - 10.2, 48.2, 1.8, 84, 86, OL_DD, material=MAT_SATIN)
+    t.rrect_prism(72, 84, CY - 15, CY - 8, 46, 50, 2.0, SB_D, taper_top=0.8)
+    t.cyl_x(CY - 12.8, 48.2, 1.8, 84, 86, SB_DD, material=MAT_SATIN)
+    t.cyl_x(CY - 10.2, 48.2, 1.8, 84, 86, SB_DD, material=MAT_SATIN)
     t.cyl_x(CY - 12.8, 48.2, 1.2, 86, 87, CYAN, emissive=True, material=MAT_GLASS)
     t.cyl_x(CY - 10.2, 48.2, 1.2, 86, 87, CYAN, emissive=True, material=MAT_GLASS)
 
     # 炮塔后部：超导储能线圈 + 电容组（尾舱顶）
-    t.rrect_prism(31, 49, CY - 11, CY + 2, 44, 45, 2.5, OL_D, material=MAT_SATIN)
+    t.rrect_prism(31, 49, CY - 11, CY + 2, 44, 45, 2.5, SB_D, material=MAT_SATIN)
     for xc in (33.5, 38.5, 43.5, 47.5):
         t.cyl_z(xc, CY - 5.5, 3.0, 45, 49, COPPER_D, material=MAT_SATIN)        # 超导线圈筒
         for zz_ in (46, 48):
@@ -643,7 +648,7 @@ def main():
         t.cyl_z(xc, CY - 5.5, 3.0, 46, 46, COPPER, material=MAT_SATIN)
         t.cyl_z(xc, CY - 5.5, 1.2, 49, 49, STEEL_L, material=MAT_CHROME)
     # 电容组（右侧，带铜排）
-    t.rrect_prism(31, 48, CY + 4, CY + 11, 45, 48, 2.0, OL_D, taper_top=0.8)
+    t.rrect_prism(31, 48, CY + 4, CY + 11, 45, 48, 2.0, SB_D, taper_top=0.8)
     for xc in range(32, 48, 2):
         t.box(xc, xc, int(CY + 5), int(CY + 10), 48, 48, COPPER if (xc % 4 == 0) else STEEL_D, material=MAT_SATIN)
     t.box(32, 47, int(CY + 5), int(CY + 5), 49, 49, CYAN, emissive=True, material=MAT_MATTE)  # 电容状态灯带
@@ -655,18 +660,18 @@ def main():
     for sgn in (-1, 1):
         for k, zz_ in enumerate((41.5, 39.0, 36.5)):
             yy_ = CY + sgn * (19.5 + 0.35 * k)
-            t.cyl_x(yy_, zz_, 1.1, 86, 92, OL_DD, material=MAT_SATIN)
+            t.cyl_x(yy_, zz_, 1.1, 86, 92, SB_DD, material=MAT_SATIN)
             t.cyl_x(yy_, zz_, 0.7, 92, 93, DARK, material=MAT_MATTE)
     # 炮塔尾部两组大型散热器（壳体 + 后置风扇）
     for sgn in (-1, 1):
         cy_f = int(round(CY + sgn * 7.5))
-        t.rrect_prism(26, 32, cy_f - 6, cy_f + 6, 35, 46, 3.0, OL_D, taper_top=1.0)
-        t.cyl_x(cy_f, 40.5, 4.6, 25, 26, OL_DD, r_in=3.9, material=MAT_SATIN)   # 散热器圆框
+        t.rrect_prism(26, 32, cy_f - 6, cy_f + 6, 35, 46, 3.0, SB_D, taper_top=1.0)
+        t.cyl_x(cy_f, 40.5, 4.6, 25, 26, SB_DD, r_in=3.9, material=MAT_SATIN)   # 散热器圆框
         t.cyl_x(cy_f, 40.5, 3.9, 26, 26, (16, 18, 14), material=MAT_MATTE)       # 内腔暗底
         for zz_ in (37, 40, 43):
-            t.box(26, 26, cy_f - 4, cy_f + 4, zz_, zz_, OL_D, material=MAT_SATIN)  # 散热片
+            t.box(26, 26, cy_f - 4, cy_f + 4, zz_, zz_, SB_D, material=MAT_SATIN)  # 散热片
     # 通信天线（尾舱右后，鞭状）
-    t.box(35, 37, int(CY + 11), int(CY + 13), 44, 46, OL_DD, material=MAT_SATIN)
+    t.box(35, 37, int(CY + 11), int(CY + 13), 44, 46, SB_DD, material=MAT_SATIN)
     t.tube((36, CY + 12, 46), (36, CY + 12, 56), 0.6, STEEL_D, material=MAT_SATIN)
     t.box(36, 36, int(CY + 12), int(CY + 12), 56, 57, RED_EM, emissive=True, material=MAT_MATTE)
     # 扶手（炮塔顶面两侧）
@@ -676,7 +681,7 @@ def main():
     # 炮塔侧面涂装：白漆手写「130」+ 褪色红星
     d130 = digits_mask("130", scale=2, gap=1)
     for side in ("l", "r"):
-        paint_side(t, side, 45, 33, d130, (226, 228, 220), mat=MAT_MATTE, chip=(150, 156, 140))
+        paint_side(t, side, 45, 33, d130, FACTION_HI, mat=MAT_MATTE, chip=FACTION)
     for side in ("l", "r"):
         paint_side(t, side, 78, 34, STAR_MASK, RED, mat=MAT_MATTE, chip=RED_L, seed=3)
 
@@ -690,9 +695,9 @@ def main():
     # =====================================================================
     g = VoxelVolume(W, L, H)
     # 炮根粗壮装甲套筒
-    g.rrect_prism(92, 106, CY - 6, CY + 6, 37, 47, 3.5, OL_D, taper_top=1.2)
-    g.box(93, 105, int(CY - 6), int(CY - 6), 40, 44, OL, material=MAT_SATIN)    # 套筒侧亮板
-    g.box(93, 105, int(CY + 6), int(CY + 6), 40, 44, OL, material=MAT_SATIN)
+    g.rrect_prism(92, 106, CY - 6, CY + 6, 37, 47, 3.5, SB_D, taper_top=1.2)
+    g.box(93, 105, int(CY - 6), int(CY - 6), 40, 44, SB, material=MAT_SATIN)    # 套筒侧亮板
+    g.box(93, 105, int(CY + 6), int(CY + 6), 40, 44, SB, material=MAT_SATIN)
     for xc in (95, 99, 103):
         g.box(xc, xc + 1, int(CY - 7), int(CY - 6), 39, 45, STEEL_D, material=MAT_SATIN)
         g.box(xc, xc + 1, int(CY + 6), int(CY + 7), 39, 45, STEEL_D, material=MAT_SATIN)
@@ -705,7 +710,7 @@ def main():
     # 回旋储能/冷却套筒上方粗管
     g.tube((100, CY, 48.2), (118, CY, 48.2), 1.5, STEEL_D, material=MAT_SATIN)
     for xc in (104, 112):
-        g.box(xc, xc + 1, int(CY - 2), int(CY + 2), 47, 50, OL_D, material=MAT_SATIN)
+        g.box(xc, xc + 1, int(CY - 2), int(CY + 2), 47, 50, SB_D, material=MAT_SATIN)
 
     # 超长方口双轨（两根平行导轨 + 中央电磁间隙 + 冷却套环 + 加强肋）
     X0, X1 = 104, 146
@@ -718,7 +723,7 @@ def main():
         g.box(X0, X1, yhi, yhi, 42, 42, STEEL if sgn < 0 else STEEL_L, material=MAT_CHROME)
         # 外侧冷却套（青色冷却环，每 7 一格）
         for xc in range(108, 140, 7):
-            g.box(xc, xc + 1, ylo - 1, yhi + 1, 37, 44, OL_D, material=MAT_SATIN)
+            g.box(xc, xc + 1, ylo - 1, yhi + 1, 37, 44, SB_D, material=MAT_SATIN)
             g.box(xc, xc + 1, ylo - 1, yhi + 1, 40, 41, CYAN_D, material=MAT_MATTE)
             if sgn < 0:
                 g.rgb[40, ylo - 1, xc] = CYAN
@@ -728,9 +733,9 @@ def main():
                 g.rgb[41, yhi + 1, xc] = CYAN
         # 加强肋（顶部桁架状肋条，每 5 一格）
         for xc in range(110, 142, 5):
-            g.box(xc, xc + 1, ylo, yhi, 44, 45, OL_D, material=MAT_SATIN)
-            g.box(xc, xc + 1, ylo, ylo, 43, 44, OL_D, material=MAT_SATIN)
-            g.box(xc, xc + 1, yhi, yhi, 44, 45, OL_D, material=MAT_SATIN)
+            g.box(xc, xc + 1, ylo, yhi, 44, 45, SB_D, material=MAT_SATIN)
+            g.box(xc, xc + 1, ylo, ylo, 43, 44, SB_D, material=MAT_SATIN)
+            g.box(xc, xc + 1, yhi, yhi, 44, 45, SB_D, material=MAT_SATIN)
         # 内侧电磁加速轨（铜色导轨面 + 青色辉光条，朝向间隙）
         y_in = ylo if sgn > 0 else yhi
         g.box(X0, X1, y_in, y_in, 39, 42, COPPER, material=MAT_CHROME)
@@ -741,18 +746,18 @@ def main():
                 g.rgb[41, y_in, xc] = CYAN
     # 中央间隙里的横向磁通隔环（每 9 一个）
     for xc in range(114, 142, 9):
-        g.box(xc, xc + 1, int(CY - 3), int(CY + 3), 39, 42, OL_DD, material=MAT_SATIN)
+        g.box(xc, xc + 1, int(CY - 3), int(CY + 3), 39, 42, SB_DD, material=MAT_SATIN)
         g.box(xc, xc, int(CY - 1), int(CY + 1), 40, 41, CYAN, emissive=True, material=MAT_MATTE)
     # 炮口巨大制退 / 消焰框架（方框 + 四角斜切 + 加强块）
-    g.box(142, 146, int(CY - 9), int(CY - 8), 35, 45, OL_D, material=MAT_SATIN)
-    g.box(142, 146, int(CY + 8), int(CY + 9), 35, 45, OL_D, material=MAT_SATIN)
-    g.box(142, 146, int(CY - 8), int(CY + 8), 44, 45, OL_D, material=MAT_SATIN)
-    g.box(142, 146, int(CY - 8), int(CY + 8), 35, 36, OL_D, material=MAT_SATIN)
+    g.box(142, 146, int(CY - 9), int(CY - 8), 35, 45, SB_D, material=MAT_SATIN)
+    g.box(142, 146, int(CY + 8), int(CY + 9), 35, 45, SB_D, material=MAT_SATIN)
+    g.box(142, 146, int(CY - 8), int(CY + 8), 44, 45, SB_D, material=MAT_SATIN)
+    g.box(142, 146, int(CY - 8), int(CY + 8), 35, 36, SB_D, material=MAT_SATIN)
     # 框架前缘亮线 + 角块
     for (yy_, zz_) in ((CY - 8.5, 45), (CY + 8.5, 45), (CY - 8.5, 35), (CY + 8.5, 35)):
         g.box(147, 147, int(round(yy_)), int(round(yy_)), int(zz_), int(zz_), STEEL_L, material=MAT_CHROME)
-    g.box(142, 143, int(CY - 9), int(CY - 8), 44, 45, OL_L, material=MAT_SATIN)
-    g.box(142, 143, int(CY + 8), int(CY + 9), 44, 45, OL_L, material=MAT_SATIN)
+    g.box(142, 143, int(CY - 9), int(CY - 8), 44, 45, SB_L, material=MAT_SATIN)
+    g.box(142, 143, int(CY + 8), int(CY + 9), 44, 45, SB_L, material=MAT_SATIN)
     # 炮口内侧消焰齿（上下各 3 齿）
     for xc in (143, 145):
         g.box(xc, xc, int(CY - 2), int(CY + 2), 43, 43, STEEL_D, material=MAT_SATIN)
@@ -775,12 +780,12 @@ def main():
     # =====================================================================
     am = VoxelVolume(W, L, H)
     ax0, ay0 = 66.0, CY - 9.0
-    am.cyl_z(ax0, ay0, 2.8, 46, 48, OL_DD, material=MAT_SATIN)                  # 底座
-    am.box(int(ax0) - 3, int(ax0) + 3, int(ay0) - 1, int(ay0) + 1, 48, 51, OL_D, material=MAT_SATIN)  # 立柱
+    am.cyl_z(ax0, ay0, 2.8, 46, 48, SB_DD, material=MAT_SATIN)                  # 底座
+    am.box(int(ax0) - 3, int(ax0) + 3, int(ay0) - 1, int(ay0) + 1, 48, 51, SB_D, material=MAT_SATIN)  # 立柱
     am.box(int(ax0) - 2, int(ax0) + 2, int(ay0) - 2, int(ay0) + 2, 51, 52, STEEL_D, material=MAT_SATIN)  # 枪座
     am.cyl_y(ax0, 52.5, 1.6, int(ay0 - 4), int(ay0 + 4), STEEL_D, material=MAT_SATIN)  # 耳轴
-    am.box(int(ax0) - 6, int(ax0) - 3, int(ay0) - 3, int(ay0) - 2, 50, 53, OL_DD, material=MAT_SATIN)  # 弹药箱
-    am.box(int(ax0) - 6, int(ax0) - 3, int(ay0) - 2, int(ay0) + 3, 51, 52, OL_D, material=MAT_SATIN)   # 弹链
+    am.box(int(ax0) - 6, int(ax0) - 3, int(ay0) - 3, int(ay0) - 2, 50, 53, SB_DD, material=MAT_SATIN)  # 弹药箱
+    am.box(int(ax0) - 6, int(ax0) - 3, int(ay0) - 2, int(ay0) + 3, 51, 52, SB_D, material=MAT_SATIN)   # 弹链
     am.compute_cavity_ao(0.14)
     am.shade_surface(warm_top=1.12, cool_shadow=0.80, z_ao_min=0.95)
     am.bevel_edges(1)
@@ -789,7 +794,7 @@ def main():
     ab = VoxelVolume(W, L, H)
     bz = 52.5
     ab.box(int(ax0) - 7, int(ax0) + 5, int(ay0 - 2), int(ay0 + 2), 51, 54, STEEL_D, material=MAT_SATIN)  # 机匣
-    ab.box(int(ax0) - 7, int(ax0) - 5, int(ay0 - 2), int(ay0 + 2), 52, 54, OL_DD, material=MAT_SATIN)   # 枪尾
+    ab.box(int(ax0) - 7, int(ax0) - 5, int(ay0 - 2), int(ay0 + 2), 52, 54, SB_DD, material=MAT_SATIN)   # 枪尾
     ab.box(int(ax0) - 3, int(ax0) - 1, int(ay0 - 3), int(ay0 - 3), 53, 54, STEEL_L, material=MAT_CHROME)  # 拉机柄
     ab.box(int(ax0) + 1, int(ax0) + 3, int(ay0 + 2), int(ay0 + 3), 52, 53, BRASS, material=MAT_CHROME)    # 抛壳/供弹
     # 穿孔散热套筒 + 细长枪管 + 喇叭消焰器
@@ -798,7 +803,7 @@ def main():
         ab.cyl_x(ay0, bz, 1.7, xc, xc, (30, 32, 34), r_in=1.0, material=MAT_MATTE)
     ab.cyl_x(ay0, bz, 0.9, int(ax0) + 17, int(ax0) + 29, STEEL_L, material=MAT_CHROME)
     ab.cyl_x(ay0, bz, 1.4, int(ax0) + 28, int(ax0) + 31, STEEL_D, material=MAT_SATIN)   # 消焰器
-    ab.box(int(ax0) - 7, int(ax0) - 6, int(ay0 - 3), int(ay0 + 3), 51, 55, OL_D, material=MAT_SATIN)     # 护盾小挡板
+    ab.box(int(ax0) - 7, int(ax0) - 6, int(ay0 - 3), int(ay0 + 3), 51, 55, SB_D, material=MAT_SATIN)     # 护盾小挡板
     ab.box(int(ax0) + 2, int(ax0) + 4, int(ay0 - 1), int(ay0 + 1), 54, 55, STEEL_D, material=MAT_SATIN) # 照门
     ab.box(int(ax0) + 24, int(ax0) + 25, int(ay0 - 1), int(ay0 + 1), 54, 54, STEEL_D, material=MAT_SATIN)  # 准星
     ab.compute_cavity_ao(0.14)
@@ -811,13 +816,13 @@ def main():
     # =====================================================================
     sl = VoxelVolume(W, L, H)
     sx0, sy0 = 84.0, CY + 12.0
-    sl.cyl_z(sx0, sy0, 2.4, 46, 48, OL_DD, material=MAT_SATIN)                 # 底座
+    sl.cyl_z(sx0, sy0, 2.4, 46, 48, SB_DD, material=MAT_SATIN)                 # 底座
     sl.box(int(sx0) - 1, int(sx0) + 1, int(sy0) - 1, int(sy0) + 1, 48, 50, STEEL_D, material=MAT_SATIN)
-    sl.cyl_x(sy0, 51.5, 3.8, 80, 89, OL_D, material=MAT_SATIN)                  # 灯筒
+    sl.cyl_x(sy0, 51.5, 3.8, 80, 89, SB_D, material=MAT_SATIN)                  # 灯筒
     sl.cyl_x(sy0, 51.5, 3.2, 89, 90, GLASS_D, material=MAT_GLASS)               # 镜面座
     sl.cyl_x(sy0, 51.5, 2.4, 89, 91, (255, 224, 160), emissive=True, material=MAT_GLASS)  # 红外滤光镜
-    sl.box(79, 81, int(sy0) - 2, int(sy0) + 2, 53, 55, OL_D, material=MAT_SATIN)   # 遮光罩
-    sl.box(82, 88, int(sy0) - 2, int(sy0) + 2, 55, 55, OL_D, material=MAT_SATIN)
+    sl.box(79, 81, int(sy0) - 2, int(sy0) + 2, 53, 55, SB_D, material=MAT_SATIN)   # 遮光罩
+    sl.box(82, 88, int(sy0) - 2, int(sy0) + 2, 55, 55, SB_D, material=MAT_SATIN)
     sl.cyl_y(84.0, 51.5, 2.0, int(sy0 - 5), int(sy0 - 4), STEEL_D, material=MAT_SATIN)  # 俯仰支臂
     sl.cyl_y(84.0, 51.5, 2.0, int(sy0 + 4), int(sy0 + 5), STEEL_D, material=MAT_SATIN)
     sl.compute_cavity_ao(0.14)
