@@ -116,14 +116,38 @@ def main():
         box = pg.evaluate("""() => { const el = document.querySelector('#build-grid') || document.querySelector('[data-type]').parentElement; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }""")
         x, y, w, h = [max(0, int(v)) for v in box]
         pg.screenshot(path=str(SHOTS / "units_game_09_build_panel.png"), clip={"x": max(0, x - 8), "y": max(0, y - 26), "width": min(1440 - max(0, x - 8), w + 16), "height": min(820 - max(0, y - 26), h + 34)})
-        rb = pg.evaluate("""() => ({ veh: !!document.getElementById('vehicle-grid'), def: !!document.getElementById('defense-grid'),
-            vehTitle: (document.getElementById('vehicle-title') || {}).textContent || '', defTitle: (document.getElementById('defense-title') || {}).textContent || '',
-            vehEmpty: (document.querySelector('#vehicle-grid .build-empty') || {}).textContent || '', defEmpty: (document.querySelector('#defense-grid .build-empty') || {}).textContent || '',
-            buildItems: document.querySelectorAll('#build-grid .build-item').length })""")
-        print("rightbar pannels:", rb)
-        assert rb["veh"] and rb["def"] and "VEHICLE" in rb["vehTitle"] and "DEFENSE" in rb["defTitle"] and rb["buildItems"] == 4, rb
-        assert "载具" in rb["vehEmpty"] and "防御" in rb["defEmpty"], rb
-        pg.screenshot(path=str(SHOTS / "units_game_22_rightbar_empty_panels.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
+        rb = pg.evaluate("""() => ({ tabs: [...document.querySelectorAll('#ra-tabs .ra-tab')].map(b => b.dataset.tab + ':' + b.textContent.trim()),
+            active: (document.querySelector('#ra-tabs .ra-tab.active') || {}).dataset?.tab || null,
+            bodyTab: document.getElementById('ra-body').dataset.tab,
+            vis: ['build-grid','defense-grid','vehicle-grid'].map(id => getComputedStyle(document.getElementById(id)).display),
+            buildItems: document.querySelectorAll('#build-grid .build-item').length,
+            desc: window.__RA.desc() })""")
+        print("RA sidebar:", rb)
+        assert len(rb["tabs"]) == 3 and rb["tabs"][0].startswith("build:") and rb["tabs"][1].startswith("defense:") and rb["tabs"][2].startswith("vehicle:"), rb["tabs"]
+        assert "建筑" in rb["tabs"][0] and "防御" in rb["tabs"][1] and "载具" in rb["tabs"][2] and rb["buildItems"] == 4, rb
+        assert rb["active"] == "build" and rb["bodyTab"] == "build" and rb["vis"][0] == "grid" and rb["vis"][1] == "none" and rb["vis"][2] == "none", rb
+        # 切到 防御 / 载具 页签：对应网格显示空态，说明框切换
+        for tb, tx in [("defense", "防御"), ("vehicle", "载具")]:
+            pg.click(f'#ra-tabs .ra-tab[data-tab="{tb}"]')
+            time.sleep(0.25)
+            r2 = pg.evaluate("""(tb) => ({ tab: window.__RA.tab(), bodyTab: document.getElementById('ra-body').dataset.tab,
+                vis: ['build-grid','defense-grid','vehicle-grid'].map(id => getComputedStyle(document.getElementById(id)).display),
+                empty: (document.querySelector('#' + tb + '-grid .build-empty') || {}).textContent || '', desc: window.__RA.desc() })""", tb)
+            print("tab", tb, r2)
+            assert r2["tab"] == tb and r2["bodyTab"] == tb and r2["vis"][0] == "none" and "EMPTY" in r2["empty"] and tx in r2["desc"]["t"], r2
+            if tb == "vehicle":
+                pg.screenshot(path=str(SHOTS / "units_game_23_ra_tab_vehicle.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
+        pg.click('#ra-tabs .ra-tab[data-tab="build"]')
+        time.sleep(0.25)
+        # 悬停建筑卡 → 说明框显示该建筑描述
+        pg.hover('#build-grid .build-item[data-type="construction_yard"]')
+        time.sleep(0.25)
+        d1 = pg.evaluate("window.__RA.desc()")
+        print("hover desc:", d1)
+        assert "建造场" in d1["t"] and len(d1["b"]) > 12, d1
+        pg.mouse.move(600, 400)
+        time.sleep(0.2)
+        pg.screenshot(path=str(SHOTS / "units_game_22_rightbar_ra_layout.png"), clip={"x": 1220, "y": 44, "width": 220, "height": 620})
 
         # ---- STATE → 受损 ----
         pg.evaluate("window.__TACTICAL.setAllState('damaged')")

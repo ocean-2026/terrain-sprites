@@ -589,6 +589,138 @@ def main():
     s = s.replace("`UNITS v3.4 ONLINE · ", "`UNITS v3.4.1 ONLINE · ")
     s = s.replace("if (el) el.textContent = 'UNITS v3.4 · ' + V3_LEVEL;", "if (el) el.textContent = 'UNITS v3.4.1 · ' + V3_LEVEL;")
     s = s.replace("version: '3.4.0', types: BLD_META.types", "version: '3.4.1', types: BLD_META.types")
+# ---------- 18) v3.5 右栏改为「红警」风格：动作条 → 页签（建筑/防御/载具）→ 图标网格 → 说明框 → 统计 ----------
+    i = s.find('    <div class="panel-title"><span class="tick"></span>BUILD<span id="build-mode-tag"></span></div>')
+    jmark = '    <div class="build-grid unit-grid is-empty" id="defense-grid" data-empty="true"><div class="build-empty">— 暂无防御 · EMPTY —</div></div>\n'
+    j = s.find(jmark, i); assert i > 0 and j > i, (i, j)
+    ra_html = '''    <!-- v3.5 RA2 风格右栏（红警布局）：动作条 → 页签（建筑 / 防御 / 载具）→ 图标网格 → 说明框 → 统计 -->
+    <div class="build-ctrl ra-acts">
+      <button id="btn-state" class="fui-btn" title="切换全部建筑 intact / damaged">STATE · INTACT</button>
+      <button id="btn-demolish" class="fui-btn" title="拆除模式：点击建筑拆除（或直接右键建筑）">DEMOLISH</button>
+      <button id="btn-reset" class="fui-btn" title="恢复预置基地（折叠集装箱 ×2 落地自动展开：建造场 4×4 / 打印厂 2×2）">RESET BASE</button>
+    </div>
+    <div id="ra-tabs" class="ra-tabs" role="tablist">
+      <button class="ra-tab active" data-tab="build" role="tab" title="建筑 BUILD"><i>▦</i><b>建筑</b><span class="n" id="ra-n-build">4</span></button>
+      <button class="ra-tab" data-tab="defense" role="tab" title="防御 DEFENSE"><i>◈</i><b>防御</b><span class="n" id="ra-n-defense">0</span></button>
+      <button class="ra-tab" data-tab="vehicle" role="tab" title="载具 VEHICLE"><i>⚙</i><b>载具</b><span class="n" id="ra-n-vehicle">0</span></button>
+    </div>
+    <div class="ra-body" id="ra-body" data-tab="build">
+      <div class="build-grid" id="build-grid"></div>
+      <div class="build-grid unit-grid is-empty" id="defense-grid" data-empty="true"><div class="build-empty">— 暂无防御 · EMPTY —</div></div>
+      <div class="build-grid unit-grid is-empty" id="vehicle-grid" data-empty="true"><div class="build-empty">— 暂无载具 · EMPTY —</div></div>
+    </div>
+    <div class="ra-desc" id="ra-desc">
+      <div class="d-t"><span id="ra-desc-t">建筑 · BUILD</span><span id="build-mode-tag"></span></div>
+      <div class="d-b" id="ra-desc-b">选择一项建筑后点击地图放置；右键 / Esc 取消。</div>
+    </div>
+    <div class="bld-stats">
+      <div class="kv"><span class="k">BUILDINGS</span><span class="v" id="ro-buildings">--</span></div>
+      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
+    </div>
+'''
+    s = s[:i] + ra_html + s[j + len(jmark):]
+
+    k = s.find('</head>'); assert k > 0
+    s = s[:k] + '''<style>
+  /* ---- v3.5 红警（RA2）风格右栏：动作条 → 页签 → 图标网格 → 说明框 → 统计 ---- */
+  #rightbar { overflow: hidden; }
+  #rightbar .ra-acts { margin-top: 0; }
+  #rightbar .ra-tabs { display: flex; gap: 2px; margin-top: 2px; flex-shrink: 0; }
+  #rightbar .ra-tab {
+    flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 0;
+    padding: 3px 0 2px; cursor: pointer; font: inherit; line-height: 1.05;
+    background: linear-gradient(180deg, rgba(0,40,54,.72), rgba(0,14,22,.78));
+    border: 1px solid var(--fui-line); border-bottom-color: rgba(0,229,255,.45); border-radius: 3px 3px 0 0;
+    color: var(--fui-text-dim); opacity: .7; transition: opacity .12s, background .12s, color .12s, border-color .12s;
+  }
+  #rightbar .ra-tab i { font-style: normal; font-size: 11px; line-height: 1.1; }
+  #rightbar .ra-tab b { font-weight: 600; font-size: 9px; letter-spacing: .12em; }
+  #rightbar .ra-tab .n { position: absolute; top: 1px; right: 3px; font-size: 7.5px; color: var(--fui-text-dim); }
+  #rightbar .ra-tab:hover { opacity: 1; }
+  #rightbar .ra-tab.active {
+    opacity: 1; color: var(--fui-cyan);
+    background: linear-gradient(180deg, rgba(0,132,164,.55), rgba(0,34,48,.72));
+    border-color: rgba(0,229,255,.68); border-bottom-color: rgba(0,34,48,.9);
+    box-shadow: inset 0 1px 0 rgba(0,229,255,.40), 0 0 10px rgba(0,229,255,.16);
+    transform: translateY(1px);
+  }
+  #rightbar .ra-tab.active .n { color: var(--fui-cyan); }
+  #rightbar .ra-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 3px 1px 2px 0; }
+  #rightbar .ra-body .build-grid { display: none; }
+  #rightbar .ra-body[data-tab="build"] #build-grid,
+  #rightbar .ra-body[data-tab="defense"] #defense-grid,
+  #rightbar .ra-body[data-tab="vehicle"] #vehicle-grid { display: grid; }
+  #rightbar .ra-desc {
+    flex-shrink: 0; margin-top: 3px; padding: 5px 7px 6px; min-height: 64px;
+    border: 1px solid var(--fui-line); background: rgba(0,14,22,.66);
+    font-size: 9.5px; line-height: 1.45; color: var(--fui-text);
+  }
+  #rightbar .ra-desc .d-t { display: flex; align-items: center; color: #ffd86a; font-size: 10.5px; letter-spacing: .05em; margin-bottom: 2px; }
+  #rightbar .ra-desc .d-b { color: var(--fui-text-dim); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+  #rightbar .bld-stats { margin-top: 2px; }
+</style>
+''' + s[k:]
+
+    # JS：页签切换 + 说明框（悬停 / 选中建筑卡时显示其 desc）
+    R('''  window.__UNITS = UNITS_API;
+  window.__ANIM = ANIM_API;
+  window.__V3 = V3_API;''', '''  window.__UNITS = UNITS_API;
+  window.__ANIM = ANIM_API;
+  window.__V3 = V3_API;
+
+  /* ---------------- v3.5 红警（RA2）风格右栏：页签切换（建筑 / 防御 / 载具）+ 底部说明框 ---------------- */
+  (function initRaSidebar() {
+    const tabs = document.getElementById('ra-tabs'), body = document.getElementById('ra-body');
+    if (!tabs || !body) return;
+    const DESC = {
+      build: { t: '建筑 · BUILD', b: '选择一项建筑后点击地图放置；右键 / Esc 取消。' },
+      defense: { t: '防御 · DEFENSE', b: '防御栏位为空（EMPTY）：暂无防御设施。' },
+      vehicle: { t: '载具 · VEHICLE', b: '载具栏位为空（EMPTY）：暂无载具单位。' },
+    };
+    const dT = document.getElementById('ra-desc-t'), dB = document.getElementById('ra-desc-b');
+    let tab = 'build', cur = null;
+    function showDesc() {
+      const it = (tab === 'build' && cur) ? BLD_TYPES[cur] : null;
+      if (it) {
+        dT.textContent = (BLD_SHORT[cur] || it.nameZh) + ' · ' + (it.name || cur);
+        dB.textContent = it.desc || (it.nameZh + ' ' + it.size[0] + '×' + it.size[1]);
+      } else { dT.textContent = DESC[tab].t; dB.textContent = DESC[tab].b; }
+    }
+    function raCancel() { try { if (bldBuildMode) cancelBuildMode(); } catch (e) {} }
+    function setTab(nx) {
+      if (!DESC[nx]) return;
+      tab = nx; body.dataset.tab = nx;
+      tabs.querySelectorAll('.ra-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === nx));
+      cur = null; showDesc();
+      if (nx !== 'build') raCancel();
+    }
+    tabs.querySelectorAll('.ra-tab').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); setTab(b.dataset.tab); }));
+    const grid = document.getElementById('build-grid');
+    if (grid) {
+      const bind = () => {
+        grid.querySelectorAll('.build-item').forEach((el) => {
+          if (el._raBound) return; el._raBound = true;
+          el.addEventListener('mouseenter', () => { if (tab === 'build') { cur = el.dataset.type; showDesc(); } });
+          el.addEventListener('mouseleave', () => { if (tab === 'build') { cur = null; showDesc(); } });
+          el.addEventListener('click', () => { cur = el.dataset.type; showDesc(); });
+        });
+      };
+      bind();
+      new MutationObserver(bind).observe(grid, { childList: true });
+    }
+    const nb = document.getElementById('ra-n-build');
+    if (nb) nb.textContent = (document.querySelectorAll('#build-grid .build-item').length || BLD_TYPE_LIST.length);
+    window.__RA = { tab: () => tab, setTab, desc: () => ({ t: dT.textContent, b: dB.textContent }) };
+  })();''', 'ra-js')
+
+    # 版本 → v3.5
+    s = s.replace('UNITS v3.4.1 · FOLD-OUT + AIRDROP</title>', 'UNITS v3.5 · FOLD-OUT + AIRDROP</title>')
+    s = s.replace('· UNITS v3.4.1 · FOLD-OUT + AIRDROP', '· UNITS v3.5 · FOLD-OUT + AIRDROP')
+    s = s.replace('id="ro-style">UNITS v3.4.1 · light', 'id="ro-style">UNITS v3.5 · light')
+    s = s.replace('`UNITS v3.4.1 · ', '`UNITS v3.5 · ')
+    s = s.replace('`UNITS v3.4.1 ONLINE · ', '`UNITS v3.5 ONLINE · ')
+    s = s.replace("if (el) el.textContent = 'UNITS v3.4.1 · ' + V3_LEVEL;", "if (el) el.textContent = 'UNITS v3.5 · ' + V3_LEVEL;")
+    s = s.replace("version: '3.4.1', types: BLD_META.types", "version: '3.5.0', types: BLD_META.types")
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

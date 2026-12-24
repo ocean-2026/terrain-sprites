@@ -408,3 +408,8 @@ python3 assemble_unfold_anim.py printer
 - **空投更慢 + 风摆仿真**：`AIR_H=8.2, AIR_DUR=2.9 s, AIR_SWAY=0.8, AIR_ROT=0.16`；钟摆位移 `(sin(ph) + 0.28·sin(2.3ph+0.7)·min(1,5k))·(1−k)^0.42`，`ph = 2π·1.35k`（1.35 个周期 + 阵风高频扰动）；摆角取「摆速」相位 `cos(ph)`（领先位移 90°，像被风推着摆的伞）并限幅 ±1.5、起摆渐入。末段 15% 仍拉平减速（flare）。
 - **右栏增设 VEHICLE / DEFENSE 空栏**：与 BUILD 并列，`#vehicle-title/#vehicle-grid`（`UNIT` 计数 tag `0`）与 `#defense-title/#defense-grid`，内部为 `.build-empty` 虚线空态「— 暂无载具 / 暂无防御 · EMPTY —」；沿用 `.build-grid`，后续接入实体时替换 `.build-empty` 即可。截图 `shots/units_game_22_rightbar_empty_panels.png`。
 - 自检时刻随新时长更新：para 0.70 s / low 1.50 s / flare 2.75 s / collapse 3.05 s / unfold 3.95 s / built 8.50 s；新增右栏三栏结构断言；全部通过（0 console error，桌面 + 移动端）。
+
+### 15.4 v3.5 右栏改为红警（RA2）风格布局（2026-12-24）
+- **结构**（从上到下，对齐 RA2 苏军侧栏）：`MINIMAP` → **动作条**（`STATE · INTACT | DEMOLISH` 两键一行 + `RESET BASE` 通栏，对应红警的维修/变卖位）→ **页签条** `#ra-tabs`（`▦ 建筑 4` / `◈ 防御 0` / `⚙ 载具 0`，右上角小计数徽标，激活页签下沉 + 青色高亮发光）→ **图标网格区** `#ra-body[data-tab]`（同一时刻只显示当前页签的网格：`#build-grid` 4 项 / `#defense-grid` / `#vehicle-grid` 空态 `— 暂无防御/载具 · EMPTY —`，可滚动）→ **底部说明框** `#ra-desc`（金色标题行 `#ra-desc-t` + 右上角 `#build-mode-tag` 放置状态 + 4 行截断描述 `#ra-desc-b`）→ `BUILDINGS / STATES` 统计。说明框贴底 = RA2 底栏说明区。
+- **交互**：页签点击切换（切离 `build` 页签会自动 `cancelBuildMode()` 取消放置）；鼠标悬停/点击建筑卡时说明框显示 `BLD_TYPES[type].desc`（标题 = `短名 · 英文名`），移开恢复默认提示；MutationObserver 自动给 `createBuildList()` 重建出来的卡片补绑悬停事件。`window.__RA = { tab(), setTab(n), desc() }` 供自检用。
+- **验证**：`shot_units_game.py` 新增断言 —— 3 个页签文案/顺序、`#ra-body` 默认 `build` 且只显示 `#build-grid`(4 项)、点 防御/载具 后只显示对应网格且空态文案含 EMPTY、说明框标题随之切换、悬停建造场卡后说明框含「建造场」及完整描述；截图 `shots/units_game_22_rightbar_ra_layout.png`、`23_ra_tab_defense.png`、`23_ra_tab_vehicle.png`；桌面 + 移动端（390×844）均通过、0 console error。
