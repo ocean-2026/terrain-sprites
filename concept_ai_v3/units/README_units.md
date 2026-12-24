@@ -99,6 +99,7 @@ rig check ok（1 条 warn：body 在切片 (27, 38) 处有 1 px 薄边，非 err
 | 可抓握机械臂（GRIPPER ARM RIG，6 parts） | `rigs/arm_grip_rig/arm_grip_viewer.html` | app_17mfwd785w2 |
 | 装甲运输车（独立载具单位 RIG，7 parts） | `rigs/vehicle_unit_rig/vehicle_unit_viewer.html` | app_17mfvqmk6sn |
 | 补给货箱（CRATE RIG，1 part） | `rigs/crate_rig/crate_viewer.html` | app_17mfwfjn71d |
+| 产品 130「红色雷暴」聚变电磁突击坦克（TANK P130 RIG，16 parts） | `rigs/tank_p130_rig/tank_p130_viewer.html` | app_17mm66yawk5 |
 
 注：生成后把三份 html 的默认 Scale 滑块值调大（机械臂 6 / 运输车 5 / 货箱 7），重新生成时需再调一次。
 `units_showcase_html/` 里的视频展示页（video + 时间轴形式）已按要求移除，不再交付。
@@ -413,3 +414,74 @@ python3 assemble_unfold_anim.py printer
 - **结构**（从上到下，对齐 RA2 苏军侧栏）：`MINIMAP` → **动作条**（`STATE · INTACT | DEMOLISH` 两键一行 + `RESET BASE` 通栏，对应红警的维修/变卖位）→ **页签条** `#ra-tabs`（`▦ 建筑 4` / `◈ 防御 0` / `⚙ 载具 0`，右上角小计数徽标，激活页签下沉 + 青色高亮发光）→ **图标网格区** `#ra-body[data-tab]`（同一时刻只显示当前页签的网格：`#build-grid` 4 项 / `#defense-grid` / `#vehicle-grid` 空态 `— 暂无防御/载具 · EMPTY —`，可滚动）→ **底部说明框** `#ra-desc`（金色标题行 `#ra-desc-t` + 右上角 `#build-mode-tag` 放置状态 + 4 行截断描述 `#ra-desc-b`）→ `BUILDINGS / STATES` 统计。说明框贴底 = RA2 底栏说明区。
 - **交互**：页签点击切换（切离 `build` 页签会自动 `cancelBuildMode()` 取消放置）；鼠标悬停/点击建筑卡时说明框显示 `BLD_TYPES[type].desc`（标题 = `短名 · 英文名`），移开恢复默认提示；MutationObserver 自动给 `createBuildList()` 重建出来的卡片补绑悬停事件。`window.__RA = { tab(), setTab(n), desc() }` 供自检用。
 - **验证**：`shot_units_game.py` 新增断言 —— 3 个页签文案/顺序、`#ra-body` 默认 `build` 且只显示 `#build-grid`(4 项)、点 防御/载具 后只显示对应网格且空态文案含 EMPTY、说明框标题随之切换、悬停建造场卡后说明框含「建造场」及完整描述；截图 `shots/units_game_22_rightbar_ra_layout.png`、`23_ra_tab_defense.png`、`23_ra_tab_vehicle.png`；桌面 + 移动端（390×844）均通过、0 console error。
+
+## 16. 产品 130「红色雷暴」聚变电磁突击坦克（苏联风格）`tank_p130_rig`
+
+> 2026-12-24 · 用户指令：「用精灵切片技术做一个坦克动画。概念命名：产品 130『红色雷暴』聚变电磁突击坦克（苏联风格）」。
+> 全流程复用现有体素 sprite-stacking 管线：`build_tank_p130_rig.py`（造型）→ `articulate.py --check --atlas --preview --html`（校验 / 图集 / 预览 / 3D 铰接查看器）→ `render_tank_anim.py` + `assemble_tank_anim.py`（96 帧转台动画）→ `make_tank_sprite.py`（透明底精灵）。
+
+### 16.1 造型与规模
+
+画布 **148×88×58 vx**（车头朝 +x，关于 y=43.5 镜像），**16 个零件**，合计 **308,076 体素**（外表面 67,983 surf px）。比运输车（96×42×54、78×33×39）体量约 1.9×，低矮宽大、四履带铸铁堡垒轮廓。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 142×88×32 @ (0,0,8) | (67, 43.5, 0) 静态 | 232,951 | 飞碟式上装甲壳体 + IS-7/279 混合大倾角箭簇首（z 21..33 逐层后收 1.3 vx/层）+ 驾驶员舱（窄观察窗 + 防弹百叶）+ 聚变动力舱 + 发动机舱 + 侧裙/ERA/格栅/备用履带板 |
+| `track_l_outer` / `track_l_inner` / `track_r_inner` / `track_r_outer` | 131×8×19 | 静态 | 各 9,540 | 四履带：每侧两条并列（外侧 y 5..12 / 内侧 y 16..23，镜像 75..82 / 64..71，中间 3 vx 间隙）；体育场环带 r_out 8.2 / r_in 5.4、8 齿抓地齿、履带板明暗链节；内侧两条带静态轮盘（r 4.3 + 4 辐） |
+| `sprocket_front_l` / `sprocket_rear_l` / `sprocket_front_r` / `sprocket_rear_r` | 11×6×11 | 车轴中心 · **y** · −180..180 | 各 455 | 外侧两条履带两端带 8 齿的主动/诱导轮（轮毂镀铬 + 4 辐镂空 + 红色轴心灯），可滚动 |
+| `turret` | 71×42×25 @ (25,23,33) | (64, 43.5, 33) · **z** · ±180 | 30,749 | 大型铸造低矮炮塔（r=10 圆角铸造体 + taper_top 3）+ 后部加长尾舱（x 28..52）：超导线圈筒 ×4（铜色 + 青色发光环）、电容组（铜排 + 青色状态灯带）、尾部两组大型散热器（圆框 + 散热片 + 内腔暗底）、指挥塔/装填手舱盖、双镜头激光测距仪、3 管 ×2 烟雾弹发射器、鞭状通信天线（红尖灯）、扶手、铸造焊缝与铆钉；侧壁涂装白漆「130」与褪色红星 |
+| `gun` | 56×21×16 @ (92,33,35) | 父 `turret` · (88, 43.5, 41) · **y** · −22..6（负角=抬起） | 5,443 | 超长电磁轨道炮：炮根装甲套筒 + 粗壮耳轴/液压机构 + 回旋冷却管；x 104..146 方形双轨（两轨 y ±3.2..6.6、z 38..43），内侧铜色加速轨 + 青色辉光条、中央间隙横向磁通隔环（每 9 vx，青色发光芯）、外侧冷却套（每 7 vx 青环）、顶部加强肋（每 5 vx）；x 142..146 巨大炮口制退/消焰方框（y ±9 · z 35..45、四角亮块、上下消焰齿）；炮管顶部 3 道白色识别带 |
+| `aa_mount` | 10×9×9 @ (60,30,46) | 父 `turret` · (66, 43.5−9, 46) · **z** · ±150 | 260 | 老式高射机枪底座 / 立柱 / 枪座 / 耳轴 / 弹药箱 / 弹链 |
+| `aa_barrel` | 38×7×5 @ (59,31,51) | 父 `aa_mount` · (66, 34.5, 52.5) · **y** · −35..20 | 479 | 机匣 + 穿孔散热套筒（每 2 vx 孔）+ 细长枪管 + 喇叭消焰器 + 护盾小挡板 + 照门/准星 + 拉机柄 |
+| `searchlight` | 13×11×10 @ (79,50,46) | 父 `turret` · (84, 43.5+12, 46) · **z** · ±65 | 610 | 红外探照灯：底座 + 灯筒 + 发光红外滤光镜 + 遮光罩 + 俯仰支臂 |
+| `fan_l` / `fan_r` | 2×9×8 | 父 `turret` · (27.5, 43.5∓7.5, 40.5) · **x** · ±180 | 各 76 | 炮塔尾部散热器 5 叶风扇（轮缘 + 轮毂），可反向旋转 |
+
+### 16.2 概念 → 体素落点
+
+- **车体**：首上大倾角箭簇首 + 鼻脊亮线 + 白色冬季识别条；驾驶员舱埋在前部中央（防弹百叶 x=124/125、舱盖把手）；聚变动力舱 x 85..113：一排 5 块铆接检修盖（两端+中段铆钉 BRASS、提手、琥珀/CYAN 小灯）、两侧翼横片散热百叶（z 22..31）、磁流体冷却管道（粗管 + 铜芯 + 4 卡箍/侧）、粗大波纹管（`ribbed_hose` 沿 x 交替半径 2.9/2.1 两道）、红色手轮阀门、黄黑警示条（动力舱前后 & 车尾）、黄色反应堆警示灯（侧 4 + 顶面 4）；发动机舱 x 4..28：大散热风扇（护圈 + 7 叶 + 轴毂 + 护栅横条）、两侧纵置排气管（锈色热变色段 + 黑管口 + 卡箍）、尾拖曳钩 ×2、红/琥珀示廓灯。
+- **行走**：四履带 + 宽履带板（链节明暗 + 抓地齿 + 履带销点）；厚重侧裙 9 段（检修孔、排泥口、上缘折边、螺栓）；ERA 反应装甲砖 16 块/侧（5×2×6、螺栓 + 中缝）；备用履带板 2 块/侧；车尾两侧格栅装甲（11 竖条 + 3 横梁）。
+- **涂装**：深橄榄绿 `OL(74,86,52)` / 受光 `OL_L(92,103,65)` / 暗 `OL_D(50,59,36)`；白漆手写「130」（5×7 点阵 ×2 倍 = 10×14 vx，双面）+ 褪色红星 11×11（气刷掉漆 `chip` 抖动）+ 标语「为了祖国」（NotoSansCJK-Bold 11px 取阈值位图 → 车体侧翼 40×10 vx，双面）+ 车首红星与近卫军徽（橙黑圣乔治绶带 + 金星 9×9，`paint_front` 沿前斜面贴附）；`paint_side / paint_front` 统一「行 0=顶、列 0=左」，`side='l'` 自动镜像列。
+- **照明**：红色示廓灯、黄色反应堆警示灯、超导线圈青色发光环、电容状态灯带、炮管加速轨青色辉光、红外滤光镜（均为 `emissive` 通道，随 `emi_gain` 呼吸）。
+
+### 16.3 转台动画 `tank_p130_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **860×860**，S=4.6，pitch 28°，yaw = −32° + 3.75°·f（相机绕车 360°）：
+
+| 关节 | 运动 |
+|---|---|
+| `turret` | 34°·sin(2πt/8)：左右扫视，t=2 s 达 +34°、t=6 s 达 −34° |
+| `gun` | −5.5° − 10.5°·cos(2πt/8)：仰角在 −16°（抬起）↔ +5°（压平）之间缓慢俯仰 |
+| `aa_mount` / `aa_barrel` | 55°·sin(2πt/3.2+0.5) 回旋 / −15° − 7°·sin(2πt/2.4) 俯仰（高射机枪随动） |
+| `searchlight` | 25°·sin(2πt/4+1) 左右摆动 |
+| `fan_l` / `fan_r` | +40°/帧、−55°/帧 反向旋转 |
+| 4× `sprocket_*` | 18°/帧 滚动 |
+| 全局 | `emi_gain = 0.92 + 0.20·sin(2πt/1.0) + 0.08·sin(2πt/0.35)` 灯光呼吸；背景平台环 + 地面椭圆阴影（66×36 vx） |
+
+产物：`anim/tank_p130_anim.mp4`（860×860 h264，8.0 s）、`tank_p130_anim_web.mp4`（480×480）、`tank_p130_anim.gif`（480×480）、`tank_p130_sheet.png`（3×3 分镜，1736×1856）；`anim/tank_frames/` 96 帧原始 PNG 已加入 `.gitignore`。透明底精灵：`sprites/tank_p130_sprite.png`（1413×896 RGBA，yaw −34° / pitch 28° / S=8.2，摆好关节姿态）。
+
+### 16.4 交互查看器（ply2d 3D 铰接 rig，自包含单文件）
+
+`rigs/tank_p130_rig/tank_p130_viewer.html`（258 KB，rig + atlas base64 内嵌）：拖拽旋转 / 滚轮缩放 / Turntable 360° / Animate hinges / 右侧 16 零件逐件显隐与 11 个关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°。
+- 生成后把自动缩放目标由模板的 `420/maxSpan` 改为 `900/maxSpan`（148 宽 → 默认 6x，否则只有 2x 太小），重新生成时需再改一次。
+- 验证（Chromium headless 1440×900）：0 console error；关节滑块全响应（turret 24° / gun −11° / aa_mount 55° / aa_barrel −18° / searchlight 22° / fan 50°·130°）；平均帧耗时 ≈ 22 ms；Explode 72% + Midnight 正常。
+- 在线：**app_17mm66yawk5**（https://4msum3n2hhgn2.doubao.link/app/app_17mm66yawk5 ，release `7722819546348440884` finished）。
+
+### 16.5 复现与校验
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_p130_rig.py                                   # 16 零件 → rigs/tank_p130_rig/
+python3 tools/articulate.py ../rigs/tank_p130_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_p130_rig/rig_check.png \
+  --html ../rigs/tank_p130_rig/tank_p130_viewer.html \
+  --title "产品 130「红色雷暴」· 聚变电磁突击坦克 · PRODUCT 130 RED THUNDERSTORM"
+python3 render_tank_anim.py --frames ../anim/tank_frames          # 96 帧（~1.5 s/帧）
+python3 assemble_tank_anim.py                                     # sheet / gif / mp4
+python3 make_tank_sprite.py                                       # sprites/tank_p130_sprite.png
+```
+
+- `articulate.py --check`：**0 error**，5 条无害 warn（hull/turret 的 1px 薄边为涂装/扶手，`gun` 的 pivot (88,43.5,41) 距炮体 4 vx 是刻意的耳轴位置，fan 2 vx 厚圆盘）。
+- 图集 `atlas_slices/normals/emissive/materials.png` 4544×252，16 parts；`rig_check.png` 八宫格预览。
+- 截图：`shots/tank_p130_hero.png`、`tank_p130_sheet.png`、`tank_p130_rig_check.png`、`tank_p130_viewer_hero.png`、`tank_p130_viewer_posed.png`、`tank_p130_viewer_exploded.png`、`tank_p130_sprite.png`。
+- 已知备忘：`paint_side/paint_front/paint_top` 的像素图行序必须 `z = z0 + (hh-1-j)`（翻转前文字/红星都是倒的）；`side='l'` 需镜像列；在斜面（箭簇首）上贴图要 `paint_front` 逐列取最外层 x，且贴图前不要把白色条带画到徽记所在 y 区间。
+

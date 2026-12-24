@@ -9,3 +9,6 @@ concept_ai_v3/units/anim/unfold_yard_frames/
 concept_ai_v3/units/anim/unfold_printer_frames/
 concept_ai_v3/units/anim/unfold_game_yard_frames/
 concept_ai_v3/units/anim/unfold_game_printer_frames/
+
+# 产品 130 坦克动画原始帧（可由 render_tank_anim.py 复现）
+concept_ai_v3/units/anim/tank_frames/
