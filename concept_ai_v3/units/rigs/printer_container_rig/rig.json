@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 48,
+    "l": 72,
+    "h": 48
+  },
+  "center": [
+    23.5,
+    35.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "base",
+      "w": 30,
+      "l": 54,
+      "h": 7,
+      "offset": [
+        9.0,
+        9.0,
+        0.0
+      ],
+      "pivot": [
+        24.0,
+        36.0,
+        0.0
+      ],
+      "axis": null,
+      "slices": "base_slices.png",
+      "voxels": 5006,
+      "normals": "base_normals.png",
+      "emissive": "base_emissive.png",
+      "materials": "base_materials.png"
+    },
+    {
+      "name": "lock0",
+      "w": 4,
+      "l": 4,
+      "h": 5,
+      "offset": [
+        6.0,
+        10.0,
+        5.0
+      ],
+      "pivot": [
+        7.5,
+        11.5,
+        7.0
+      ],
+      "axis": "z",
+      "slices": "lock0_slices.png",
+      "voxels": 68,
+      "limits": [
+        0.0,
+        75.0
+      ],
+      "normals": "lock0_normals.png",
+      "emissive": "lock0_emissive.png",
+      "materials": "lock0_materials.png"
+    },
+    {
+      "name": "lock1",
+      "w": 4,
+      "l": 4,
+      "h": 5,
+      "offset": [
+        38.0,
+        10.0,
+        5.0
+      ],
+      "pivot": [
+        39.5,
+        11.5,
+        7.0
+      ],
+      "axis": "z",
+      "slices": "lock1_slices.png",
+      "voxels": 68,
+      "limits": [
+        0.0,
+        75.0
+      ],
+      "normals": "lock1_normals.png",
+      "emissive": "lock1_emissive.png",
+      "materials": "lock1_materials.png"
+    },
+    {
+      "name": "lock2",
+      "w": 4,
+      "l": 4,
+      "h": 5,
+      "offset": [
+        6.0,
+        58.0,
+        5.0
+      ],
+      "pivot": [
+        7.5,
+        59.5,
+        7.0
+      ],
+      "axis": "z",
+      "slices": "lock2_slices.png",
+      "voxels": 68,
+      "limits": [
+        0.0,
+        75.0
+      ],
+      "normals": "lock2_normals.png",
+      "emissive": "lock2_emissive.png",
+      "materials": "lock2_materials.png"
+    },
+    {
+      "name": "lock3",
+      "w": 4,
+      "l": 4,
+      "h": 5,
+      "offset": [
+        38.0,
+        58.0,
+        5.0
+      ],
+      "pivot": [
+        39.5,
+        59.5,
+        7.0
+      ],
+      "axis": "z",
+      "slices": "lock3_slices.png",
+      "voxels": 68,
+      "limits": [
+        0.0,
+        75.0
+      ],
+      "normals": "lock3_normals.png",
+      "emissive": "lock3_emissive.png",
+      "materials": "lock3_materials.png"
+    },
+    {
+      "name": "wall_l",
+      "w": 4,
+      "l": 52,
+      "h": 21,
+      "offset": [
+        10.0,
+        10.0,
+        5.0
+      ],
+      "pivot": [
+        10.0,
+        35.5,
+        5.0
+      ],
+      "axis": "y",
+      "slices": "wall_l_slices.png",
+      "voxels": 2870,
+      "limits": [
+        -90.0,
+        0.0
+      ],
+      "normals": "wall_l_normals.png",
+      "emissive": "wall_l_emissive.png",
+      "materials": "wall_l_materials.png"
+    },
+    {
+      "name": "lid_l",
+      "w": 15,
+      "l": 52,
+      "h": 4,
+      "offset": [
+        9.0,
+        10.0,
+        25.0
+      ],
+      "pivot": [
+        9.5,
+        35.5,
+        26.5
+      ],
+      "axis": "y",
+      "slices": "lid_l_slices.png",
+      "voxels": 1768,
+      "parent": "wall_l",
+      "limits": [
+        0.0,
+        100.0
+      ],
+      "normals": "lid_l_normals.png",
+      "emissive": "lid_l_emissive.png",
+      "materials": "lid_l_materials.png"
+    },
+    {
+      "name": "wall_r",
+      "w": 4,
+      "l": 52,
+      "h": 21,
+      "offset": [
+        34.0,
+        10.0,
+        5.0
+      ],
+      "pivot": [
+        37.0,
+        35.5,
+        5.0
+      ],
+      "axis": "y",
+      "slices": "wall_r_slices.png",
+      "voxels": 2870,
+      "limits": [
+        0.0,
+        90.0
+      ],
+      "normals": "wall_r_normals.png",
+      "emissive": "wall_r_emissive.png",
+      "materials": "wall_r_materials.png"
+    },
+    {
+      "name": "lid_r",
+      "w": 15,
+      "l": 52,
+      "h": 4,
+      "offset": [
+        24.0,
+        10.0,
+        25.0
+      ],
+      "pivot": [
+        37.5,
+        35.5,
+        26.5
+      ],
+      "axis": "y",
+      "slices": "lid_r_slices.png",
+      "voxels": 1768,
+      "parent": "wall_r",
+      "limits": [
+        -100.0,
+        0.0
+      ],
+      "normals": "lid_r_normals.png",
+      "emissive": "lid_r_emissive.png",
+      "materials": "lid_r_materials.png"
+    },
+    {
+      "name": "wall_f",
+      "w": 20,
+      "l": 7,
+      "h": 20,
+      "offset": [
+        14.0,
+        7.0,
+        5.0
+      ],
+      "pivot": [
+        23.5,
+        10.0,
+        5.0
+      ],
+      "axis": "x",
+      "slices": "wall_f_slices.png",
+      "voxels": 1572,
+      "limits": [
+        0.0,
+        90.0
+      ],
+      "normals": "wall_f_normals.png",
+      "materials": "wall_f_materials.png"
+    },
+    {
+      "name": "wall_b",
+      "w": 20,
+      "l": 4,
+      "h": 20,
+      "offset": [
+        14.0,
+        58.0,
+        5.0
+      ],
+      "pivot": [
+        23.5,
+        61.0,
+        5.0
+      ],
+      "axis": "x",
+      "slices": "wall_b_slices.png",
+      "voxels": 1396,
+      "limits": [
+        -90.0,
+        0.0
+      ],
+      "normals": "wall_b_normals.png",
+      "emissive": "wall_b_emissive.png",
+      "materials": "wall_b_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 400,
+    "height": 289,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "base": {
+        "y": 0,
+        "w": 30,
+        "l": 54,
+        "h": 7
+      },
+      "lock0": {
+        "y": 54,
+        "w": 4,
+        "l": 4,
+        "h": 5
+      },
+      "lock1": {
+        "y": 58,
+        "w": 4,
+        "l": 4,
+        "h": 5
+      },
+      "lock2": {
+        "y": 62,
+        "w": 4,
+        "l": 4,
+        "h": 5
+      },
+      "lock3": {
+        "y": 66,
+        "w": 4,
+        "l": 4,
+        "h": 5
+      },
+      "wall_l": {
+        "y": 70,
+        "w": 4,
+        "l": 52,
+        "h": 21
+      },
+      "lid_l": {
+        "y": 122,
+        "w": 15,
+        "l": 52,
+        "h": 4
+      },
+      "wall_r": {
+        "y": 174,
+        "w": 4,
+        "l": 52,
+        "h": 21
+      },
+      "lid_r": {
+        "y": 226,
+        "w": 15,
+        "l": 52,
+        "h": 4
+      },
+      "wall_f": {
+        "y": 278,
+        "w": 20,
+        "l": 7,
+        "h": 20
+      },
+      "wall_b": {
+        "y": 285,
+        "w": 20,
+        "l": 4,
+        "h": 20
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

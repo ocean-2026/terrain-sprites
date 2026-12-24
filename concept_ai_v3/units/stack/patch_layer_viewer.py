@@ -48,6 +48,42 @@ PRESETS = {
         "title": "3D激光打印工厂 · 图层拆解 · 3D LASER PRINTING FACTORY (6 LAYERS)",
         "scale_px": 480,
     },
+    "yard_container": {
+        "rank": "const LAYER_RANK = { base: 0, lock0: 1, lock1: 1, lock2: 1, lock3: 1, wall_l: 2, wall_r: 2, wall_f: 2, wall_b: 2, lid_l: 3, lid_r: 3 };",
+        "label": '''const LAYER_LABEL = {
+  base: "0 · 底架（滑橇 / 底板引导圈 / 底角件 / 铰链座）",
+  lock0: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock1: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock2: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock3: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  wall_l: "2 · 左长边壁（瓦楞 + 白蓝双翼 + 盾徽 · 轴 y −90°）",
+  wall_r: "2 · 右长边壁（瓦楞 + 白蓝双翼 + 盾徽 · 轴 y +90°）",
+  wall_f: "2 · 前端壁（锁杆 ×4 / 把手 / 警示带 · 轴 x +90°）",
+  wall_b: "2 · 后端壁（百叶 ×2 / 警示带 · 轴 x −90°）",
+  lid_l: "3 · 左顶盖（parent=wall_l · 再折 +100°）",
+  lid_r: "3 · 右顶盖（parent=wall_r · 再折 −100°）"
+};''',
+        "title": "盟军建造场 · 折叠集装箱（展开前）· ALLIED FOLD-OUT CONTAINER",
+        "scale_px": 600,
+    },
+    "printer_container": {
+        "rank": "const LAYER_RANK = { base: 0, lock0: 1, lock1: 1, lock2: 1, lock3: 1, wall_l: 2, wall_r: 2, wall_f: 2, wall_b: 2, lid_l: 3, lid_r: 3 };",
+        "label": '''const LAYER_LABEL = {
+  base: "0 · 底架（滑橇 / 底板引导圈 / 底角件 / 铰链座）",
+  lock0: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock1: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock2: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  lock3: "1 · 角部扭转锁（轴 z · 0→75° 解锁）",
+  wall_l: "2 · 左长边壁（瓦楞 + 青色虚线光带 + 蓝白铭牌 · 轴 y −90°）",
+  wall_r: "2 · 右长边壁（瓦楞 + 青色虚线光带 + 蓝白铭牌 · 轴 y +90°）",
+  wall_f: "2 · 前端壁（锁杆 ×4 / 把手 / 警示带 · 轴 x +90°）",
+  wall_b: "2 · 后端壁（百叶 ×2 / 警示带 · 轴 x −90°）",
+  lid_l: "3 · 左顶盖（青色激光格 / 琥珀打印床圈 · parent=wall_l）",
+  lid_r: "3 · 右顶盖（青色激光格 / 琥珀打印床圈 · parent=wall_r）"
+};''',
+        "title": "3D 打印厂 · 折叠集装箱（展开前）· FAB-PRINT FOLD-OUT CONTAINER",
+        "scale_px": 600,
+    },
 }
 
 if __name__ == "__main__":

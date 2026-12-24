@@ -5,3 +5,5 @@ concept_ai_v3/units/anim/grasp_frames/
 concept_ai_v3/units/anim/vehicle_frames/
 *.log
 concept_ai_v3/units/anim/vf_frames/
+concept_ai_v3/units/anim/unfold_yard_frames/
+concept_ai_v3/units/anim/unfold_printer_frames/

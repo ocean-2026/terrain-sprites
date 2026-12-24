@@ -295,3 +295,79 @@ python3 render_vf_anim.py --test /tmp/vf_test         # 6 张抽帧
 python3 render_vf_anim.py --frames ../anim/vf_frames  # 124 帧 ~14 分钟
 python3 assemble_vf_anim.py                           # sheet / gif / mp4 / web
 ```
+
+## 13. 折叠集装箱 rig ×2：`yard_container_rig` / `printer_container_rig`
+
+给「盟军建造场」「3D 打印厂」各做一个**展开前**的折叠集装箱形态：一个**小于运输车**（`vehicle_unit_rig` 视觉 78×33×54 vx）的自带铰链方箱，收起时是标准 20ft 折叠集装箱房的样子，把所有 Hinge 滑块拉到位就平铺成一块十字底板（展开动画见 §14）。
+
+**规模**：画布 48×72×48 vx，箱体外形 **x 10..37（28 宽 + 两侧瓦楞凸棱）· y 10..61（52 长）· z 0..28（滑橇 2 + 底板 3 + 四壁 20 + 顶盖 3）→ 实测包围盒 30×54×33 vx**（含滑橇/角锁/锁杆/把手），明显小于运输车 78×33×54。合计 17,522 体素 / 11 个部件。
+
+**部件与铰链（rig.json 里都是真铰接件）**
+
+| 部件 | 说明 | pivot (中心) | 轴 | parent | limits |
+|---|---|---|---|---|---|
+| `base` | 底架：滑橇 ×2、底板（C1 拼缝 + 青色引导圈）、四底角件 + 琥珀角灯、四边铰链座 | — | — | — | 静态 |
+| `lock0..3` | 四角扭转锁（位置 (6,10)/(38,10)/(6,58)/(38,58)，贴在角柱外侧），琥珀锁灯 | (lx+1.5, ly+1.5, 7) | z | — | 0..75° |
+| `wall_l` / `wall_r` | 长边两壁：瓦楞凸棱 + 上下梁 + 角柱（角柱竖向缝/青色灯）+ 黄黑警示底带 + 编号块/铭牌 | (10, 35.5, 5) / (37, 35.5, 5) | y | — | −90..0 / 0..90° |
+| `lid_l` / `lid_r` | 顶盖双扇（x 10..23 / 24..37，z 25..27，凸棱 + 角件 + 铰链筒） | (9.5, 35.5, 26.5) / (37.5, 35.5, 26.5) | y | `wall_l` / `wall_r` | 0..100° / −100..0° |
+| `wall_f` | 前端壁：4 根镀铬锁杆（y 8..9 外凸）+ 固定座 + 琥珀把手 + 门缝 + 警示带 + 门楣标牌 | (23.5, 10, 5) | x | — | 0..90° |
+| `wall_b` | 后端壁：百叶 ×2 + 警示带 + 青色灯条 | (23.5, 61, 5) | x | — | −90..0° |
+
+**旋转方向（`_rot_axis` 约定：R_y(+θ) 把 +x 压向 −z；R_x(+θ) 把 +z 压向 −y）**：`wall_l` 转 **−90°** 向 −x 倒、`wall_r` **+90°** 向 +x 倒；`wall_f` **+90°** 向 −y 倒、`wall_b` **−90°** 向 +y 倒；`lid_l/lid_r` 在 parent 基础上再折 ±100°。全部转到位后：`wall`+`lid` 平铺在 z≈5..8 的十字底板上，跨 x −25.5..25.5、y −25.5..25.5（相对箱心）。
+
+**涂装（KINDS）**
+- `yard`：盟军蓝 BL 箱体 / BL_L 瓦楞凸棱 / BL_D 槽；两顶盖拼出**白蓝双翼 + 8×8 盾徽**（4 层白羽条逐层缩短，靠轴处青色羽尖；盾徽白边 + 蓝底 + 中间青色星条，右盖自动镜像）；长边壁：白虚线上横带 + 白框蓝底编号块；角柱琥珀灯 + 青灯。
+- `printer`：石墨 S1 箱体 / S2 凸棱 / G3 槽 + 钢灰底架；顶盖为**青色激光格**（竖向线连过凸棱、横向线在平板行）+ BL 蓝框线 + **琥珀打印床圈** + 四角琥珀标；长边壁青色虚线光带（emissive）+ 蓝白铭牌；端壁锁杆镀铬。
+
+> 踩坑：`build_container_rig.py` 里箱心 `CCX, CCY = 23.5, 35.5` 原本叫 `CX, CY`，和下方色板 `CY = (79,216,232)` 撞名，导致 pivot 变成颜色元组、`export_part` 报 `float() argument … not 'tuple'`；已改名 `CCX/CCY`。
+
+**产物**
+- `rigs/yard_container_rig/`、`rigs/printer_container_rig/`：`rig.json` + 11×(`*_slices/normals/emissive/materials.png`) + `atlas_*.png` + `rig_check.png` + `*_container_viewer.html`（articulate 3D 铰接 rig viewer，已用 `patch_layer_viewer.py` 注入 `yard_container` / `printer_container` 预设：4 级拆层 base / lock / wall / lid，中文图层名，scale 600）
+- 校验：`articulate.py --check` 无 error，只剩 2 条无害 warn（`wall_f` 锁杆 1px 细杆；`lid` pivot 距 parent 2.6 vx）
+- 截图：`shots/yard_container_view.png`、`shots/printer_container_view.png`、`shots/container_states_check.png`（闭合 / 解锁 / 全开 / 半开四态联系表）
+- 在线：yard `app_17mkpc15c3t`（https://4msum3n2hhgn2.doubao.link/app/app_17mkpc15c3t）、printer `app_17mkpvtyt7e`（https://4msum3n2hhgn2.doubao.link/app/app_17mkpvtyt7e）
+
+**复现**：
+```bash
+cd concept_ai_v3/units/stack
+python3 build_container_rig.py                 # 生成两个 rig（可传参数 yard / printer）
+cd ..
+python3 stack/tools/articulate.py rigs/yard_container_rig/rig.json --check --atlas --preview rigs/yard_container_rig/rig_check.png --html rigs/yard_container_rig/yard_container_viewer.html --title "盟军建造场 · 折叠集装箱（展开前）· ALLIED FOLD-OUT CONTAINER"
+python3 stack/patch_layer_viewer.py rigs/yard_container_rig/yard_container_viewer.html yard_container
+```
+
+## 14. 折叠集装箱展开动画（Container → Building Unfold Animation）
+
+`stack/render_unfold_anim.py`（渲染）+ `stack/assemble_unfold_anim.py`（装配，双目标 `yard` / `printer`）。集装箱用 `yard_container_rig` / `printer_container_rig` 多部件 loaded 摆铰链角；建筑用 `merge_rig_volume()` 把 `construction_yard_rig` / `printer_factory_rig` 合成 canvas 体素卷，再逐帧按掩码裁剪 + `compute_normals` 重建为单部件 loaded（`center=(0,0,0)`，`pos=(0,0,0)`，直接落在 canvas 坐标）；集装箱 `pos=(建筑中心)`、`yaw_deg=180`（锁杆端面朝镜头）。
+
+**时间线（12 fps，122 帧 ≈ 10.2 s）**
+
+| 阶段 | 帧 | 内容 |
+|---|---|---|
+| idle 集装箱静置 | 0–11 | 闭合集装箱，远景特写（近景 fit 只框住箱体） |
+| unlock 四角扭转锁解锁 | 12–21 | lock0..3 绕 z 轴 0→75°（依次错开 0.07t），琥珀锁灯 emissive 增强 |
+| lid 顶盖双扇下折 | 22–37 | lid_l +100° / lid_r −100°（ease），长边壁尚直立，像两扇舱门翻下 |
+| wall 四壁外翻 | 38–53 | wall_l −90 / wall_r +90 / wall_f +90 / wall_b −90（顶盖随 parent 一起放平成十字底板）；镜头同步 `zoom 0→1` 平滑拉远到全画幅 |
+| morph 溶解 · 基座铺开 | 54–73 | 集装箱按体素 hash 噪声全息溶解（`keep = noise > dis*1.12−0.02`）；同时建筑 L1 基座（yard z<5 / printer z<9）按 `d=max(|x−cx|,|y−cy|)/reach ≤ base_p` 自中心径向铺开，外沿 2.8% 体素置热色 + emissive |
+| rise 逐层生长 | 74–103 | 主体按 `lvl=(z−zsplit)/(zmax−zsplit) ≤ q` 自下而上出现（线性 q，±0.02 噪声抖动）；前沿 3.4% 体素置热色发光 |
+| done 建成 | 104–121 | 完整建筑，灯光呼吸（emi 1.22 + 0.26·sin） |
+
+- 热色：yard 琥珀橙 `(255,172,66)`（像熔融金属浇筑），printer 青蓝 `(64,198,248)`（激光烧结）；morph/rise 期间 `emi_gain=1.10+0.12·pulse`，避免整片烧成白色。
+- 镜头：`YAW=26°, PITCH=30°`；固定输出 **1124×914**（canvas 比 AW×AH 各大 4px 防 ceil 溢出）；`cfit` = 闭合集装箱 `camera_extent`（±1.5），`ffit` = 展开集装箱 ∪ 完整建筑（±2），按 `zoom` 线性插值 → `S = min((AW−36)/w, (AH−36)/h)`，`render_scene(fit=…)` 后居中贴进 canvas。
+- 性能：`_bcache`（按 (base_p, rise_q)）与 `_ccache`（按 dis）缓存 loaded，done 阶段只算 1 次；两台目标并行渲染约 3.5 分钟 / 3 分钟。
+
+**产物**
+- `anim/unfold_yard_anim_{sheet.png(2096×786), gif(480×390), mp4(1124×914 h264), viewer.html(3.7MB)}`、`anim/unfold_printer_anim_{sheet, gif, mp4, viewer}`（同规格）
+- `anim/unfold_yard_frames/`、`anim/unfold_printer_frames/`（各 122 帧 RGBA + `frames_meta.json`，gitignore）
+- 在线交互页：yard `app_17mkqrb55ea`（https://4msum3n2hhgn2.doubao.link/app/app_17mkqrb55ea）、printer `app_17mknrmpvh5`（https://4msum3n2hhgn2.doubao.link/app/app_17mknrmpvh5）（DOM HUD：阶段色点 + 进度条阶段刻度 + 播放/拖动/0.5×/1×/2×/循环 + 7 阶段跳转 + hash `#f=75&paused`）
+- 截图：`shots/unfold_yard_sheet.png`、`shots/unfold_printer_sheet.png`、`shots/unfold_yard_viewer.png`、`shots/unfold_printer_viewer.png`
+
+**复现**：
+```bash
+cd concept_ai_v3/units/stack
+python3 render_unfold_anim.py --target yard --test /tmp/unfold_test       # 7 张抽帧
+python3 render_unfold_anim.py --target yard --frames ../anim/unfold_yard_frames
+python3 render_unfold_anim.py --target printer --frames ../anim/unfold_printer_frames
+python3 assemble_unfold_anim.py yard      # sheet/gif/mp4/web
+python3 assemble_unfold_anim.py printer
+```
