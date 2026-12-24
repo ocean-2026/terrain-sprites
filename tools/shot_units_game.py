@@ -49,11 +49,11 @@ def main():
             buildButtons: [...document.querySelectorAll('#build-grid .build-item, [data-type]')].map(e => e.dataset.type).filter(Boolean),
         })""")
         print(json.dumps(info, ensure_ascii=False, indent=1))
-        assert info["units"] == ["construction_yard", "printer_factory", "vehicle_factory", "yard_container", "printer_container"], info["units"]
+        assert info["units"] == ["construction_yard", "printer_factory", "yard_container", "printer_container"], info["units"]
         assert info["buildTypes"] == info["units"] and info["buildButtons"] == info["units"], (info["buildTypes"], info["buildButtons"])
         assert info["anim"] == [40, 14, 40] and info["animAtlas"] == [4096, 2543, True], info["anim"]
         bs = info["buildings"]
-        assert sorted(x["type"] for x in bs) == ["construction_yard", "printer_factory", "vehicle_factory"], bs
+        assert sorted(x["type"] for x in bs) == ["construction_yard", "printer_factory"], bs
         assert all(x["unfolded"] == 1 for x in bs if x["type"] in ("construction_yard", "printer_factory")), bs
         pg.screenshot(path=str(SHOTS / "units_game_05_built.png"))
 
@@ -84,7 +84,7 @@ def main():
         pg.wait_for_function("window.__UNITS.containers().length === 0", timeout=12000)
         time.sleep(0.6)
         bs1 = pg.evaluate("window.__UNITS.buildings()")
-        assert sorted(x["type"] for x in bs1) == ["construction_yard", "printer_factory", "vehicle_factory"], bs1
+        assert sorted(x["type"] for x in bs1) == ["construction_yard", "printer_factory"], bs1
         pg.screenshot(path=str(SHOTS / "units_game_05b_built_after_replay.png"))
         print("after replay:", [(x["type"], x["col"], x["row"], x["unfolded"]) for x in bs1])
 
@@ -98,12 +98,11 @@ def main():
         time.sleep(0.45)
         pg.screenshot(path=str(SHOTS / "units_game_06_place_pair_mid.png"))
         pg.evaluate("window.__UNITS.hold(null)")
-        pg.wait_for_function("window.__UNITS.buildings().length === 5 && window.__UNITS.containers().length === 0", timeout=12000)
+        pg.wait_for_function("window.__UNITS.buildings().length === 4 && window.__UNITS.containers().length === 0", timeout=12000)
         time.sleep(0.5)
         bs2 = pg.evaluate("window.__UNITS.buildings()")
         print("after placePair:", [(x["type"], x["col"], x["row"], x["unfolded"]) for x in bs2])
-        assert sum(1 for x in bs2 if x["type"] == "construction_yard") == 2
-        assert sum(1 for x in bs2 if x["type"] == "printer_factory") == 2
+        assert sum(1 for x in bs2 if x["type"] == "construction_yard") == 2 and sum(1 for x in bs2 if x["type"] == "printer_factory") == 2 and len(bs2) == 4, bs2
         pg.screenshot(path=str(SHOTS / "units_game_07_place_pair_built.png"))
 
         # ---- 近景：setZoom 放大到 1.5（上限 1.6） ----
@@ -123,7 +122,7 @@ def main():
         time.sleep(0.6)
         pg.screenshot(path=str(SHOTS / "units_game_10_damaged.png"))
         st = pg.evaluate("window.__UNITS.buildings().map(x => x.state)")
-        assert len(st) == 5 and all(s == "damaged" for s in st), st
+        assert len(st) == 4 and all(s == "damaged" for s in st), st
         pg.evaluate("window.__TACTICAL.setAllState('intact')")
         time.sleep(0.4)
 

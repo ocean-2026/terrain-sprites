@@ -56,7 +56,15 @@ def main():
     ap.add_argument("--base", default=None)
     args = ap.parse_args()
     s = load_base(args.base)
-    bmeta = (UG / "building_meta.json").read_text(encoding="utf-8")
+    bmj = json.loads((UG / "building_meta.json").read_text(encoding="utf-8"))
+    # v3.3：丢弃载具装配厂（只保留 建造场 / 打印工厂 / 两套折叠集装箱 = 4 类 24 精灵）
+    bmj["types"] = [t for t in bmj["types"] if t["type"] != "vehicle_factory"]
+    bmj["sprites"] = [sp for sp in bmj["sprites"] if sp["type"] != "vehicle_factory"]
+    bmj["atlas"]["spriteCount"] = len(bmj["sprites"]); bmj["atlas"]["typeCount"] = len(bmj["types"])
+    bmj["atlas"]["blueSprites"] = sum(1 for sp in bmj["sprites"] if sp.get("variant") == "blue")
+    bmj["atlas"]["redSprites"] = sum(1 for sp in bmj["sprites"] if sp.get("variant") == "red")
+    bmj["atlas"]["placeholderSprites"] = sum(1 for sp in bmj["sprites"] if sp.get("variant") == "placeholder")
+    bmeta = json.dumps(bmj, ensure_ascii=False)
     ameta = (UG / "unfold_game_anim_meta.json").read_text(encoding="utf-8")
     b_url = durl(UG / "building_atlas.png", "image/png")
     a_url = durl(UG / "unfold_game_atlas.webp", "image/webp")
@@ -77,8 +85,8 @@ def main():
     s = rep(s, "<title>TACTICAL GRID // SMOOTH v3 · ANIM</title>",
             "<title>TACTICAL GRID // UNITS v3.2 · FOLD-OUT</title>", 1, "title")
     s = rep(s, 'title="恢复预置基地（18 类建筑全阵容：8×2×2 + 9×1×1 + 1×4×4 = 57 格）"',
-            'title="恢复预置基地（折叠集装箱 ×2 自动展开 + 载具装配厂：建造场 4×4 / 打印厂 2×2 / 装配厂 2×2）"', 1, "reset-title")
-    bm = json.loads(bmeta)
+            'title="恢复预置基地（折叠集装箱 ×2 落地自动展开：建造场 4×4 / 打印厂 2×2）"', 1, "reset-title")
+    bm = bmj
     s = rep(s, '<span class="v">4096×2011 · 120 SPR</span>',
             f'<span class="v">{bm["atlas"]["width"]}×{bm["atlas"]["height"]} · {bm["atlas"]["spriteCount"]} SPR</span>', 1, "ro-atlas")
     s = rep(s, '· SMOOTH OPS · ANIM', '· UNITS v3.2 · FOLD-OUT', 1, "brand-sub")
@@ -151,14 +159,14 @@ def main():
     # ---------- 5) 短名 / 预置布局 ----------
     s = cut(s, "  const V3_SHORT = {", "  Object.assign(BLD_SHORT, V3_SHORT);",
             '''  const V3_SHORT = {
-    construction_yard: '建造场', printer_factory: '打印工厂', vehicle_factory: '装配厂',
+    construction_yard: '建造场', printer_factory: '打印工厂',
     yard_container: '建造场箱', printer_container: '打印厂箱',
   };
 ''', "V3_SHORT")
     s = cut(s, "  const V3_PRESET = [", "  PRESET_LAYOUT.length = 0;",
-            '''  /* 预置基地（11×8）：2 只折叠集装箱落地即自动展开 → 建造场 4×4 / 打印厂 2×2；载具装配厂 2×2 直接在场 */
+            '''  /* 预置基地（居中）：2 只折叠集装箱落地即自动展开 → 建造场 4×4 / 打印厂 2×2（已丢弃载具装配厂） */
   const V3_PRESET = [
-    ['yard_container', 0, 0], ['printer_container', 5, 0], ['vehicle_factory', 8, 0],
+    ['yard_container', 2, 1], ['printer_container', 7, 1],
   ];
 ''', "V3_PRESET")
 
@@ -264,7 +272,7 @@ def main():
 
     # ---------- 11) 状态文案 ----------
     s = cut(s, "  const v3OnlineText = () =>", "  function v3ApplyStatus() {",
-            '''  const v3OnlineText = () => (window.innerWidth <= 600 ? 'UNITS v3.2 · 5 TYPES' : `UNITS v3.2 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR`);
+            '''  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.2 · ${BLD_META.types.length} TYPES` : `UNITS v3.2 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR`);
 ''', "onlineText")
     s = rep(s, "    if (el) el.textContent = 'SMOOTH v3 · ' + V3_LEVEL;", "    if (el) el.textContent = 'UNITS v3.2 · ' + V3_LEVEL;", 1, "ro-style-js")
 
@@ -293,6 +301,32 @@ def main():
             "  Object.assign(window.__TACTICAL, { ANIM: ANIM_API, V3: V3_API, UNITS: UNITS_API, animMesh });", 1, "tactical")
     # GAME_FPS 辅助（取自 ANIM_SEQ）
     s = rep(s, "  const UNITS_API = {", "  const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };\n  const UNITS_API = {", 1, "gamefps")
+
+
+    # ---------- 14) v3.3：右栏只留 小地图 + 建筑栏（MAP DATA / TARGET 收进 display:none，JS 读数仍可用） ----------
+    i = s.find('    <div class="panel-title"><span class="tick"></span>MAP DATA</div>')
+    j = s.find('  </aside>', i)
+    assert i > 0 and j > i, (i, j)
+    s = s[:i] + '<div id="rb-hidden" style="display:none">\n' + s[i:j] + '</div>\n' + s[j:]
+    css = """<style>
+  /* v3.3 右栏：只有 MINIMAP + BUILD（小地图放大到整栏宽，建筑卡片加大） */
+  #rightbar #minimap-wrap { width: 100%; }
+  #rightbar .build-item { padding: 5px 6px 5px 4px; }
+</style>
+"""
+    k = s.find('</head>'); assert k > 0
+    s = s[:k] + css + s[k:]
+
+    # ---------- 15) 缺角修复：4×4 大底座（512×297，anchor y=168 → 底部内容在锚点下方 124px）
+    #   超出 BLD_BIAS 0.72 的深度补偿范围，会被前排地形格 billboard 盖住底角 → 按底部余量补偏置（静态层 + 动画层同步） ----------
+    s = rep(s, "  const W = rect[2], H = rect[3];\n  const [gx, gy, gz] = bldGroundAnchor(b);",
+            "  const W = rect[2], H = rect[3];\n  const biasDeep = Math.max(0, (H - ay) - 48) * BLD_S_PX * 1.34;   /* 大底座底角深度补偿（见 v3.3 缺角修复） */\n  const [gx, gy, gz] = bldGroundAnchor(b);",
+            1, "bias-static-a")
+    s = rep(s, "    .addScaledVector(CAM_N, BLD_BIAS + 0.0006 * (b.col + b.row) + biasExtra);",
+            "    .addScaledVector(CAM_N, BLD_BIAS + 0.0006 * (b.col + b.row) + biasExtra + biasDeep);", 1, "bias-static-b")
+    s = rep(s, "      .addScaledVector(CAM_N, BLD_BIAS + 0.0016 + 0.0006 * (b.col + b.row));",
+            "      .addScaledVector(CAM_N, BLD_BIAS + 0.0016 + 0.0006 * (b.col + b.row) + Math.max(0, (H - ay) - 48) * BLD_S_PX * 1.34);",
+            1, "bias-anim")
 
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
