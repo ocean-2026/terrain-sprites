@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 260,
+    "l": 76,
+    "h": 54
+  },
+  "center": [
+    129.5,
+    37.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "hull",
+      "w": 135,
+      "l": 76,
+      "h": 40,
+      "offset": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        66.0,
+        37.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "hull_slices.png",
+      "voxels": 141240,
+      "normals": "hull_normals.png",
+      "emissive": "hull_emissive.png",
+      "materials": "hull_materials.png"
+    },
+    {
+      "name": "power_module",
+      "w": 20,
+      "l": 42,
+      "h": 16,
+      "offset": [
+        4.0,
+        17.0,
+        27.0
+      ],
+      "pivot": [
+        13.0,
+        37.5,
+        27.0
+      ],
+      "axis": null,
+      "slices": "power_module_slices.png",
+      "voxels": 11072,
+      "normals": "power_module_normals.png",
+      "emissive": "power_module_emissive.png",
+      "materials": "power_module_materials.png"
+    },
+    {
+      "name": "track_l",
+      "w": 115,
+      "l": 12,
+      "h": 19,
+      "offset": [
+        5.0,
+        2.0,
+        0.0
+      ],
+      "pivot": [
+        64.0,
+        7.5,
+        9.0
+      ],
+      "axis": null,
+      "slices": "track_l_slices.png",
+      "voxels": 15972,
+      "normals": "track_l_normals.png",
+      "materials": "track_l_materials.png"
+    },
+    {
+      "name": "track_r",
+      "w": 115,
+      "l": 12,
+      "h": 19,
+      "offset": [
+        5.0,
+        62.0,
+        0.0
+      ],
+      "pivot": [
+        64.0,
+        67.5,
+        9.0
+      ],
+      "axis": null,
+      "slices": "track_r_slices.png",
+      "voxels": 15972,
+      "normals": "track_r_normals.png",
+      "materials": "track_r_materials.png"
+    },
+    {
+      "name": "sprocket_front_l",
+      "w": 11,
+      "l": 12,
+      "h": 11,
+      "offset": [
+        107.0,
+        2.0,
+        4.0
+      ],
+      "pivot": [
+        112.0,
+        7.5,
+        9.0
+      ],
+      "axis": "y",
+      "slices": "sprocket_front_l_slices.png",
+      "voxels": 780,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_front_l_normals.png",
+      "emissive": "sprocket_front_l_emissive.png",
+      "materials": "sprocket_front_l_materials.png"
+    },
+    {
+      "name": "sprocket_rear_l",
+      "w": 11,
+      "l": 12,
+      "h": 11,
+      "offset": [
+        7.0,
+        2.0,
+        4.0
+      ],
+      "pivot": [
+        12.0,
+        7.5,
+        9.0
+      ],
+      "axis": "y",
+      "slices": "sprocket_rear_l_slices.png",
+      "voxels": 780,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_rear_l_normals.png",
+      "emissive": "sprocket_rear_l_emissive.png",
+      "materials": "sprocket_rear_l_materials.png"
+    },
+    {
+      "name": "sprocket_front_r",
+      "w": 11,
+      "l": 12,
+      "h": 11,
+      "offset": [
+        107.0,
+        62.0,
+        4.0
+      ],
+      "pivot": [
+        112.0,
+        67.5,
+        9.0
+      ],
+      "axis": "y",
+      "slices": "sprocket_front_r_slices.png",
+      "voxels": 780,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_front_r_normals.png",
+      "emissive": "sprocket_front_r_emissive.png",
+      "materials": "sprocket_front_r_materials.png"
+    },
+    {
+      "name": "sprocket_rear_r",
+      "w": 11,
+      "l": 12,
+      "h": 11,
+      "offset": [
+        7.0,
+        62.0,
+        4.0
+      ],
+      "pivot": [
+        12.0,
+        67.5,
+        9.0
+      ],
+      "axis": "y",
+      "slices": "sprocket_rear_r_slices.png",
+      "voxels": 780,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_rear_r_normals.png",
+      "emissive": "sprocket_rear_r_emissive.png",
+      "materials": "sprocket_rear_r_materials.png"
+    },
+    {
+      "name": "turret",
+      "w": 73,
+      "l": 43,
+      "h": 26,
+      "offset": [
+        28.0,
+        16.0,
+        27.0
+      ],
+      "pivot": [
+        60.0,
+        37.5,
+        27.0
+      ],
+      "axis": "z",
+      "slices": "turret_slices.png",
+      "voxels": 39271,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "turret_normals.png",
+      "materials": "turret_materials.png"
+    },
+    {
+      "name": "gun",
+      "w": 183,
+      "l": 27,
+      "h": 16,
+      "offset": [
+        76.0,
+        24.0,
+        33.0
+      ],
+      "pivot": [
+        92.0,
+        37.5,
+        40.0
+      ],
+      "axis": "y",
+      "slices": "gun_slices.png",
+      "voxels": 23807,
+      "parent": "turret",
+      "limits": [
+        -16.0,
+        10.0
+      ],
+      "normals": "gun_normals.png",
+      "materials": "gun_materials.png"
+    },
+    {
+      "name": "aa_mount",
+      "w": 6,
+      "l": 8,
+      "h": 8,
+      "offset": [
+        65.0,
+        44.0,
+        41.0
+      ],
+      "pivot": [
+        68.0,
+        48.5,
+        42.0
+      ],
+      "axis": "z",
+      "slices": "aa_mount_slices.png",
+      "voxels": 168,
+      "parent": "turret",
+      "limits": [
+        -150.0,
+        150.0
+      ],
+      "normals": "aa_mount_normals.png",
+      "materials": "aa_mount_materials.png"
+    },
+    {
+      "name": "aa_barrel",
+      "w": 36,
+      "l": 5,
+      "h": 4,
+      "offset": [
+        63.0,
+        46.0,
+        45.0
+      ],
+      "pivot": [
+        68.0,
+        48.5,
+        47.0
+      ],
+      "axis": "y",
+      "slices": "aa_barrel_slices.png",
+      "voxels": 332,
+      "parent": "aa_mount",
+      "limits": [
+        -30.0,
+        25.0
+      ],
+      "normals": "aa_barrel_normals.png",
+      "materials": "aa_barrel_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 5400,
+    "height": 273,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "hull": {
+        "y": 0,
+        "w": 135,
+        "l": 76,
+        "h": 40
+      },
+      "power_module": {
+        "y": 76,
+        "w": 20,
+        "l": 42,
+        "h": 16
+      },
+      "track_l": {
+        "y": 118,
+        "w": 115,
+        "l": 12,
+        "h": 19
+      },
+      "track_r": {
+        "y": 130,
+        "w": 115,
+        "l": 12,
+        "h": 19
+      },
+      "sprocket_front_l": {
+        "y": 142,
+        "w": 11,
+        "l": 12,
+        "h": 11
+      },
+      "sprocket_rear_l": {
+        "y": 154,
+        "w": 11,
+        "l": 12,
+        "h": 11
+      },
+      "sprocket_front_r": {
+        "y": 166,
+        "w": 11,
+        "l": 12,
+        "h": 11
+      },
+      "sprocket_rear_r": {
+        "y": 178,
+        "w": 11,
+        "l": 12,
+        "h": 11
+      },
+      "turret": {
+        "y": 190,
+        "w": 73,
+        "l": 43,
+        "h": 26
+      },
+      "gun": {
+        "y": 233,
+        "w": 183,
+        "l": 27,
+        "h": 16
+      },
+      "aa_mount": {
+        "y": 260,
+        "w": 6,
+        "l": 8,
+        "h": 8
+      },
+      "aa_barrel": {
+        "y": 268,
+        "w": 36,
+        "l": 5,
+        "h": 4
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

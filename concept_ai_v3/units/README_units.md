@@ -102,6 +102,9 @@ rig check ok（1 条 warn：body 在切片 (27, 38) 处有 1 px 薄边，非 err
 | 产品 130「红色雷暴」聚变电磁突击坦克（TANK P130 RIG，16 parts） | `rigs/tank_p130_rig/tank_p130_viewer.html` | app_17mm66yawk5 |
 | 100 式主战坦克（TANK T100 RIG，12 parts） | `rigs/tank_t100_rig/tank_t100_viewer.html` | app_17mm7cgknwu |
 | 长矛-X 隐身电磁狙击坦克（TANK LANCE-X RIG，10 parts） | `rigs/tank_lancex_rig/tank_lancex_viewer.html` | app_17mm6cs3gtr |
+| 产品 79「雪暴」聚变导弹车（TANK P79 RIG，12 parts） | `rigs/tank_p79_rig/tank_p79_viewer.html` | app_17mm6y63qut |
+| 阿基米德-7 聚变激光攻城车（TANK A7 RIG，12 parts） | `rigs/tank_a7_rig/tank_a7_viewer.html` | app_17mm8bcacth |
+| 09 式聚变电磁攻城自行炮「铁砧」（TANK T09 RIG，12 parts） | `rigs/tank_t09_rig/tank_t09_viewer.html` | app_17mm88m7unz |
 
 注：生成后把三份 html 的默认 Scale 滑块值调大（机械臂 6 / 运输车 5 / 货箱 7），重新生成时需再调一次。
 `units_showcase_html/` 里的视频展示页（video + 时间轴形式）已按要求移除，不再交付。
@@ -675,3 +678,164 @@ for r in fusion_plant_rig confinement_ring_rig antimatter_plant_rig; do
 python3 render_units_game_sprites.py
 cd ../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_game.py
 ```
+---
+
+## 20. 产品 79「雪暴」聚变导弹车（苏联风格·玻璃大炮型）`tank_p79_rig`
+
+> 2026-12-24 · 用户概念：「把『聚变电站』和『战略导弹发射架』硬塞上重型轮式底盘的移动发射车……10×10 重型轮式底盘……前部扁平装甲驾驶室（窄窗 + 防弹百叶）……中部外露的聚变动力舱和散热器，后部竖着一具巨大的导弹发射筒……深橄榄绿带白色冬季识别条、褪色红星和手写编号『79』……玻璃大炮：火力极强，防护极弱」。按统一亮色系指令，主装甲由深橄榄绿改为**亮色铝蓝**（沿用 P130 铝蓝板），朱红 `FACTION` 只做阵营标记；白色冬季识别条落在前挡泥板。
+
+### 20.1 造型与规模
+
+画布 **148×64×98 vx**（车头朝 +x，关于 y=CY(31.5) 镜像），**12 个零件**，合计 **228,849 体素**（外表面 52,276 surf px）。全车最「瘦高」（H=98，导弹筒顶 z96）。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 143×64×65 @ (0,0,0) | (70, 31.5, 0) 静态 | 182,651 | 底盘主箱 + 挡泥板（白色冬季识别条 paint_top x131）+ 工具 / 电缆卷盘（cx=34, z24.5）；10×10 五轴轮式布局（轴 x=20/41/62/86/112）；**前部焊接驾驶室** x113..140 z29..44（窄观察窗三缝百叶、车门缝 / 把手 / 侧窗、侧「79」朱红小号字、车首红星、探照灯 cyl_x + 发光镜面、短波天线 ×2、机枪架、舱盖；左侧检修梯）；**中部铆接聚变舱** x64..112 z29..45（顶部 5 块隆起检修盖 + 铆钉行、顶部铜冷却管 ×3、两侧竖向波纹管 4 列 + 水平粗铜管 + 黄黑 hazard 警示条 z30..31、两侧黄底黑字德瓦体警示牌「ОПАСНО / ГОРЯЧО」）；**竖立百叶散热器** x54..61 y7..56 z26..64（框 + 每 4 行 1 缝的百叶 + x55 橙色热辉光面 GLOW，缝隙露暖光）；**发射架基座** x20..52 z29..36 + 回转支承 cyl_z r6.6 + 螺栓环；车尾两侧设备柜（大红「79」digits_mask scale=2，x0=6 z0=25）；车尾立式油桶 ×2、液压控制箱（带红 / 黄指示灯）；车尾大型液压驻锄斜插板 z0..15 + 两支液压支腿撑地 |
+| `wheel_l1`..`wheel_l5` / `wheel_r1`..`wheel_r5` | 21×9×21 @ (10/31/52/76/102, 1 或 54, 0) | (20/41/62/86/112, 5 / 58, 10) · **y** · ±180 | 各 2,958 | 10 只重载越野轮：暗胎 + 24 块胎面块 + 亮铝蓝轮盘（SB / SB_D）+ 钢轮毂 / 中心盖 + 5 颗轮毂螺栓 + 8 个轮盘通风孔 |
+| `launcher` | 24×34×66 @ (23,15,31) | 父 `hull` · (36, 31.5, 36) · **y** · **0..38°**（初始 5°） | 16,618 | **白漆导弹发射筒** cyl_z r8.8 z36..88（TUBE_W 228,230,226）+ 三道钢箍 + 两道朱红警示环（z40 / z86）+ 头部整流罩 z89..96（朱红环 z90）+ 四条 45° 对角纵向加强肋（tube + 端帽）+ 背面电缆槽 + 侧臂 / 耳轴（cyl_y x=36 z39.5）+ 两只液压俯仰缸 + 活塞杆 + 基座横梁 + 卡箍 + 两侧薄防盾 y15/47 z31..40；**筒体涂装**：竖排「为了祖国」4 字（text_mask 8px，x 居中 33..38，z 44/53/62/71 各 8 行）+ 红星 STAR7（z79..85） |
+
+### 20.2 概念 → 体素落点与配色（亮色铝蓝）
+
+- **主装甲铝蓝**：`SB(118,148,172)` / `SB_L(148,176,198)` / `SB_D(86,112,136)` / `SB_DD(58,82,102)`；聚变铁箱与尾柜 `RB(100,124,146)`；金属 `STEEL(150,158,166)` / `STEEL_D(100,108,116)` / `STEEL_L(202,208,214)`；铜管 `COPPER(178,112,64)` / `COPPER_D(118,70,42)`；白漆筒体 `TUBE_W(228,230,226)`、模板字 / 冬季条 `WHITE_ST(238,240,232)`；散热器热辉光 `GLOW(250,150,64)` emissive；警示条 `AMBER(234,178,56)`；前照灯 `LAMP(250,238,200)` 发光；示廓灯 `RED_EM(240,72,52)` 发光；反应堆警示灯 `AMBER_EM(246,180,60)` 发光。
+- **朱红 `FACTION(206,66,50)` 只用于阵营标记**：① 发射筒两道警示环 + 整流罩环；② 筒体两侧竖排「为了祖国」+ 红星；③ 驾驶室侧小号「79」+ 车首红星；④ 车尾两侧设备柜大红「79」；⑤ 侧裙 / 驾驶室侧朱红冬季识别细条 + 保险杠识别带；⑥ 轮毂帽暗红点。机械件、管线、散热器均无朱红。
+- **踩坑**：① 散热器初版「偶数 z 为百叶、奇数 z 露辉光」在斜视角下橙色面积过大像一块橙色墙 → 改为每 4 行留 1 行辉光缝后读作带暖光的百叶；② 驾驶室侧「79」原 x0=121 会与检修梯列 x131 重叠吃字 → 左移到 x0=118；③ 10 只轮子的 `floating_pivot` warn 属预期（轮毂装在底盘两侧，pivot 在轮心），0 error 即可。
+- **动效**：发射筒 `5 + 11·(0.5 − 0.5·cos(2πt/8))`（5°→16°→5° 缓慢起竖）；10 轮各 14°/帧。
+
+### 20.3 转台动画 `tank_p79_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **756×756**，S=4.3，PAD=24，pitch 28°，yaw=−32°+3.75°·f；阴影椭圆 58×27，地面环 64·S。产物：`anim/tank_p79_anim.mp4`（756×756 h264，2.74 MB）、`tank_p79_anim_web.mp4`（480，1.19 MB）、`tank_p79_anim.gif`（480，6.34 MB）、`tank_p79_sheet.png`（3×3 分镜 1736×1856，1.44 MB）；透明底精灵 `sprites/tank_p79_sprite.png`（815×1063 RGBA，S=6.6，yaw −34 / pitch 26，emi_gain 1.2）。`anim/p79_frames/` 96 帧原始 PNG 入 `.gitignore`。
+> 踩坑：单帧宽 753 为奇数，ffmpeg `format=yuv420p` 报错 → 装配脚本 `mp4()` 先把 `width = int(width)//2*2`。
+
+### 20.4 交互查看器与校验
+
+`rigs/tank_p79_rig/tank_p79_viewer.html`（0.28 MB，rig + atlas base64 内嵌）：拖拽 / 滚轮 / Turntable / Animate hinges / 12 零件显隐与 launcher + 10 轮共 11 个关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°；生成后已重打 `900/maxSpan` 补丁。Chromium headless 1440×900 验证 0 console error（hero / posed / exploded 三连截图；亮色舞台）。`articulate.py --check`：**0 error**，11 条无害 warn（hull thin_part 1 + 10 轮 floating_pivot）。
+- 在线：**app_17mm6y63qut**（release `7722840103986711742` finished）。
+
+### 20.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_p79_rig.py
+python3 tools/articulate.py ../rigs/tank_p79_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_p79_rig/rig_check.png \
+  --html ../rigs/tank_p79_rig/tank_p79_viewer.html \
+  --title "产品 79「雪暴」聚变导弹车 · 玻璃大炮型 · PRODUCT 79 SNOWSTORM"
+sed -i 's|Math.floor(420 / Math.max(32, maxSpan))|Math.floor(900 / Math.max(32, maxSpan))|' ../rigs/tank_p79_rig/tank_p79_viewer.html
+python3 render_p79_anim.py --frames ../anim/p79_frames
+python3 assemble_p79_anim.py
+python3 make_p79_sprite.py
+```
+
+截图：`shots/tank_p79_hero.png`、`_sheet.png`、`_rig_check.png`、`_sprite.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`。
+
+---
+
+## 21. 阿基米德-7 聚变激光攻城车（欧洲风格·玻璃大炮型）`tank_a7_rig`
+
+> 2026-12-24 · 用户概念：「被装上履带的移动天文台……后部紧凑聚变舱，中前部竖着一座可升降的大型激光发射塔。行军时发射塔折叠收进装甲围壳；作战时塔架升起，两侧展开巨型液冷散热翼板，像一只张开翅膀的精密机械鸟……灰蓝 / 炭黑低对比数码迷彩，标识小而克制……火力极强但被打中就废的玻璃大炮」。按亮色系指令，数码迷彩整体提亮为**铝蓝 / 柔和石板蓝**（与长矛-X 同款 `digital_camo`）。
+
+### 21.1 造型与规模
+
+画布 **148×96×60 vx**（车头朝 +x，y=CY(47.5)），**12 个零件**，合计 **265,362 体素**（外表面 57,824 surf px）。含两片 72×27 的展开式翼板（翼展 y 1..94）。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 128×94×30 @ (2,1,5) | (66, 47.5, 0) 静态 | 204,087 | 低矮多面体履带底盘：车腹 z5..16 + 中层 z13..19 + **楔形上甲 z19..26 逐层前收 2.6 vx / 两侧逐层削角** + 甲板 z27；**全包覆 6 段斜切侧裙**（下角 / 上角斜切、锁扣、螺栓）第 2 段深色名牌板 + 白色模板字「A-7」（x31, z12，`digits_mask gap=0`）；车首近距传感器 pod ×2 + 青色发光点；车尾 **APS 拦截弹箱 ×2**（2×3 弹管口）；后甲板无人机数据链接口（青色点）；**后部扁平聚变舱** x10..44 y22..73 z27..34（顶面液冷散热条纹 CYAN_D/STEEL_D 交替 + 后段磁屏蔽格栅、侧面细红带）；翼板肩部支座 ×6（x30/46/62 两侧 y13..19 / 76..82）；车首甲板 ELITE9 精锐菱形徽（paint_top x90）；**数码迷彩** `digital_camo(hull, seed=7)` 在 AO/shade 之前 |
+| `track_l` / `track_r` | 121×10×13 @ (8,4,0) / (8,82,0) | (68, 8.5/86.5, 6) | 各 9,720 | 宽履带（x6..130，zc 6.0，r 5.6/3.8） |
+| `sprocket_front_l` / `sprocket_rear_l` / `sprocket_front_r` / `sprocket_rear_r` | 9×10×9 | (124/12, 8.5/86.5, 6) · **y** · ±180 | 各 450 | 驱动 / 诱导轮 |
+| `wing_l` | 72×27×4 @ (24,1,31) | 父 `hull` · (58, 27, 32.5) · **x** · **−78..6°**（初始 **−16°**） | 4,794 | **液冷散热翼板**（由 wing_r 沿 y 镜像）：z31..34，前缘后掠（le = 24+46·t）、前后缘 / 翼尖收薄至 z32..33；铰链耳 + 铰链轴 ×3（x30/46/62）；`digital_camo(seed=21)` 后重画顶面冷却流道（6 条，CYAN_D / STEEL 交替 + 卡箍）、翼尖朱红识别条（y90..91，paint 上下表面）、青色端灯（y92..93 emissive） |
+| `wing_r` | 72×27×4 @ (24,68,31) | 父 `hull` · (58, 68, 32.5) · **x** · **−6..78°**（初始 **16°**） | 4,794 | 同上（未镜像） |
+| `turret` | 47×40×20 @ (58,28,27) | (82, 47.5, 27) · **z** · ±180 | 16,940 | 低矮多面体炮塔（z27..35 + 上层 35..37）；两侧（y28..30 / 65..67）冷却剂接口 ×2 + 电容检修盖 + 螺栓，炮塔双侧 ELITE9 朱红菱形徽（x82, z27）；**后部超导储能环 2 组**（cyl_x x59..72，铜环 ×3 + x58 CYAN 发光端面）+ 中央激光增益箱（散热鳍）；**相控阵雷达面板** x74..83 z35..37（阵元点阵 STEEL_L / CYAN_D）；激光告警穹顶 ×4；卫通平板；刀形天线 ×2；`digital_camo(seed=33)` 在细节之前 |
+| `eo_mast` | 5×6×13 @ (84,45,35) | 父 `turret` · (86, 47.5, 35) · **z** · ±160 | 162 | 升降式光电桅杆：底座 + 杆 z37..43 + 玻璃球罩 z43..45 + CYAN 前向光学窗（x88）+ 钢环 + 顶盖 |
+| `optic` | 23×46×21 @ (95,25,32) | 父 `turret` · (100, 47.5, 40.5) · **y** · −20..32 | 13,345 | **巨大光学炮塔**（rrect x96..112 z32..49 + 多边形镜框 x112..116 z33..48，`digital_camo(seed=41)`）：**正面圆形光学窗口** —— STEEL_D 镜框环（r8.4 r_in 7.0）+ **LENS(168,228,250) 发光浅青镜芯 cyl_x r7.0** + **LENS_HOT(232,250,255) 高亮内核 r3.6**（z40.6）；**上下收拢的装甲百叶** z34..35 / 45..46（x112..117，带铰链 cyl_y ×4）；顶部指向环（cyl_z r6.6 r_in 5.4）+ 测距 / 气象传感器（CYAN 顶灯）+ 气象格栅；两侧散热肋（STEEL_D / STEEL_L 交替）+ 冷却快换接口（CYAN_D 芯） |
+
+### 21.2 概念 → 体素落点与配色（亮色铝蓝数码迷彩）
+
+- **数码迷彩**：`CB(126,148,170)` / `CB_L(156,176,196)` / `CB_D(98,116,138)` + `CHAR(70,84,100)` / `CHAR_L(92,106,122)` / `CHAR_D(52,64,78)`；`digital_camo(v, seed, cell=2)` 对 exposed 且非 emissive 体素按 2 vx 块（3D 网格哈希）替换，权重 0.40 / 0.15 / 0.22 / 0.13 / 0.06 / 0.04。**必须在 compute_cavity_ao / shade_surface / bevel_edges 之前调用**；且 `np.nonzero(exposed)` 返回 (z, y, x) 序，网格维度按 (H, L, W) 建。
+- **点缀色**：`LENS(168,228,250)` / `LENS_HOT(232,250,255)` 镜芯发光；`CYAN(96,214,224)` 与 `CYAN_D(60,130,140)` 用于端灯 / 流道 / 接口 / 阵元；`COPPER(178,112,64)` 铜环；`STEEL(150,158,168)` 系金属。
+- **朱红 `FACTION(206,66,50)` 只用于阵营标记**（4 处小而克制）：① 车首甲板 ELITE9 精锐菱形徽 + 炮塔双侧 ELITE9；② 聚变舱侧面细红带；③ 两片翼板翼尖朱红识别条；④ 首下红条 paint_front。标识字 `WHITE_ST` 「A-7」落在深色名牌板上。
+- **踩坑**：① `digital_camo` 初版把网格维度写成 (W,L,H) 导致 IndexError → 按 (z,y,x) 修正；② 「A-7」直接喷在迷彩上 1px 细笔画被亮色迷彩吃掉 → 加深色名牌底板 + 纯白、`gap=0`（15 宽正好放进 18 宽侧裙段）并把锁扣从段尾挪到段头避免遮挡列；③ wing 初版 z27..30 平展几乎被车体挡住 → z31..34 + 初始 16° 上反后成为「张开的翅膀」。
+- **动效**：炮塔 26°·sin(2πt/8)；光学炮塔 −2°−10°·cos(2πt/8)；光电桅杆 60°·sin(2πt/3+0.6) 环视；`wing = 16 + 9·sin(2πt/4)`（wing_r = +wing，wing_l = −wing，16°↔25° 张合）；4 个驱动轮 16°/帧。
+
+### 21.3 转台动画 `tank_a7_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **804×804**，S=4.3，PAD=24，pitch 28°，yaw=−32°+3.75°·f；阴影 62×40，地面环 68·S。产物：`anim/tank_a7_anim.mp4`（804×804，3.83 MB）、`tank_a7_anim_web.mp4`（480，1.35 MB）、`tank_a7_anim.gif`（480，6.99 MB）、`tank_a7_sheet.png`（1736×1856，1.65 MB）；透明底精灵 `sprites/tank_a7_sprite.png`（670×1044 RGBA，S=6.3，yaw −34 / pitch 27，emi_gain 1.2）。`anim/a7_frames/` 入 `.gitignore`。
+
+### 21.4 交互查看器与校验
+
+`rigs/tank_a7_rig/tank_a7_viewer.html`（0.22 MB，rig + atlas base64 内嵌）：拖拽 / 滚轮 / Turntable / Animate hinges / 12 零件显隐与 wing_l / wing_r / turret / eo_mast / optic / 4 驱动轮共 9 个关节滑块 / Explode / Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°；生成后已重打 `900/maxSpan` 补丁。Chromium headless 1440×900 验证 0 console error（hero / posed / exploded 三连截图；hero 用 Scale 4×）。`articulate.py --check`：**0 error**，5 条无害 warn（turret / optic thin_part、wing_l / wing_r / optic floating_pivot）。
+- 在线：**app_17mm8bcacth**（release `7722840161478839592` finished）。
+
+### 21.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_a7_rig.py
+python3 tools/articulate.py ../rigs/tank_a7_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_a7_rig/rig_check.png \
+  --html ../rigs/tank_a7_rig/tank_a7_viewer.html \
+  --title "阿基米德-7 聚变激光攻城车 · 移动光学炮台 · ARCHIMEDES-7 LASER SIEGE"
+sed -i 's|Math.floor(420 / Math.max(32, maxSpan))|Math.floor(900 / Math.max(32, maxSpan))|' ../rigs/tank_a7_rig/tank_a7_viewer.html
+python3 render_a7_anim.py --frames ../anim/a7_frames
+python3 assemble_a7_anim.py
+python3 make_a7_sprite.py
+```
+
+截图：`shots/tank_a7_hero.png`、`_sheet.png`、`_rig_check.png`、`_sprite.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`。
+
+---
+
+## 22. 09 式聚变电磁攻城自行炮「铁砧」（东亚风格·玻璃大炮型）`tank_t09_rig`
+
+> 2026-12-24 · 用户概念：「一门被装上履带的标准化自行攻城炮……方正低矮，前部扁平驾驶 / 控制舱，后部大型低矮炮架，超长电磁炮管向前伸出，长度接近车体两倍……灰绿低可视涂装，白色模板编号……底盘、聚变舱、炮架和储能模块全部标准化，适合大量生产、快速换装……平平无奇但量大」。按亮色系指令，灰绿改为**亮色浅灰绿**（沿用 100 式 `G` 系）；朱红 `FACTION` 只做阵营标记。
+
+### 22.1 造型与规模
+
+画布 **260×76×54 vx**（车头朝 +x，y=CY(37.5) 镜像），**12 个零件**，合计 **250,954 体素**（外表面 70,917 surf px）。全车最长（W=260，炮口到 x258，炮管 x88..258 接近车体两倍）。
+
+| 零件 | 尺寸 / 偏移 | pivot · 轴 · limits | 体素 | 说明 |
+|---|---|---|---|---|
+| `hull` | 135×76×40 @ (1,0,0) | (66, 37.5, 0) 静态 | 141,240 | 方正低矮车体（z8..29 顶甲板 + 检修盖缝）+ 挡泥板 + 7 段分段侧裙（交替 G / G_D，工具箱 ×2 段、螺栓、首段朱红块）+ 车首下倾斜装甲 + 拖曳钩 / 前照灯 / 朱红首上识别带 / 尾灯 + 首上备用履带板 ×3 + **前部焊接驾驶 / 控制舱** x90..127 z26..38（窄观察窗三缝百叶、侧门缝 / 把手 / 侧窗、侧朱红细条 + 白色模板字「09」、车顶舱盖 + 潜望镜 + 扶手 + 吊装环）；车体两侧外露冷却管（STEEL 粗管 + 铜管 + 卡箍）；**车尾大型液压驻锄**（z0..15 斜插板 + 钢刃 + 加强筋 + 两支液压撑杆） |
+| `power_module` | 20×42×16 @ (4,17,27) | (13, 37.5, 27) 静态（独立零件，可在查看器单独显隐） | 11,072 | **集装箱式聚变动力舱** x3..24 z27..40（MOD_D 箱体 + 顶面扁平散热格栅 + 两侧快速接口 ×2（cyl_y 大 / 小同心）+ 检修盖 + 螺栓 + 黄黑 hazard 底条 + 顶面朱红识别带 + 侧朱红带 + 4 吊装环 + 顶部 AMBER_EM 反应堆警示灯） |
+| `track_l` / `track_r` | 115×12×19 @ (5,2,0) / (5,62,0) | (64, 7.5/67.5, 9) | 各 15,972 | 常规双履带重型底盘（x6..118，zc 9.0，r 8.2/5.4，7 对负重轮） |
+| `sprocket_front_l` / `sprocket_rear_l` / `sprocket_front_r` / `sprocket_rear_r` | 11×12×11 | (112/12, 7.5/67.5, 9) · **y** · ±180 | 各 780 | 驱动 / 诱导轮 |
+| `turret` | 73×43×26 @ (28,16,27) | (60, 37.5, 27) · **z** · ±180 | 39,271 | **大型低矮炮架** x28..90 z27..42：两侧 **4 组加厚电容机柜**（散热格栅 + 螺栓 + 黄 / 青状态灯）+ **后部超导储能环 2 组**（cyl_x x30..46 r4.0，铜环 ×4，CYAN 端面）+ 中部设备箱 + 正面**薄防盾**（上角斜切、钢边）+ 耳轴护套 x88..100；顶部仅：车长周视镜（玻璃鼓 + CYAN 点）、激光测距仪（玻璃窗）、短天线 ×2、烟幕发射器 ×2；炮架侧 Star7 朱红阵营星徽（x82, z28） |
+| `gun` | 183×27×16 @ (76,24,33) | 父 `turret` · (92, 37.5, 40) · **y** · **−16..10°** | 23,807 | **超长矩形双轨电磁攻城炮**：后坐机匣 / 厚装甲套筒 x88..122（rrect r5.5 + 加强肋 ×5 + 顶部稳定箱 + 两侧后坐液压筒 + 活塞杆）；**矩形双轨** x122..252（上下轨 y CY±6..±4, z37..42，外侧高光条 + **分段冷却套每 12 vx**（G / STEEL_D 交替 + 顶螺栓）+ 内侧铜加速轨 + 中央芯梁 + 强化连接箍每 24 vx）+ **朱红环带 ×2**（x140 / x236）+ **炮口制退 / 消焰框架** x252..258（侧板 / 顶底板 + 钢制横撑）；套筒两侧白色模板字「09」（digits_mask scale=2，x94 z34） |
+| `aa_mount` | 6×8×8 @ (65,44,41) | 父 `turret` · (68, 48.5, 42) · **z** · ±150 | 168 | 顶部机枪架（座圈 + 支架 + 弹箱 + 耳轴） |
+| `aa_barrel` | 36×5×4 @ (63,46,45) | 父 `aa_mount` · (68, 48.5, 47) · **y** · −30..25 | 332 | 机枪管（散热孔环 + 细枪管 + 消焰器） |
+
+### 22.2 概念 → 体素落点与配色（亮色浅灰绿）
+
+- **主装甲浅灰绿**：`G(122,134,118)` / `G_L(152,162,146)` / `G_D(92,102,88)` / `G_DD(62,70,60)`；集装箱动力舱 `MOD(134,146,130)` / `MOD_D(100,110,96)` / `MOD_DD(74,82,72)`；金属 `STEEL(150,156,150)` / `STEEL_D(98,104,100)` / `STEEL_L(198,202,196)`；铜轨 / 铜环 `COPPER(172,106,60)`；模板字 `WHITE_ST(238,240,232)`；状态灯 `CYAN_D(60,130,140)` / `AMBER(230,170,54)` / `AMBER_EM(244,178,58)` 发光；`RED_EM(240,72,52)` 尾灯 / 侧灯；`LAMP(250,236,196)` 前照灯。
+- **朱红 `FACTION(206,66,50)` 只用于阵营标记**（5 处）：① 集装箱动力舱侧面 + 顶面识别带；② 炮管两道朱红环带（含上下包边）；③ 炮架侧 Star7 朱红星徽；④ 车首首上识别带 + 驾驶舱侧细条；⑤ 侧裙首段红块。无其它朱红。
+- **踩坑**：① 侧裙右段原设 y74..75，工具箱再外凸到 y76 越界（L=76）→ 右裙移到 y73..74、工具箱面 y75；② `tools/articulate.py` 在 `stack/tools/`，sys.path 要同时插 `HERE/"tools"` 与 `HERE`；③ 装配脚本从模板复制后底部残留一行 `mp4(480, "tank_p130_anim_web.mp4")` 会覆写 P130 的 web mp4 → 必须删掉并用 `git checkout --` 还原。
+- **动效**：炮塔 18°·sin(2πt/8) 扫视；超长炮 −3°−7.5°·cos(2πt/8) 俯仰；机枪座 35°·sin(2πt/3.2+0.5) + 枪管 −12°−6°·sin(2πt/2.4)；4 个驱动轮 16°/帧。
+
+### 22.3 转台动画 `tank_t09_anim`
+
+12 fps × **96 帧 = 8.0 s**，单帧 **894×894**，S=3.1，PAD=22，pitch 28°，yaw=−32°+3.75°·f；阴影 72×26，地面环 78·S。产物：`anim/tank_t09_anim.mp4`（894×894，1.86 MB）、`tank_t09_anim_web.mp4`（480，0.58 MB）、`tank_t09_anim.gif`（480，4.35 MB）、`tank_t09_sheet.png`（1736×1856，0.86 MB）；透明底精灵 `sprites/tank_t09_sprite.png`（675×1304 RGBA，S=4.9，yaw −34 / pitch 26，emi_gain 1.2）。`anim/t09_frames/` 入 `.gitignore`。
+
+### 22.4 交互查看器与校验
+
+`rigs/tank_t09_rig/tank_t09_viewer.html`（0.19 MB，rig + atlas base64 内嵌）：拖拽 / 滚轮 / Turntable / Animate hinges / 12 零件显隐与 turret / gun / aa_mount / aa_barrel / 4 驱动轮共 8 个关节滑块 / Explode（power_module 可独立拆出）/ Slices / Scale / Shadow / Outline / Midnight / Save PNG / Record 360°；生成后已重打 `900/maxSpan` 补丁。Chromium headless 1440×900 验证 0 console error（hero / posed / exploded 三连截图；hero 用 Scale 4×）。`articulate.py --check`：**0 error**，1 条无害 warn（turret thin_part）。
+- 在线：**app_17mm88m7unz**（release `7722840108512414670` finished）。
+
+### 22.5 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 build_tank_t09_rig.py
+python3 tools/articulate.py ../rigs/tank_t09_rig/rig.json --check --atlas \
+  --preview ../rigs/tank_t09_rig/rig_check.png \
+  --html ../rigs/tank_t09_rig/tank_t09_viewer.html \
+  --title "09 式聚变电磁攻城自行炮「铁砧」· 量产型火力支援 · TYPE 09 ANVIL"
+sed -i 's|Math.floor(420 / Math.max(32, maxSpan))|Math.floor(900 / Math.max(32, maxSpan))|' ../rigs/tank_t09_rig/tank_t09_viewer.html
+python3 render_t09_anim.py --frames ../anim/t09_frames
+python3 assemble_t09_anim.py
+python3 make_t09_sprite.py
+```
+
+截图：`shots/tank_t09_hero.png`、`_sheet.png`、`_rig_check.png`、`_sprite.png`、`_viewer_hero.png`、`_viewer_posed.png`、`_viewer_exploded.png`。
+
+> **三台「玻璃大炮」统一亮色系说明（2026-12-24）**：P79「雪暴」铝蓝 `SB(118,148,172)`；阿基米德-7 铝蓝数码迷彩 `CB(126,148,170)`；09 式「铁砧」浅灰绿 `G(122,134,118)`。三台朱红阵营标记色 `FACTION(206,66,50)` 一律只用做阵营标记，其余机械件 / 管线 / 散热器 / 储能模块均为亮色装甲同系或金属色。
+> **环境易错点**：`/tmp` 在本会话中被环境重置清空过一次（工作副本、脚本、渲染帧全部丢失，仅 GitHub 远端 `a87be68` 安全）。此后工作副本固定放在 **`/home/user/work/tank`**（凭据 `/home/user/work/ghcred.sh`，从 `~/.config/gh/hosts.yml` 提取），重要产物及时 commit + push。
