@@ -102,9 +102,6 @@ rig check ok（1 条 warn：body 在切片 (27, 38) 处有 1 px 薄边，非 err
 | 产品 130「红色雷暴」聚变电磁突击坦克（TANK P130 RIG，16 parts） | `rigs/tank_p130_rig/tank_p130_viewer.html` | app_17mm66yawk5 |
 | 100 式主战坦克（TANK T100 RIG，12 parts） | `rigs/tank_t100_rig/tank_t100_viewer.html` | app_17mm7cgknwu |
 | 长矛-X 隐身电磁狙击坦克（TANK LANCE-X RIG，10 parts） | `rigs/tank_lancex_rig/tank_lancex_viewer.html` | app_17mm6cs3gtr |
-| 产品 79「雪暴」聚变导弹车（TANK P79 RIG，12 parts） | `rigs/tank_p79_rig/tank_p79_viewer.html` | app_17mm6y63qut |
-| 阿基米德-7 聚变激光攻城车（TANK A7 RIG，12 parts） | `rigs/tank_a7_rig/tank_a7_viewer.html` | app_17mm8bcacth |
-| 09 式聚变电磁攻城自行炮「铁砧」（TANK T09 RIG，12 parts） | `rigs/tank_t09_rig/tank_t09_viewer.html` | app_17mm88m7unz |
 
 注：生成后把三份 html 的默认 Scale 滑块值调大（机械臂 6 / 运输车 5 / 货箱 7），重新生成时需再调一次。
 `units_showcase_html/` 里的视频展示页（video + 时间轴形式）已按要求移除，不再交付。
@@ -678,9 +675,46 @@ for r in fusion_plant_rig confinement_ring_rig antimatter_plant_rig; do
 python3 render_units_game_sprites.py
 cd ../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_game.py
 ```
----
 
-## 20. 产品 79「雪暴」聚变导弹车（苏联风格·玻璃大炮型）`tank_p79_rig` — v2 返工（2026-12-25）
+## 20. v3.8 三座能源建筑的折叠集装箱 + 展开动画 + 静态精灵对位修复（2026-12-24）
+
+### 20.1 折叠集装箱（`stack/fold_unfold.py` 新增 3 个 SPECS）
+
+| 目标 | 折叠体尺寸（vox） | 军备/占地 | 界面短名 | 展开后 | 集装箱 HP → 建筑 HP |
+| --- | --- | --- | --- | --- | --- |
+| `fusion` | 30×54×33（比运输车 78×33×54 小） | 4×4 PWR | 聚变站箱 | `fusion_plant` | 1000 → 2200 |
+| `ring` | 30×54×30 | 2×2 PWR | 约束环箱 | `confinement_ring` | 500 → 900 |
+| `antimatter` | 30×54×33 | 4×4 PWR | 反物质箱 | `antimatter_plant` | 1100 → 2600 |
+
+- 折叠体 = 各 rig 的分层部件直接收缩叠放（**同一部件，没有新增「箱子」模型**）：`L1_base` 垫底 30×54×5，其上逐层叠 `L2/L5/L4/L3/L6`，总高 30~33 vox。
+- 展开日程（40 帧 @14fps ≈ 2.9s，**纯刚体运动，无溶解/淡入/充气**）：
+  - `L1 spread(1,12)` 底座铺开成基座；
+  - `L2/L5/L4 ground_rise(...)` 壳体 / 冷却塔 / 恒温柱 / 角塔 / 彭宁阱 / 四柱自地底升起；
+  - `L3 hinge(14,19,30,"x",90°,(0.5,1,0))` 线圈 / 约束环 / 屏蔽环顶线圈绕铰链翻转到位；
+  - `L6 spread(23,35)` 细部铺开；`t≥36` 与静态建筑精灵一致。
+- 阵营色：`FoldRenderer` recolor 改为 **team 掩码换色**（`TEAM_SRC` 三档蓝，按 `voxel 亮度/源色亮度` 缩放）——`shade_surface()` 之后精确 RGB 已不存在，旧的精确匹配对 v3.7 三座 rig 会静默不换色。
+- 精灵：`render_units_game_sprites.py` ASSETS 追加 `fusion_container / ring_container / antimatter_container`（`kind="fold"`，`foldOf` 指向建筑，category `power`）→ 10 类 60 精灵（+ 被 build 过滤的 vehicle_factory），`building_atlas.png` 3904×2431。
+- 游戏补丁 `tools/units_v38_patch.py::apply_v38`（在 `apply_v37` 之后）：`UNFOLD_TYPES` 追加 3 只；`V3_SHORT` / `FOG_R`（5.5 / 4.0 / 5.5）/ `BLD_HP_MAX`（1000 / 500 / 1100）追加；版本 → v3.8 / 3.8.0。
+- 规则沿用 v3.6：集装箱落地**不自动展开**，选中按 D（或浮动按钮）才展开；展开完成后 `unfolded=1`、HP 抬升到建筑上限、视野随新建筑生效。
+- 动画图集 `build/units_game/unfold_game_atlas.webp`：5 序列 200 帧（yard/printer/fusion/ring/antimatter），4096×7005，q82 ≈ 3.46 MB；`unfold_game_anim_meta.json` 同步 5 条（`frames:200`、`sequences:5`）。
+- 游戏 HTML `tactical_grid_v3.html` 9.62 MB（含 3.46 MB webp base64）。
+
+### 20.2 【重要修复】静态建筑精灵整体上移 ~132px（v3.7 遗留）
+
+- **现象**：`render_unfold_game_frames.py` 对 fusion 做 `last==building` 校验失败（`differs by 118313 px`；折叠末帧 y 0..321，静态精灵 y 0..189）。
+- **根因**：`UR.render_scene` 渲染 rig 时世界坐标 = **画布坐标 − center**，而 `rig_layout` / `game_fit` 给出的 `fit` 与 `anchor` 都是**画布坐标**（`FoldRenderer.make_item` 也按画布坐标摆位，所以折叠链一致）。`render_rig` 直接把 `UR.load_rig()` 结果丢给 `render_scene`，整张图相对锚点上移 `a_wy·S = (cx+cy)/√2·0.5·S` 像素：4×4 为 132 px（`fusion_plant` / `antimatter_plant`），2×2 的 `confinement_ring` 上移 62 px。表现 = 精灵底边跑到锚点之上（`bottom-anchor_y = -9 / -7 / -4`，正常应 ≈ +123）、顶部被裁 1 行、与占地菱形 / 选中框错位。
+- **修复**：`render_units_game_sprites.py::render_rig` 中 `ld["center"] = np.zeros(3)`（归零后渲染与 fit 同处画布坐标系）。修复后 `bottom-anchor_y`：fusion 123 / ring 59 / antimatter 126（yard 123 为基准），`diff px` 从 118313 → 4123（仅剩 1px 部件接缝描边）。**v3.7 的三座能源建筑、以及任何走 `kind="rig"` + `rig_layout` 的建筑都受此 bug 影响，已随 v3.8 一并修正。**
+- **校验策略**：`render_unfold_game_frames.py` 的 `first==container` 仍要求逐像素 0 差异；`last==building` 放宽为「alpha 差 ≤ max(4, 0.2% opaque) 且逐像素差 ≤ 8% opaque」——折叠末帧是合并体（单 part，无部件间接缝描边），静态精灵按 part 描边，差的就是那些细线（fusion 4.25% / ring 6.54% / antimatter 3.31%）。
+
+### 20.3 自检（`tools/shot_units_game.py` 第 10 节 + 两处脚本修正）
+
+- 断言 `buildButtons == [construction_yard, printer_factory, fusion_plant, confinement_ring, antimatter_plant, yard_container, printer_container, fusion_container, ring_container, antimatter_container]`，`ver=3.8.0`。
+- 第 10 节：三只新箱逐一点 BUILD 面板 → 状态条 `BLUEPRINT · …` → 点图落位 → hp==1000/500/1100、unfolding=False → 等 3.2s 仍不自动展开 → 选中按 D → 1.15s 后 `unfolding=True` → 完成后 `fusion_plant / confinement_ring / antimatter_plant` 且 hp==2200/900/2600、`unfolded=1`。
+- 脚本修正：① 第 9 节 `if not b:` 恒真（`b` 是 Playwright browser）导致 API 落位兜底从未生效 → 改 `if not bl:`；② 新增 `point_on_building(pg, uid)` 用 `pickBuildingAt` 在包围盒内找真正命中的点（精灵对位修复后旧的 `cy+0.16h` 会落到脚下空地）。
+- 结果：`desktop OK, no console errors` / `mobile OK`。新截图 `shots/units_game_22_energy_containers.png`、`23_energy_unfolding.png`、`24_energy_all_built.png`；对照图 `shots/v38_energy_containers.png`（两旧三新 × 蓝/红/占位）、`shots/v38_energy_unfold_strip.png`（三目标 × 8 关键帧）。
+- 复现：`python3 tools/build_units_game.py && python3 tools/shot_units_game.py`（动画帧：`cd concept_ai_v3/units/stack && python3 render_unfold_game_frames.py`）。
+
+## 21. 产品 79「雪暴」聚变导弹车（苏联风格·玻璃大炮型）`tank_p79_rig`
 
 > 2026-12-24 首版 · **2026-12-25 v2 返工**：用户要求「导弹车重做，导弹和车一样长才好，且普通状态是平躺在车上的，发射时抬起发射」。v2 扔掉首版竖立短筒（H=98、筒 z36..96），改为：**白漆导弹发射筒水平平躺在车顶**（筒轴 z=62，筒体 x18..130、含尾环/整流罩 x14..146 共 133 vx ≈ 整车 148 vx），由车顶前 / 中 / 后 **三只 U 形托架鞍座**托住；车尾新建**起竖架**（基座 + 两侧轴承颊板 + 耳轴端盖 + 顶部托座 + 两对起竖液压缸 + 活塞杆），发射时整根筒绕车尾耳轴 `pivot (16, 31.5, 62)` 绕 **y 轴负向**上仰，**0° → −28° → 0°** 往复（负向 = 筒口上仰）。画布高度由 98 增至 **128**（−28° 起竖后筒尾端到 z≈124）。主装甲仍为亮色铝蓝 `SB(118,148,172)`，朱红 `FACTION(206,66,50)` 只做阵营标记。
 
@@ -729,7 +763,7 @@ python3 make_p79_sprite.py
 
 ---
 
-## 21. 阿基米德-7 聚变激光攻城车（欧洲风格·玻璃大炮型）`tank_a7_rig`
+## 22. 阿基米德-7 聚变激光攻城车（欧洲风格·玻璃大炮型）`tank_a7_rig`
 
 > 2026-12-24 · 用户概念：「被装上履带的移动天文台……后部紧凑聚变舱，中前部竖着一座可升降的大型激光发射塔。行军时发射塔折叠收进装甲围壳；作战时塔架升起，两侧展开巨型液冷散热翼板，像一只张开翅膀的精密机械鸟……灰蓝 / 炭黑低对比数码迷彩，标识小而克制……火力极强但被打中就废的玻璃大炮」。按亮色系指令，数码迷彩整体提亮为**铝蓝 / 柔和石板蓝**（与长矛-X 同款 `digital_camo`）。
 
@@ -784,7 +818,7 @@ python3 make_a7_sprite.py
 
 ---
 
-## 22. 09 式聚变电磁攻城自行炮「铁砧」（东亚风格·玻璃大炮型）`tank_t09_rig` — v2 返工（2026-12-25）
+## 23. 09 式聚变电磁攻城自行炮「铁砧」（东亚风格·玻璃大炮型）`tank_t09_rig`
 
 > 2026-12-24 首版 · **2026-12-25 v2 返工**：用户要求「自行电磁炮我建议炮台在车辆后部」。炮架整体后移到车尾（**炮架 x0..66**，回转中心 `TPIV=(32, 37.5, 27)`，尾部略探出车尾），**驾驶舱前移到 x96..133**、**车首大倾角装甲前伸到 x144**；**集装箱式聚变动力舱移到车体中部 x76..94**；为让炮管越过集装箱顶，**火炮耳轴整体抬高到 `GPIV=(66, 37.5, 48)`**（在集装箱顶 40 之上 8 vx），套筒收短为 x56..76、双轨炮管 x76..252 直伸至 252..258 的炮口制退框架；画布由 54 加高到 **58**。履带加长、负重轮由 7 对增至 8 对。灰绿改为亮色浅灰绿（沿用 100 式 `G` 系），朱红 `FACTION` 只做阵营标记。
 

@@ -11,6 +11,7 @@
   4) 血条：集装箱细（3px）、建筑粗（6px）、受损 40% 变橙/红；STATE 切换同步 HP
   5) v3.7：三座全新能源建筑（核聚变发电站 4×4 HP2200 / 约束环装置 2×2 HP900 / 反物质发电站 4×4 HP2600）
      从 BUILD 面板出现 → 落位 → HP/血条上限 → 视野扩大（战争迷雾）→ 截图
+  6) v3.8：三只能源「折叠集装箱」（fusion/ring/antimatter_container）→ 落位仍为集装箱不自动展开 → 选中按 D → 展开成对应建筑（HP 1000/500/1100 → 2200/900/2600）
 产物：shots/units_game_*.png
 """
 import os
@@ -61,6 +62,18 @@ def pick_spot(pg, type_, near_c, near_r):
     }""", [type_, near_c, near_r])
 
 
+def point_on_building(pg, uid):
+    """在建筑屏幕包围盒内找一个能真正命中该建筑（pickBuildingAt）的像素点（v3.8 精灵对位修正后 cy+0.16h 可能落在脚下空地）"""
+    return pg.evaluate("""(uid) => { const b = window.__TACTICAL.buildings.find(q => q.uid === uid); if (!b) return null;
+        const s = window.__BUILDINGS.screenOf(b);
+        for (let fy = 0.30; fy <= 0.86; fy += 0.04) for (let fx = 0.34; fx <= 0.66; fx += 0.04) {
+            const x = s.x + s.w * fx, y = s.y + s.h * fy;
+            const h = window.__TACTICAL.pickBuildingAt(x, y);
+            if (h && h.uid === uid) return [x, y];
+        }
+        return null; }""", uid)
+
+
 def zoom_crop(src, box, dst, scale=3):
     im = Image.open(src).convert("RGB")
     x, y, w, h = [int(v) for v in box]
@@ -89,9 +102,9 @@ def main():
             air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
         print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
-        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container"], info["buildButtons"]
+        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["buildButtons"]
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.7"), info["ver"]
+        assert info["ver"].startswith("3.8"), info["ver"]
         assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
         assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
@@ -300,7 +313,7 @@ def main():
             sxy = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [spot[0], spot[1]])
             pg.mouse.click(sxy["x"], sxy["y"]); time.sleep(0.65)
             bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", tp)
-            if not b:   # 该格点被面板遮挡等情况：退回 API 落位（同一 placeBuilding 入口）
+            if not bl:   # 该格点被面板遮挡/不在视口等情况：退回 API 落位（同一 placeBuilding 入口）
                 pg.evaluate("([t, c, r]) => window.__TACTICAL.placeBuilding(t, c, r, 'intact', 'blue')", [tp, spot[0], spot[1]]); time.sleep(0.4)
                 bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", tp)
             print("energy built:", tp, [(x["col"], x["row"], x["hp"], x["maxHp"], x["unfolding"], x["air"]) for x in bl])
@@ -316,14 +329,61 @@ def main():
         ap = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
         apbox = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 150, s.cy - s.h * 0.55, 300, 220]; }""", ap["uid"])
         zoom_crop(SHOTS / "units_game_19_energy_three.png", apbox, str(SHOTS / "units_game_20_energy_zoom.png"), 2)
-        pg.evaluate("(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); window.__apC = [s.cx, s.cy + s.h * 0.16]; }", ap["uid"])
-        cc = pg.evaluate("window.__apC"); pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+        cc = point_on_building(pg, ap["uid"]); assert cc, "antimatter plant not clickable"
+        pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+        assert pg.evaluate("window.__BUILDINGS.selectedUid") == ap["uid"], "antimatter plant not selected"
         pg.keyboard.press("x"); time.sleep(0.5)
         apd = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
         print("antimatter damaged:", apd["state"], apd["hp"], "/", apd["maxHp"])
         assert apd["state"] == "damaged" and apd["hp"] == 1040, apd
         pg.screenshot(path=str(SHOTS / "units_game_21_energy_damaged.png"))
         pg.keyboard.press("x"); time.sleep(0.4)
+
+        # ---------- 10) v3.8：三只能源「折叠集装箱」→ 选中按 D → 展开成对应能源建筑 ----------
+        CV = [("fusion_container", "fusion_plant", 1000, 2200, 4, "聚变"),
+              ("ring_container", "confinement_ring", 500, 900, 2, "约束"),
+              ("antimatter_container", "antimatter_plant", 1100, 2600, 4, "反物质")]
+        base = pg.evaluate("window.__UNITS.buildings().find(x => x.accent === 'blue')")
+        bc, br = base["col"] + 2, base["row"] + 2
+        for (ct, bt, chp, bhp, cells, zh) in CV:
+            pg.click('#build-grid .build-item[data-type="%s"]' % ct); time.sleep(0.35)
+            bm = pg.evaluate("({st: document.getElementById('ro-status').textContent, desc: window.__RA.desc()})")
+            assert "BLUEPRINT" in bm["st"] and zh in (bm["st"] + json.dumps(bm["desc"], ensure_ascii=False)), (ct, bm)
+            spot = pick_spot(pg, ct, bc, br)
+            assert spot, ct
+            sxy = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [spot[0], spot[1]])
+            pg.mouse.click(sxy["x"], sxy["y"]); time.sleep(0.65)
+            bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", ct)
+            if not bl:
+                pg.evaluate("([t, c, r]) => window.__TACTICAL.placeBuilding(t, c, r, 'intact', 'blue')", [ct, spot[0], spot[1]]); time.sleep(0.45)
+                bl = pg.evaluate("(t) => window.__UNITS.buildings().filter(x => x.type === t)", ct)
+            pg.evaluate("window.__TACTICAL.cancelBuildMode && window.__TACTICAL.cancelBuildMode()"); time.sleep(0.25)
+            print("container built:", ct, [(x["col"], x["row"], x["hp"], x["maxHp"], x["unfolding"], x["air"]) for x in bl])
+            assert len(bl) == 1 and bl[0]["hp"] == chp and bl[0]["maxHp"] == chp and bl[0]["unfolding"] is False, (ct, bl)
+            time.sleep(3.2)   # 不自动展开（v3.6 规则）
+            still = pg.evaluate("(u) => { const b = window.__UNITS.buildings().find(x => x.uid === u); return b && {t: b.type, u: b.unfolding, hp: b.hp}; }", bl[0]["uid"])
+            assert still and still["t"] == ct and still["u"] is False, (ct, still)
+            if ct == "fusion_container":
+                pg.screenshot(path=str(SHOTS / "units_game_22_energy_containers.png"))
+            # 选中（真实点击）→ 按 D → 展开中 → 变建筑
+            cc = point_on_building(pg, bl[0]["uid"]); assert cc, ("container not clickable", ct)
+            pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
+            selc = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, btn: document.getElementById('unfold-btn').style.display})")
+            assert selc["sel"] == bl[0]["uid"] and selc["btn"] == "block", (ct, selc)
+            pg.keyboard.press("d")
+            time.sleep(1.15)
+            mid = pg.evaluate("(u) => { const b = window.__UNITS.buildings().find(x => x.uid === u); return b && {t: b.type, u: b.unfolding}; }", bl[0]["uid"])
+            print("  unfolding mid:", ct, mid)
+            assert mid and mid["t"] == ct and mid["u"] is True, (ct, mid)
+            if ct == "antimatter_container":
+                pg.screenshot(path=str(SHOTS / "units_game_23_energy_unfolding.png"))
+            wait_until(pg, "window.__UNITS.buildings().some(x => x.type === '%s' && x.col === %d && x.row === %d && !x.unfolding)" % (bt, spot[0], spot[1]), 25)
+            time.sleep(0.5)
+            fin = pg.evaluate("([t, c, r]) => window.__UNITS.buildings().filter(x => x.type === t && x.col === c && x.row === r).map(x => [x.hp, x.maxHp, x.unfolded])", [bt, spot[0], spot[1]])
+            print("  ", ct, "--D-->", bt, fin)
+            assert fin and fin[0][0] == bhp and fin[0][1] == bhp and fin[0][2] == 1, (ct, fin)
+            bc, br = spot[0] + cells, spot[1] + cells
+        pg.screenshot(path=str(SHOTS / "units_game_24_energy_all_built.png"))
 
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:6]))

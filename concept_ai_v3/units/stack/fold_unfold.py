@@ -85,8 +85,76 @@ SPECS = {
             "L6_details": ("spread", 23, 35),
         },
     ),
+    # =====================================================================
+    # v3.8（2026-12-24）：三座全新能源建筑的折叠体（集装箱）规格
+    #   折叠体底 30×54 vox · 高 30~33 vox（与建造场箱 / 打印厂箱同量级，比运输车 78×33×54 小）
+    #   展开 = 纯部件运动：底座铺开 spread / 墙体·塔架·冷却塔·恒温柱自地底升起 ground_rise /
+    #         线圈环（对应屋顶）绕 x 轴铰链翻转 hinge / 细部铺开 spread
+    # =====================================================================
+    "fusion": dict(
+        rig="fusion_plant_rig", cx=67.5, cy=67.5, hot=(255, 172, 66), accent=(91, 224, 234),
+        title="NUCLEAR FUSION POWER PLANT", sub="FOLDED BUNDLE → NUCLEAR FUSION POWER PLANT",
+        game=dict(S=2.78, w=512),
+        slots={
+            "L1_base":    (30, 54, 5, 0.0, 0.0, 0.0),      # 基座折叠片
+            "L2_vessel":  (26, 46, 9, 0.0, 1.0, 5.0),      # 环形真空室折叠片
+            "L5_cooling": (24, 38, 6, 1.0, 3.0, 14.0),     # 散热翅片塔 + 冷却塔折叠片
+            "L4_core":    (14, 14, 7, -3.0, -11.0, 20.0),  # 中央低温恒温柱折叠片
+            "L3_coils":   (22, 42, 4, -1.0, -2.0, 27.0),   # 8 组 D 形超导线圈（顶盖，铰链翻转）
+            "L6_details": (20, 36, 2, 2.0, 0.0, 31.0),     # 变压器 / 母线桥 / 冷却液罐（细部片）
+        },
+        sched={
+            "L1_base":    ("spread", 1, 12),
+            "L2_vessel":  ("ground_rise", 3, 9, 7, 20),
+            "L5_cooling": ("ground_rise", 4, 10, 10, 24),
+            "L4_core":    ("ground_rise", 5, 11, 12, 26),
+            "L3_coils":   ("hinge", 14, 19, 30, "x", 90.0, (0.5, 1.0, 0.0)),
+            "L6_details": ("spread", 23, 35),
+        },
+    ),
+    "ring": dict(
+        rig="confinement_ring_rig", cx=47.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
+        title="CONFINEMENT RING DEVICE", sub="FOLDED BUNDLE → CONFINEMENT RING DEVICE",
+        game=dict(S=256.0 / (96.0 * math.sqrt(2.0)), w=256),
+        slots={
+            "L1_base":    (30, 54, 5, 0.0, 0.5, 0.0),
+            "L2_pillars": (26, 44, 9, 0.0, 0.0, 5.0),
+            "L4_core":    (12, 12, 8, -4.0, -10.0, 14.0),
+            "L3_ring":    (24, 42, 5, 1.0, 2.0, 22.0),
+            "L5_details": (20, 36, 3, 0.0, 0.0, 27.0),
+        },
+        sched={
+            "L1_base":    ("spread", 1, 12),
+            "L2_pillars": ("ground_rise", 3, 9, 7, 20),
+            "L4_core":    ("ground_rise", 4, 10, 9, 22),
+            "L3_ring":    ("hinge", 14, 19, 30, "x", 90.0, (0.5, 1.0, 0.0)),
+            "L5_details": ("spread", 23, 35),
+        },
+    ),
+    "antimatter": dict(
+        rig="antimatter_plant_rig", cx=67.5, cy=67.5, hot=(255, 120, 208), accent=(91, 224, 234),
+        title="ANTIMATTER POWER PLANT", sub="FOLDED BUNDLE → ANTIMATTER POWER PLANT",
+        game=dict(S=2.78, w=512),
+        slots={
+            "L1_base":    (30, 54, 5, 0.0, 0.0, 0.0),
+            "L2_shield":  (26, 46, 9, 0.0, 1.0, 5.0),
+            "L5_towers":  (24, 40, 6, 1.0, 2.0, 14.0),
+            "L4_trap":    (14, 14, 6, -3.0, -11.0, 20.0),
+            "L3_coils":   (22, 42, 4, -1.0, -2.0, 26.0),
+            "L6_details": (20, 36, 3, 2.0, 0.0, 30.0),
+        },
+        sched={
+            "L1_base":    ("spread", 1, 12),
+            "L2_shield":  ("ground_rise", 3, 9, 7, 20),
+            "L5_towers":  ("ground_rise", 4, 10, 10, 24),
+            "L4_trap":    ("ground_rise", 5, 11, 12, 26),
+            "L3_coils":   ("hinge", 14, 19, 30, "x", 90.0, (0.5, 1.0, 0.0)),
+            "L6_details": ("spread", 23, 35),
+        },
+    ),
 }
 
+TEAM_SRC = [(47, 143, 216), (74, 168, 236), (32, 99, 158)]     # 阵营色三档（BL / BL_L / BL_D，与 team_color.CODES 同序）
 SCHED_LEN = 40          # 时间表基准帧数
 SETTLE_FROM = 36        # 之后的帧直接画整座建筑（与静态精灵逐像素一致）
 GAME_FPS = 14
@@ -217,9 +285,20 @@ class FoldRenderer:
             sw, sl, sh, sox, soy, sz0 = self.tg["slots"][nm]
             rgb_ = v["rgb"].copy()
             if recolor:
-                for src, dst in recolor:
-                    m = (rgb_[..., 0] == src[0]) & (rgb_[..., 1] == src[1]) & (rgb_[..., 2] == src[2])
-                    rgb_[m] = dst
+                team = v.get("team")
+                if team is not None and team.any():
+                    # v3.7+ rig：shade_surface() 之后精确 RGB 已不存在 → 按 team 掩码（1=BL 2=BL_L 3=BL_D）换色，保留明暗
+                    for code, (src, dst) in enumerate(zip(TEAM_SRC, [mm[1] for mm in recolor]), 1):
+                        m = team == code
+                        if not m.any():
+                            continue
+                        s_ = np.asarray(src, np.float32); d_ = np.asarray(dst, np.float32)
+                        t = (rgb_[m].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)) / float(s_ @ np.array([0.299, 0.587, 0.114], np.float32))
+                        rgb_[m] = np.clip(d_[None, :] * t[:, None], 0, 255).astype(np.uint8)
+                else:
+                    for src, dst in recolor:
+                        m = (rgb_[..., 0] == src[0]) & (rgb_[..., 1] == src[1]) & (rgb_[..., 2] == src[2])
+                        rgb_[m] = dst
             self.slots[nm] = dict(w=sw, l=sl, h=sh, cx=self.cx + sox, cy=self.cy + soy, z0=sz0, cz=sz0 + sh * 0.5)
             self.parts[nm] = dict(
                 name=nm, w=w, l=l, h=h,
@@ -515,12 +594,12 @@ def showcase_fit(target):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", default="yard", choices=["yard", "printer"])
+    ap.add_argument("--target", default="yard", choices=list(SPECS.keys()))
     ap.add_argument("--test", default=None)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
-        for tg in ("yard", "printer"):
+        for tg in ("yard", "printer", "fusion", "ring", "antimatter"):
             fit, S, w_, h_, ax_, ay_ = game_fit(tg)
             R = FoldRenderer(tg, N=SCHED_LEN, yaw=45.0, pitch=30.0, fit=fit, S=S, pad=0, outline=True)
             t0 = time.time()
