@@ -347,12 +347,15 @@ def apply_v311(s: str) -> str:
     # 3) 主脚本末尾追加 V311 模块（在 v310 模块之后、</script> 之前）
     rep("\n</script>\n</body>\n</html>\n", V311_JS + "\n</script>\n</body>\n</html>\n", "v311-module")
 
-    # 4) 版本号 → v3.11 / 3.11.0
-    n10 = s.count("UNITS v3.10")
-    assert n10 >= 3, n10
-    s = s.replace("UNITS v3.10", "UNITS v3.11")
-    rep("    version: '3.10.0', types: BLD_META.types.map((t) => t.type),",
-        "    version: '3.11.0', types: BLD_META.types.map((t) => t.type),", "v311-api-version")
-    rep("  if (window.__UNITS) window.__UNITS.version = '3.10.0';",
-        "  if (window.__UNITS) window.__UNITS.version = '3.11.0';", "v311-u-version")
+    # 4) 版本号 → v3.11 / 3.11.0（远端 v3.11 尺度校正补丁已把版本号设为 3.11.0 时跳过）
+    if "UNITS v3.10" in s:
+        assert s.count("UNITS v3.10") >= 3
+        s = s.replace("UNITS v3.10", "UNITS v3.11")
+    if "    version: '3.10.0', types: BLD_META.types.map((t) => t.type)," in s:
+        s = s.replace("    version: '3.10.0', types: BLD_META.types.map((t) => t.type),",
+                      "    version: '3.11.0', types: BLD_META.types.map((t) => t.type),")
+    if "  if (window.__UNITS) window.__UNITS.version = '3.10.0';" in s:
+        s = s.replace("  if (window.__UNITS) window.__UNITS.version = '3.10.0';",
+                      "  if (window.__UNITS) window.__UNITS.version = '3.11.0';")
+    assert "version: '3.11.0', types: BLD_META.types" in s, "v311 api version not applied"
     return s

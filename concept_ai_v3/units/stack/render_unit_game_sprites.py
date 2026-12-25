@@ -5,7 +5,7 @@
 契约（与建筑精灵一致）：isometric-2:1 · yaw 45° · pitch 30° · 1 格 = 128×64 atlas px；
 atlas px → 世界单位换算同 BLD_S_PX（128 px = √2 世界单位）。
 单位不强行套 1×1/2×2 画幅：取景窗按真实体素包围盒计算，anchor = 履带接地中心（rig 画布中心的 cx,cy,0），
-S 统一取 1.32（1 格单位尺度），七台车互相同尺度。
+S 统一取 0.66（1 格单位尺度：车宽 ≈ 100–140 px ≈ 1 个 128 px 格），七台车互相同尺度。
 输出：
   concept_ai_v3/units/sprites/game_units/unit_<key>.png   （7 张透明底）
   build/units_game/unit_atlas.png + unit_meta.json
@@ -33,7 +33,7 @@ OUT_SPR.mkdir(parents=True, exist_ok=True)
 OUT_BUILD.mkdir(parents=True, exist_ok=True)
 
 YAW, PITCH = 45.0, 30.0
-S = 1.32                                # px / voxel：1 格单位尺度（490M 车宽 ≈ 2 格，与 2×2 打印厂相称；原 1.8856 时车宽 2.8–3.2 格过大）
+S = 0.66                                # px / voxel：v3.11 单位尺度 —— 所有载具长/宽 ≈ 1 格（128 px）。1.32 时车宽 ≈ 2 格已偏大
 PAD = 6
 
 # 单位表（侧栏 VEHICLE 排序 = 设计时间顺序）；

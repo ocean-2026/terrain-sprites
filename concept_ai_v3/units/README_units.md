@@ -1062,7 +1062,45 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   cd /home/user/work/tank && python3 tools/shot_print_v39.py              # v3.9 自检 + 截图
   ```
 
-## 27. v3.11：只能造集装箱（红警式生产队列 / 建造场旁自动落位 / 等待态）+ 右栏卡片改版 + 聚变电厂 2×2（2026-12-25）
+## 27. v3.11 尺度校正：3D 打印厂 3×3 格，全部载具 ≈1 格（2026-12-25；与 §28 的 v3.11 生产机制/卡版/聚变 2×2 并行合入同一版本）
+
+> 用户：「3D 打印厂做得 3×3 格子。目前我们所有已做的载具（坦克和车辆统称载具）都不是大型载具，长宽应在 1 格左右。」
+
+### 27.1 打印厂 2×2 → 3×3
+
+- `stack/fold_unfold.py`：`SPECS["printer"]["game"] = dict(S=384/(96√2)=2.8284, w=384)`（原 256 / 1.8856；底菱形 96√2 vox × S = 384 px = 3 格）；`game_fit()` 里 `cell` 由 `4 if w==512 else 2` 改为 `w // 128`（ring 2×2=256 不受影响）。
+- `stack/render_units_game_sprites.py`：`printer_factory` 与 `printer_container` 的 `cells` 2→3、tags `2x2`→`3x3`、desc 改「占地 3×3 格」。重渲后：画幅 **384×314**、anchor **(192, 217)**（原 256×210 / (128,145)）；`building_atlas.png` 3896×2535（72 精灵）。
+- `stack/render_unfold_game_frames.py`（+ `render_printer_game_print.py` 自动跟随 `game_fit('printer')`）：打印厂展开 40 帧与「逐层打印运输车」**82 帧 @18fps → 384×314 / anchor (192,217)**，首帧 == `printer_factory_intact.png` 逐像素 0 差异；图集 4096×10983，webp q82 **5.71 MB**（原 3.44 MB）；`tactical_grid_v3.html` 12.63 MB。
+- 游戏代码零改动：占地/精灵框/血条/选中/落位全部读 `building_meta.json` 的 `size` 与 sprite `anchor/localBBox`，`BUILD` 页签副标题自动变为「3×3 · PROD」，打印厂的落位、前坪出厂圈（按 `b.size` 外扩）、运输车落位都是按尺寸通用计算。
+
+### 27.2 载具 1 格尺度（`render_unit_game_sprites.py`: S 1.32 → 0.66 px/vox）
+
+| key | 旧（S=1.32） | 新（S=0.66） | anchor |
+| --- | --- | --- | --- |
+| p130 红色雷暴 | 220×144 | 116×78 | (58,51) |
+| t100 100 式 | 210×140 | 111×76 | (55,51) |
+| lancex 长矛-X | 214×128 | 113×70 | (56,44) |
+| a7 阿基米德-7 | 222×134 | 117×73 | (58,45) |
+| p79 雪暴 | 207×143 | 110×78 | (55,55) |
+| t09 铁砧 | 289×149 | 151×81 | (75,64) |
+| 490m 铁幕-天启 | 257×182 | 135×97 | (67,65) |
+
+- 1 格 = 128 atlas px：七台车宽 **110–151 px（0.86–1.18 格）**，铁砧最长 1.18 格、其余 ≈1 格；运输车（1×1 单位，画幅 138×134）不变。`unit_atlas.png` 2048×105（66,195 B）。
+- 占位仍是 1×1 格（v3.10 的 `UNITS[].col/row` 单格），血条 52×4、选中四角括号按精灵框缩放，全部跟随 `unit_meta.json` 的 `atlasRect/anchor/localBBox`。
+
+### 27.3 自检
+
+- `tools/shot_print_v39.py`（v3.10 线，`ver` 断言 → 3.11）：`desktop OK, no console errors` / `mobile OK`；`shot_units_game.py`（v3.1–v3.9.1 全量回归，含 3×3 打印厂的落位、`printer_container --D--> printer_factory` 展开、按 T 逐层打印运输车 82 帧、`BUILDINGS 9 · 113 CELLS`）：`desktop OK, no console errors` / `mobile OK`。
+- 截图同上覆写：`units_game_25_vehicle_tab.png`、`_26b_print_mid_zoom.png`、`_27b_print_done_zoom.png`、`_28b_all_units_zoom.png`、`_29_unit_selected.png`、`_25_printer_selected.png`、`_27_printing_mid.png`、`_29_transport_built.png` 等。
+- 复现：
+  ```bash
+  cd concept_ai_v3/units/stack && python3 render_unit_game_sprites.py          # 载具精灵 S=0.66
+  cd concept_ai_v3/units/stack && python3 render_units_game_sprites.py         # 建筑/折叠箱精灵（printer 3×3）
+  cd concept_ai_v3/units/stack && python3 render_unfold_game_frames.py         # 展开 40 帧 ×5 + 打印 82 帧
+  cd /home/user/work/tank && python3 tools/build_units_game.py && python3 tools/shot_print_v39.py && python3 tools/shot_units_game.py
+  ```
+
+## 28. v3.11（生产机制 + 卡版 + 聚变 2×2）：只能造集装箱（红警式生产队列 / 建造场旁自动落位 / 等待态）+ 右栏卡片改版 + 聚变电厂 2×2（2026-12-25）
 
 > 用户原话：「现在起，不能直接建造建筑，只能造集装箱，建造建筑集装箱需要时间，就是类似红警的机制。但是建筑的集装箱建造完成之后会自动出现在建造厂周围几个格子的地方（如果周围没有空间放了但是还是有建好了的建筑，则该建筑图标变灰显示“等待”）。右边栏的建筑、载具等图标改为大图标加下方小字名字换行小字价格（目前没做此功能）。请你看看 GitHub。还有，聚变电厂改为 2*2 格」
 

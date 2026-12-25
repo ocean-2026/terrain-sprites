@@ -50,10 +50,10 @@ ASSETS = [
          tags=["command", "ally", "4x4", "yard-v2"],
          desc="RA2 盟军建造场（基地）：大跨度圆拱机库 + 卷帘大门 + 翼徽 + 回旋吊机塔 / 格构吊臂 + 方形混凝土基座，占地 4×4 格；"
               "折叠态 = 各层部件收缩成的紧凑折叠体（30×54×20 vox，比运输车还小）。"),
-    dict(type="printer_factory", kind="fold", target="printer", cells=2, sprite_t=39.0,
+    dict(type="printer_factory", kind="fold", target="printer", cells=3, sprite_t=39.0,
          name="3D Laser Printing Factory", nameZh="3D激光打印工厂", short="打印工厂", category="production", kindTag="std",
-         tags=["production", "printer", "2x2", "rig-v3"],
-         desc="开放式方形龙门 3D 激光打印厂：四角格构立柱 + 顶部振镜激光扫描网格 + 中置横梁打印头 + 材料卷轴 / 打印床 + 半透明玻璃墙；"
+         tags=["production", "printer", "3x3", "rig-v3"],
+         desc="开放式方形龙门 3D 激光打印厂（v3.11：占地 3×3 格）：四角格构立柱 + 顶部振镜激光扫描网格 + 中置横梁打印头 + 材料卷轴 / 打印床 + 半透明玻璃墙；"
               "折叠态 = 立柱 / 龙门 / 玻璃 / 内构折叠收缩成的紧凑折叠体（比运输车还小）。"),
     dict(type="vehicle_factory", kind="rig", rig="vehicle_factory_rig", cells=2,
          name="Vehicle Assembly Plant", nameZh="载具装配厂", short="装配厂", category="production", kindTag="std",
@@ -82,10 +82,10 @@ ASSETS = [
          tags=["container", "fold-out", "4x4", "unfold"],
          desc="「集装箱」只是叫法：实为整座盟军建造场各层部件折叠收缩后的紧凑体（30×54×20 vox）。放置后自动展开："
               "底座铺开溶解为混凝土基座 → 墙体 / 塔架自地底升起 → 屋顶 / 吊臂 / 细部充气展开。"),
-    dict(type="printer_container", kind="fold", target="printer", cells=2, foldOf="printer_factory",
+    dict(type="printer_container", kind="fold", target="printer", cells=3, foldOf="printer_factory",
          name="Printer Fold-Out Bundle", nameZh="打印厂·折叠集装箱", short="打印厂箱", category="production", kindTag="container",
-         tags=["container", "fold-out", "2x2", "unfold"],
-         desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×20 vox，比运输车还小）。放置后自动展开："
+         tags=["container", "fold-out", "3x3", "unfold"],
+         desc="「集装箱」只是叫法：实为整座 3D 打印厂（3×3）各层部件折叠收缩后的紧凑体（30×54×20 vox，比运输车还小）。放置后自动展开："
               "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
     # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 18~21 vox）----
     dict(type="fusion_container", kind="fold", target="fusion", cells=2, foldOf="fusion_plant",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v3.10 补丁：全单位上打印线 —— 至今为止设计的 7 台载具全部由 3D 打印厂（printer_factory）逐层打印。
+"""v3.11 补丁：全单位上打印线（叠在 v3.10 的 7 车打印机制上；v3.11 只改素材尺度：打印厂 3×3 · 载具 1 格） —— 至今为止设计的 7 台载具全部由 3D 打印厂（printer_factory）逐层打印。
 
 在 build_units_game.py 中 apply_v39(s)（v3.9.1：打印厂逐层打印运输车）之后调用 apply_v310(s)。
 改动点（全部断言唯一命中）：
@@ -10,7 +10,7 @@
      载具页签 = 运输车卡（v3.9.1）+ 7 张坦克单位卡；v39StartPrint 在坦克打印中时拒绝接单；
      v39IsUnit 仍只认 transport（集装箱归建筑），7 台坦克是独立单位层（__PRINT）
   3) 主脚本末尾追加 initV39Units()：车辆卡列表 / 下单 / 打印中逐层显形 / 完成出厂 / 选中与血条 / 建筑避让 / __PRINT API
-  4) 版本号 → v3.10 / 3.10.0
+  4) 版本号 → v3.11 / 3.11.0
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ UG = ROOT / "build" / "units_game"
 
 V39_JS = r"""
 /* =====================================================================
- *  v3.10：全单位上打印线（叠加在 v3.9.1 运输车打印线之上） —— 7 台已设计载具全部由 3D 打印厂逐层打印
+ *  v3.11：全单位上打印线（叠加在 v3.9.1 运输车打印线之上；素材尺度：打印厂 3×3、载具 ≈1 格） —— 7 台已设计载具全部由 3D 打印厂逐层打印
  *   - 右栏「载具」页签：7 张单位卡（cameo 取自 unit_atlas；悬停/点击 → 说明框）
  *   - 点卡下单 → 蓝方空闲 printer_factory 接单；在「打印厂前坪预留格」按真实精灵高度自下而上逐层显形（热亮前沿）
  *   - 打印完成 → 原地成为可选中单位（HP 条 / 选中框 / 占格；建筑不可压单位格）
@@ -519,7 +519,7 @@ V39_JS = r"""
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.10.0';
+  if (window.__UNITS) window.__UNITS.version = '3.11.0';
   window.__PRINT = {
     version: '1.0.1',
     busy: (uid) => { const b = BUILDINGS.find((q) => q.uid === uid); return !!(b && b.printJob); },
@@ -568,8 +568,8 @@ def apply_v310(s: str) -> str:
 
     n9 = s.count("UNITS v3.9.1")
     assert n9 >= 3, n9
-    s = s.replace("UNITS v3.9.1", "UNITS v3.10")
+    s = s.replace("UNITS v3.9.1", "UNITS v3.11")
     rep("    version: '3.9.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,",
-        "    version: '3.10.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
-    rep("    U.version = '3.9.1';", "    U.version = '3.10.0';", "v310-u-version")
+        "    version: '3.11.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
+    rep("    U.version = '3.9.1';", "    U.version = '3.11.0';", "v310-u-version")
     return s
