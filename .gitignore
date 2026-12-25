@@ -19,3 +19,6 @@ concept_ai_v3/units/anim/lancex_frames/
 concept_ai_v3/units/anim/p79_frames/
 concept_ai_v3/units/anim/a7_frames/
 concept_ai_v3/units/anim/t09_frames/
+
+# 产品 490M 坦克动画原始帧（可由 render_490m_anim.py 复现）
+concept_ai_v3/units/anim/490m_frames/
