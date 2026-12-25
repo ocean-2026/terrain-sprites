@@ -1143,11 +1143,46 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **自检**：`tools/shot_print_v39.py` 在出厂截图前先 `hold(null)` 并断言 `glows().every(g => g === 0)`；7 台全出后 `hold(null)` 同样断言 7 个 glow 全 0。结果：`glows after settle: [0]`、`glows after release: [0,0,0,0,0,0,0]`、`desktop OK, no console errors` / `mobile OK`（版本 `UNITS v3.11.1` / `3.11.1` / `__PRINT.version 1.0.2`）。
 - 新版 `units_game_28b_all_units_zoom.png`：7 台车顶干净（仅 p79 保留设计内的白色导弹弹体）。
 
-## 30. v3.12.0（2026-12-25）：战争迷雾 1/4 格子格化 + 平滑边界 / 「建筑莫名受伤」根因修复 / 载具页签下单文案澄清
+## 30. C-67「卡戎」曲率突击坦克（欧洲 · 无炮塔要塞）`tank_c67_rig` — 首版（2026-12-25）
+
+- **定位**：无炮塔·高车体·全包裹侧裙·战斗要塞式曲率突击坦克（灰蓝/炭黑低对比数码迷彩）。高约 3 m、宽约 5 m、长约 10 m；画布 `W=240, L=100, H=78, CY=49.5`（车体 x 6..174，细长炮管伸出到 x≈235；长:宽 ≈ 2:1）。
+- **18 个部件**：`hull`（宽体主壳 x6..172 + 首上大倾角箭簇 + 车首中央凹槽 + 尾部隆起围壳/液冷百叶（冷蓝发光缝）/热迹格栅/两侧定向等离子泄放口 + 4×AMBER 退泡禁区灯 + 左右各 12 段全包侧裙：检修盖·吊装环·青传感器窗·近防拦截口·黄黑示宽条 + 甲板拼缝/模块盖板/炭黑迷彩/防滑脊/前照灯/相控阵/光电窗/卫星碟/鞭天线 + 「C-67」喷字(`text_mask`)+ 渡舟三叉徽 `FERRY_MASK`）、`track_l/r`（全包侧裙下只露底缘）、4×`sprocket_*`、`gun`（车首中央嵌入式电磁炮：炮根护套 + 矩形双轨细长炮管 x160..230，中央导槽 CYAN 分段辉光 + 13 道分段冷却套 + 炭黑磁屏蔽箍 + 炮口制退框 x230..235；pivot (151, CY, 34) 轴 y 俯仰 −6..+12°）、`pod`（可回转扁平任务舱 x101..131：GLASS 光学窗 + CYAN 扫描缝 + 激光测距塔 + 卫星鞭 + APS + 相控阵；pivot (116, CY, 46) 轴 z ±180°）、`ring`（车尾曲率场环：轮毂 + 4 辐条 + 16 段暗蓝线圈（偶段 RING_E 发光）+ 22.5° 分段外装甲环 + 4×AMBER 锁扣；pivot (3.5, CY, 30) 轴 x ±360°）、`buffer_t/b/l/r`（4 象限 11.25° 牺牲式缓冲壳薄瓦环壳，静态）、`anchor_fl/fr/rl/rr`（四角液压锚桩：裙下外露缸柱/法兰/活塞/十字脚盘/斜撑/AMBER 灯；pivot z）。
+- **产物**：`rigs/tank_c67_rig/`（rig.json + 每件 slices/normals/emissive/materials + atlas_slices.png(10150×441) + rig_check.png + 自包含 `tank_c67_viewer.html`，已打 `900/maxSpan` 取景补丁、发布为在线 app）；`anim/tank_c67_anim.gif/.mp4/_web.mp4/_sheet.png`（96 帧 12 fps 转台：pod 42° 正弦回转、gun −8..+4° 俯仰、ring 连续旋转、sprocket 步进；九宫格标签已精简防重叠）；`sprites/tank_c67_sprite.png`（600×889）；游戏精灵 `unit_c67.png`（151×103，anchor (75,70)，solid x−70..60 y−65..28 ≈ 1 格）。
+- **自检**：`stack/tools/articulate.py rigs/tank_c67_rig/rig.json --check --atlas --preview …` → 2 条无害 warn（hull/pod thin_part）+ 2 条 rest_overlap（track 与 sprocket，可接受）。viewer 由 Playwright 截图 `shots/tank_c67_viewer_{hero,posed,exploded}.png`（Turntable / Animate hinges / Explode 77%）。
+
+## 31. v3.12：血条显隐 + 受击·回血特效 + 细血条 + 左键框选 + 鼠标操作方案（2026-12-25）
+
+- **C-67 接入**：`__PRINT.roster()` 8 台（追加 `c67`：hp 1200、打印 9 s、载具页签 9 张卡 = 运输车 + 8 台）；`render_unit_game_sprites.py` ROSTER 追加 `c67`，`unit_atlas.png` 2048×111（8 台）。
+- **血条显隐规则（建筑 + 单位一致）**：平时**隐藏**；`bldSelectedUid` / 选中集合常显直至取消选中；HP 变化（受击/回血）时 `watchHp()` 记录 `_hpShowT` 并把血条**短暂显示 2.4 s**（`HP_SHOW_SEC`）。时钟回拨（`__UNITS.hold` 释放）时 `age<0` 视为已过期，不会卡显。
+  - 建筑血条在基座 `v3.6` 独立 IIFE 内（不可跨作用域覆盖）→ v3.12 隐藏其 `hp-canvas`，由 `units_v310_patch.py` 的 `drawBldHpV312()` 在 `unit-fx-canvas`（z-index 7）统一绘制建筑（64/112×6，集装箱 42..64×3）+ 单位血条（**46×2**，更细）。基座 `drawHpBars` 仍每帧运行以维护「D 展开」按钮显隐。
+- **受击特效**（`drawHpBarFx`，定帧可复现）：血条抖动（`sin(age*68)` 衰减 0.35 s）+ 闪白（0.26 s）+ **白热残影条**从旧血量宽度按 3 次方缓出收缩到新血量 + 削血位置火花 8 粒 / 冲击环（0.38 s）+ 红色外框 + 飘字 `-N`（0.9 s）。回血：绿色扩散描边 + 横向扫光 + 上升光点 + 飘字 `+N`。
+- **鼠标操作方案**：
+  - **左键单击单位** = 单选（白色四角括号 + 名称 `◈ 短名 HP/max`）；
+  - **左键长按拖拽**（>6 px 判定为拖拽）= 框选：半透明蓝框 + 角标 + 实时“框选 N 台载具”；框内单位 bbox 重叠 ≥30% 或中心落入即选中；主选 = 最后一个；其它选中单位用青蓝括号 `◇`；
+  - **Shift + 单击** = 加选 / 再点一次减选（多选时主选标签显示 `+N`）；
+  - **Shift + 拖拽** = 追加框选；**左键单击空地** = 取消全部选中（单位 + 建筑）；**Esc** = 取消选中（并沿用退出建造/拆除模式）；**右键** = 原有：取消建造蓝图 / 拆除光标下建筑 / 退出拆除模式；点击建筑 = 选中建筑（血条常显 + 展开按钮）；边缘滚屏 / R 复位 / F 全屏 / 滚轮 = 原有不变；触摸轻点 = 点选/取消。
+- **调试 API**：`__PRINT.damage(uid,n)` / `heal(uid,n)` / `bldDamage(uid,n)` / `bldHeal(uid,n)` / `select(uid|null|array)` / `selList()` / `hpDbg()`（各对象 visible/sel/fx 快照）；`__UX = { hpDbg, selList, selCount }`；版本 `UNITS 3.12.0 / __PRINT 1.1.0 / __UX 1.0.0`。
+- **自检**：`tools/shot_hpbox.py`（v3.12 全链路）：默认两画布全透明（0 像素）→ 点选单位 2 行×46 px 绿色细血条 → Esc 归零 → 受击@0.10 s 行宽 43 px（35 绿 + 5 暖白残影）×2 行、2.55 s 后归零 → 回血@0.22 s → 建筑受击/2.6 s 隐藏/选中常显/Esc 隐藏 → 拖拽框选 5 台（拖动中 `marquee.drag=true` 截图）→ Shift 减选 5→4 → 点空地全部归零。全部通过，无 console 错误。
+
+## 32. C-67「卡戎」改型（2026-12-25，同一 v3.12 资产线内替换）— 去长炮 / 偏左短机枪 / 加宽 / 砍棱圆角 / 满身杂件
+
+> 用户三连意见依次落地：① 不要那根大炮管 → 改一挺**很短的偏左侧反步兵机枪**；② 车体**更宽一点**；③ **棱砍掉、角砍掉，身上加一些乱七八糟的零件**。
+
+- **加宽（100 → 112，+12%）**：几何仍按旧坐标（`L=100, CY=49.5`）书写，导出前统一经 `widen(v)`（体素中心映射 `y_new=floor((y_old+0.5)·1.12)`，只复制行不插值：无空洞且关于中线严格对称）与 `PY(y)` 换算 pivot；画布 `W=200, L_OUT=112, H=78`。18 个零件全部过 `widen()`；`hull` 尺寸 174×112×59（≈10 m : 5.7 m），`track_l/r` 26 宽、spine/ring/buffer 相应成椭圆比例（环 y 向 ×1.12，视觉仍圆顺）。
+- **去电磁炮 → 偏左短反步兵机枪（仍名 `gun`，pivot (150, 36.5, 48) · 轴 y · −8..+10°）**：删掉 A4 电磁炮槽/领圈/压檐/炮管全部几何，首上恢复完整大倾角，只留左侧一个小圆枪座坑 `rrect(144..156, MGY±6.5)` 与四角螺栓（`MGX=150, MGY=CY−17=32.5`，居中线偏左 17 vx；`track_l` 是低 y 侧 = 左舷）。机枪零件 23×19×11 / 1209 vx：回转座+轴、摇架耳轴、深枪钢方机匣（x146..157, z50..54，顶盖 GUNM_L+散热竖槽）、左侧帆布弹箱（CD_D/箱盖+AMBER 余弹灯+BRASS 黄铜弹链跨进机匣）、右侧光电观瞄盒（GLASS+CYAN 镜片）、小枪盾 `rrect(157..158, 25..35, 49..56, r2.6)`（只护机匣正面，右侧让出观瞄视界）、**很短枪管**：x158..166 2×2 口径 CHAR + 气冷套 x159..162 + 制退/消焰器 x165..167（侧泄气槽 + 黑膛孔）——枪口到 x167，仅伸出 ~17 vx（≈1.0 m），无长炮管。
+- **砍棱 / 砍角**：① 主壳 `rrect` 圆角 15→22、`taper_bottom 2.2→3.4 / taper_top 1.6→3.0`；首下/首上圆角 10→16、12→15；车尾围壳 `rrect` 11→15、`taper_top 2.2→4.0`；② 新增 `chamfer_plan(v, x0,x1,y0,y1,R)`：对 4 条竖直棱角按平面圆角柱面砍角，`hull` 用 `R=24`（盒 6..174 × 1..98），四角变 ~1.4 m 大圆角，侧裙/包角/前照灯盒/杂件随同一条圆弧收边；锚桩脚盘用 `R=12` 轻削；③ 侧裙上下外缘（z43 / z4 最外排）倒角各退 1 vx；④ 车腹外圈托板 `rrect(8..166, 6..91, 11..17, r10)` 随圆角收边，封住圆角下方空腔不再露黑洞（附带 hull×track 的 rest_overlap warn，均静态件可忽略）。
+- **浑身杂乱件（A12，全部在 `finish(h)` 前加、吃同一套 AO/明暗；新增配色 TARP/TARP_D 帆布、WOOD/WOOD_L/WOOD_D 低饱和木色、JERRY/JERRY_D 橄榄油桶）**：
+  - 左舷甲板：帆布防水布卷 `cyl_x(17,51,r4.2,x48..72)` + 三道 TARP_D 捆带 + 下垂一角；工具箱+叠放小弹药箱（STEEL_L 锁扣/提手）；**平放备用负重轮**（RUBBER/RUBBER_HI/STEEL 轮毂/亮轴/6 螺栓）；铁锹（木柄+钢锹头）+ 撬棍；单只帆布油桶（提手+桶口）。
+  - 右舷甲板：圆木 `cyl_x(87,50,r3.2,x44..70)` + 三道钢带 + 端面亮木芯/年轮；木箱两件（角铁包角+木板缝）；帆布油桶×2 + 固定横带；**电缆盘**（CHAR 缆芯+CD_D 挡盘+轴+SLATE 缠圈+托架+`tube` 拖出粗缆）；叠放弹药箱 + 琥珀标识条；备用履带板 3 片叠放（LINK 链板+RUBBER_HI 胶垫点）。
+  - 侧裙上沿：左舷圆木（钢带）+ 长条随车储物箱（提手）+ 铁锹/撬棍；右舷帆布油桶架×2（横梁）+ 侧挂备用履带板×4 + 炭黑胶垫。
+  - 围壳：三条软管/电缆 `tube`（左舷→甲板 / 右舷→甲板 / 顶部→右后甲板）+ 围壳顶小油壶（STEEL_D 壶嘴）。
+- **产物再生**：`rigs/tank_c67_rig/`（rig.json + 18 件 + atlas_slices.png 10266×497 + rig_check.png + `tank_c67_viewer.html` ≈402 KB，标题「砍棱圆角 · 满身杂件 · 偏左短反步兵机枪 · 加宽车体」，已打 900/maxSpan 取景补丁；`articulate --check` 0 error / 2 thin_part + 8 rest_overlap warn（原 2 + 新增 hull×track×6，静态重叠无害））；viewer 截图 `shots/tank_c67_viewer_{hero,posed,exploded}.png`（Playwright，0 console error）；`anim/tank_c67_anim.mp4`（968×968 / 4.14 MB）、`_web.mp4`（520 / 1.32 MB）、`.gif`（480 / 6.75 MB）、`tank_c67_sheet.png`（1736×1856；九宫格标签已改「加宽车体 + 偏左短机枪 / 无炮管 + 偏左短反步兵机枪 / 短机枪俯仰」）；`sprites/tank_c67_sprite.png`（621×913 RGBA）；游戏精灵 `unit_c67.png` 142×102 anchor (71,70) solid y[−65,28] x[−66,54]（≈1 格）；`build/units_game/unit_atlas.png` 2048×110（8 台）；`render_unit_game_sprites.py` c67 `desc` 改为「加宽高车体全包侧裙 + 偏左短反步兵机枪 + 车尾曲率场环与缓冲壳」；`tactical_grid_v3.html` 重建（12,234,835 B）。自检：`tools/shot_hpbox.py` 全链通过（v3.12 HP/框选 OK，0 console error）；`tools/shot_print_v39.py` 见日志。
+
+## 33. v3.12.0（2026-12-25）：战争迷雾 1/4 格子格化 + 平滑边界 / 「建筑莫名受伤」根因修复 / 载具页签下单文案澄清
 
 补丁：`tools/units_v312_patch.py::apply_v312`（挂在 `tools/build_units_game.py` 的 `apply_v311` 之后，第 25 步）；版本号 `3.11.1 → 3.12.0`（`__UNITS.version` / `version:` / 标题 `UNITS v3.12.0`）。
 
-### 30.1 战争迷雾 1/4 格细化（A 部分）
+### 33.1 战争迷雾 1/4 格细化（A 部分）
 - **子格状态机**：`FOG_SUB = 4`，子格网格 `1024×768`（`SUB_N = 786432`，每整格 4×4）。`sub: Uint8Array(SUB_N)` 三态（0 未探索 / 1 已探索记忆 / 2 可见）+ `vis: Uint8Array(SUB_N)`。蓝方建筑视野半径 `FOG_R[type] × 4` 子格圆盘（红方建筑仍不提供视野），`vis?2:min(sub,1)` 记忆规则与 v3.6 相同（离开视野只降到 1，不回清）。
 - **平滑送达**（不再是整格硬方块）：`paintTex()` 把 `sub` 映射为 `FOG_SHADE=[0.045,0.40,1.0]` 的 8bit 亮度 → 可分离 `[1,2,1]/4` 模糊一遍 → 写入 `1024×768 RGBA DataTexture`（`LinearFilter` / `ClampToEdge` / `flipY=false`）。地形 + 物件共用的 `shaderMat` 的 VERT 多传世界坐标 `vFogW = (modelMatrix*instanceMatrix*vec4(position,1)).xyz`；FRAG 用 `g = vFogW.xz - vFogW.y*uFogSkew`（`uFogSkew = dir.xz/dir.y`，从 `camera.getWorldDirection` 取）反投影回地面坐标采样雾纹理：`fs = texture2D(uFogTex, fuv).r; sh = mix(vShade, fs, uFogOn)`。即：1/4 格子格 + [1,2,1] 模糊 + 双线性插值三层叠加，圆盘边缘是渐变。
 - **小地图同步**：`mmFog` 升为 1024×768 子格 ImageData（可见透明 / 已探索 α150 / 未探索 α255）→ 平滑缩到 512×384 `mmFogLo` → `drawMinimap` 包装里 `imageSmoothingEnabled=true` 叠画。
@@ -1159,7 +1194,7 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   - 新图 4P：子格已重置（`cnt[1]==0`、`mixed>0`）。迷雾记忆（放置/拆除打印厂箱）：`sub1` 可见增加 >100 子格；拆除后子格可见回到原值、新增已探索子格记忆 = 新看到的子格数。能源建筑：`sf3.cnt[2] > 整格×4`。
   - 新截图：`shots/units_game_02b_fog_subcell_boundary.png`（平滑圆形雾边）、`units_game_04_minimap_fog.png`（小地图）。
 
-### 30.2 「建筑莫名受伤」根因与修复（B 部分）
+### 33.2 「建筑莫名受伤」根因与修复（B 部分）
 - **结论：代码里没有任何 tick / 计时 / 自毁扣血**。HP 只由 `state` 经 v3.6 的 `initBldHp/syncHp` 重算：`b.state === 'damaged' ? round(0.4·maxHp) : maxHp`。`state` 变 damaged 的入口只有三处：`x/X` 键（`setBuildingState`，仅当前选中那一座）、顶栏 `#ac-state` 与右栏 `#btn-state`（`setAllState`，**全部建筑**）、fusion 调试 API（无 UI 入口）。
 - **「莫名掉血」= state 被切 damaged 后的两条传播缺陷（已修）**：
   1. **受损折叠箱展开 → 新建筑一落地就是 damaged / 40% 血**（v3Tick 展开完成块沿用容器原 `b.state`，`__V36_ON_UPGRADE__ → initBldHp` 按 damaged 给 40%）。实测修复前：`ring_container 200/500 → confinement_ring 360/900`、`fusion_container 400/1000 → fusion_plant 880/2200`。**修复**：展开完成时 `b.state = 'intact'` 再走升级钩 → 新建筑恒满血（900/900、1200/1200）。
@@ -1171,7 +1206,7 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   - `12c damaged container: 200/500 → unfolded from damaged: confinement_ring intact 900/900` —— 修复① 回归。
   - `12d` 真实点顶栏 `#ac-state` → `STATE · DAMAGED`，全场 40%；此时 `placeBuilding('printer_container')` 无 state 参数 → `intact 600/600`；展开 → `printer_factory intact 1200/1200`；再点一次 → `STATE · INTACT`，全场复原满血。截图 `shots/units_game_34_v312_state_switch.png`。
 
-### 30.3 载具页签下单 / 3×3 打印厂打印排查（C 部分）
+### 33.3 载具页签下单 / 3×3 打印厂打印排查（C 部分）
 - **结论：链路完好**。`#vehicle-grid` 8 张卡（运输车 `unit-item[data-type=transport]` 只出说明；7 张 `tank-item[data-unit=…]` 逐张绑定 `click → requestPrint(key)`）。v3.11 `buildCards()` 只重建 `#build-grid`，`decorateVehicleCards()` 只改图标/价格不移监听。实测：无打印厂点 7 张坦克卡 → `NO PRINTER`、`jobs=0`、`buildMode=null`；展开建造场 + 放 3×3 打印厂 → 逐台真实点击 → 7 台全部打印出厂（`shot_print_v39.py` EXIT_P=0）；`restoreBase/newMap` 后 8 张卡与事件仍在。
 - **真正的问题：文案把「建造场能不能造车」说不清**（用户以为建造场是造车的地方）→ 修订：
   1. `NO PRINTER · 载具只能由 3D 打印厂制造：先在「建筑」页签生产「打印厂箱」，落地后选中按 D 展开为打印厂；建造场不生产载具`
@@ -1179,6 +1214,6 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   3. 建造场箱卡悬停说明追加：`建造场仅生产集装箱 / 落位，不制造载具（载具 = 3D 打印厂）。`
 - **自检回归**：`shot_units_game.py` 载具页签段 —— 无打印厂时逐张真实点击 7 张坦克卡：`jobs==0 && units==0 && buildMode is None` 且状态栏含「打印厂箱」「建造场不生产载具」；建筑页签默认说明含该句。`shot_print_v39.py` 第 2 段同样点 `p130` 断言拒绝文案。
 
-### 30.4 自检结果（v3.12.0）
+### 33.4 自检结果（v3.12.0）
 - `python3 tools/shot_units_game.py` → `desktop OK, no console errors` / `mobile OK` / `EXIT=0`（含 30.1 / 30.2 / 30.3 新增断言）。
 - `python3 tools/shot_print_v39.py` → `EXIT_P=0`、`glows after release: [0,0,0,0,0,0,0]`。

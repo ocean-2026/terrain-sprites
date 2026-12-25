@@ -304,7 +304,7 @@ V311_JS = r'''
   buildCards();
   decorateVehicleCards();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.1';
+  if (window.__UNITS) window.__UNITS.version = (window.__PRINT && window.__PRINT.version && String(window.__PRINT.version).indexOf('1.1') === 0) ? '3.12.0' : '3.11.1';   /* v3.12：叠在 v310 之后时保留 3.12.0 */
   window.__BUILD = {
     version: '1.0.0',
     priceTxt: PRICE_TXT,
@@ -351,12 +351,14 @@ def apply_v311(s: str) -> str:
     if "UNITS v3.10" in s:
         assert s.count("UNITS v3.10") >= 3
         s = s.replace("UNITS v3.10", "UNITS v3.11.1")
-    for oldv in ("3.10.0", "3.11.0"):
-        a1 = "    version: '%s', types: BLD_META.types.map((t) => t.type)," % oldv
-        if a1 in s:
-            s = s.replace(a1, "    version: '3.11.1', types: BLD_META.types.map((t) => t.type),")
-        a2 = "  if (window.__UNITS) window.__UNITS.version = '%s';" % oldv
-        if a2 in s:
-            s = s.replace(a2, "  if (window.__UNITS) window.__UNITS.version = '3.11.1';")
-    assert "version: '3.11.1', types: BLD_META.types" in s, "v311 api version not applied"
+    tgt = "3.12.0" if "version: '3.12.0', types: BLD_META.types" in s else "3.11.1"   # v3.12：v310 已升 3.12.0 时不再回退
+    if tgt == "3.11.1":
+        for oldv in ("3.10.0", "3.11.0"):
+            a1 = "    version: '%s', types: BLD_META.types.map((t) => t.type)," % oldv
+            if a1 in s:
+                s = s.replace(a1, "    version: '3.11.1', types: BLD_META.types.map((t) => t.type),")
+            a2 = "  if (window.__UNITS) window.__UNITS.version = '%s';" % oldv
+            if a2 in s:
+                s = s.replace(a2, "  if (window.__UNITS) window.__UNITS.version = '3.11.1';")
+    assert ("version: '3.11.1', types: BLD_META.types" in s) or ("version: '3.12.0', types: BLD_META.types" in s), "v311 api version not applied"
     return s

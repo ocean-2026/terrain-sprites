@@ -10,7 +10,7 @@
  "atlas": {
   "image": "unit_atlas.png",
   "width": 2048,
-  "height": 105
+  "height": 110
  },
  "units": [
   {
@@ -25,7 +25,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      302,
+      450,
       4,
       116,
       78
@@ -56,7 +56,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      540,
+      688,
       4,
       111,
       76
@@ -87,7 +87,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      780,
+      928,
       4,
       113,
       70
@@ -118,7 +118,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      657,
+      805,
       4,
       117,
       73
@@ -149,7 +149,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      424,
+      572,
       4,
       110,
       78
@@ -180,7 +180,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      145,
+      293,
       4,
       151,
       81
@@ -211,7 +211,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      4,
+      152,
       4,
       135,
       97
@@ -225,6 +225,37 @@
       -60,
       60,
       27
+     ],
+     "topPx": 5
+    }
+   }
+  },
+  {
+   "key": "c67",
+   "short": "卡戎",
+   "name": "C-67「卡戎」曲率突击坦克",
+   "en": "C-67 CHARON",
+   "cls": "曲率突击坦克 · 欧洲 · 无炮塔要塞",
+   "time": 9.0,
+   "hp": 1200,
+   "desc": "欧洲无炮塔曲率突击坦克：加宽高车体全包侧裙 + 偏左短反步兵机枪 + 车尾曲率场环与缓冲壳。打印 9 s · HP 1200 · 重装突击/跃迁单位。",
+   "sprites": {
+    "intact": {
+     "atlasRect": [
+      4,
+      4,
+      142,
+      102
+     ],
+     "anchor": [
+      71,
+      70
+     ],
+     "localBBox": [
+      -66,
+      -65,
+      54,
+      28
      ],
      "topPx": 5
     }

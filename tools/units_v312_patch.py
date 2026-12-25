@@ -259,13 +259,12 @@ def apply_v312(s: str) -> str:
         "落地后选中按 D 展开为 ${bt.nameZh}（${bt.size[0]}×${bt.size[1]}）。价格：待实装。` + (p.c === 'yard_container' ? ' 建造场仅生产集装箱 / 落位，不制造载具（载具 = 3D 打印厂）。' : ''));",
         "v312-yard-card-desc")
 
-    # ---------------- D) 版本号 → v3.12.0 ----------------
-    for old, new, cnt in (
-        ("UNITS v3.11.1", "UNITS v3.12.0", 6),
-        ("version: '3.11.1'", "version: '3.12.0'", 1),
-        ("U.version = '3.11.1';", "U.version = '3.12.0';", 1),
-        ("window.__UNITS.version = '3.11.1';", "window.__UNITS.version = '3.12.0';", 2),
-    ):
-        rep(old, new, "v312-version", cnt=cnt)
+    # ---------------- D) 版本号 → v3.12.0（远端 v3.12 线（C-67 / 血条显隐 / 框选）已把 v310 升到 3.12.0：已升过就跳过，只做兜底断言） ----------------
+    s = s.replace("UNITS v3.11.1", "UNITS v3.12.0")
+    for old, new in (("version: '3.11.1'", "version: '3.12.0'"), ("U.version = '3.11.1';", "U.version = '3.12.0';"),
+                     ("window.__UNITS.version = '3.11.1';", "window.__UNITS.version = '3.12.0';")):
+        s = s.replace(old, new)
+    assert s.count("UNITS v3.12.0") >= 4, "v312 title version not applied"
+    assert "version: '3.12.0', types: BLD_META.types" in s and "U.version = '3.12.0';" in s and "window.__UNITS.version = '3.12.0'" in s, "v312 version not applied"
 
     return s
