@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""09 式聚变电磁攻城自行炮「铁砧」（东亚风格·玻璃大炮型）→ 精灵切片 sprite-stacking rig（v2 后置炮台重制）。
+"""09 式聚变电磁攻城自行炮「铁砧」（东亚风格·玻璃大炮型）→ 精灵切片 sprite-stacking rig（v3 后置炮台再后移）。
 
-v2 重制（2026-12-25）：炮台（大型低矮炮架 + 超长矩形双轨电磁炮 + 顶部机枪）整体后移到车辆后部
-（炮架 x0..66，尾部略探出车尾），标准化集装箱聚变舱移到车体中部（x76..94），扁平焊接驾驶/控制舱在前
-（x96..133），车首大倾角装甲前伸到 x144。整车轮廓：后部炮台 → 中部集装箱聚变舱 → 前部驾驶舱 → 车首装甲，
-超长电磁炮管从炮架前端一直伸到 x258（炮口制退框架），接近车体两倍长。
+v3 重制（2026-12-25，按用户反馈「炮基放到车后部，现在太前了」）：
+  炮台组（炮架 turret + 超长电磁炮 gun + 顶部机枪 aa_*）坐标保持不变，**整个车体（hull / 集装箱聚变舱 /
+  履带 / 主动轮）相对炮台前移 SHIFT=14 vx** —— 等价于炮台整体再向后移 14：炮架 x0..64 整体探出车尾
+  （车尾在 x≈16，炮架后悬 16 vx，炮架回转中心 x=32 在车尾之后、火炮耳轴 x=66 落到车长后 1/3 处）。
+  车尾新加一块**炮架支承平台**（x3..19, y17..58, z21..26）承托后探的炮架，车尾驻锄 / 液压撑杆随车体前移。
+  其余造型沿用 v2：炮架回到最后、集装箱聚变舱在车体中部（x90..108）、驾驶舱在中前（x110..147）、车首大倾角
+  装甲到 x158；超长电磁炮管 x76..252 直伸到 x258 的炮口制退框架，接近车体两倍长。
 东亚量产工业件：亮色浅灰绿 + 白色模板字「09」；朱红 FACTION 只做阵营标记（车首识别带、集装箱红带、
 炮塔星徽、炮管两道环带、侧裙前段小红块）。
 
-车头朝 +x，左右关于 y=CY(37.5) 镜像，画布 260×76×54。
+车头朝 +x，左右关于 y=CY(37.5) 镜像，画布 260×76×58（SHIFT 后仍 260 宽：炮口到 x258）。
 零件（12）：hull · power_module · track_l/r · sprocket_front/rear_l/r · turret(z, 后置) ·
 gun(y, 父 turret) · aa_mount(z, 父 turret) · aa_barrel(y, 父 aa_mount)
 """
@@ -57,8 +60,19 @@ TRACK_COL = dict(link=(56, 60, 66), rubber=(30, 32, 36), rubber_hi=(62, 66, 72),
                  MAT_MATTE=MAT_MATTE, MAT_SATIN=MAT_SATIN, MAT_CHROME=MAT_CHROME)
 
 # 新布局关键坐标：后置炮台 pivot / 集装箱 / 驾驶舱
-TPIV = (32.0, CY, 27.0)      # 炮架回转中心（后置）
+TPIV = (32.0, CY, 27.0)      # 炮架回转中心（后置；v3 起车体前移 SHIFT，本坐标=整车绝对坐标）
 GPIV = (66.0, CY, 48.0)      # 火炮耳轴（抬高到集装箱顶之上，炮管从箱顶越过）
+SHIFT = 14                   # v3：车体（含聚变舱/履带/轮）整体 +x 平移量 = 炮台相对再后移 14 vx
+
+
+def shifted_x(v, dx):
+    """把整块体素沿 +x 平移 dx 格（非环形），返回新 VoxelVolume（车体前移、炮台留在原位）。"""
+    nv = VoxelVolume(v.W, v.L, v.H)
+    nv.occ[:, :, dx:] = v.occ[:, :, :v.W - dx]
+    nv.rgb[:, :, dx:, :] = v.rgb[:, :, :v.W - dx, :]
+    nv.emi[:, :, dx:] = v.emi[:, :, :v.W - dx]
+    nv.mat[:, :, dx:] = v.mat[:, :, :v.W - dx]
+    return nv
 
 
 def finish(v):
@@ -153,8 +167,17 @@ def main():
         h.tube((20, yy_, 24), (5, yy_, 10), 1.5, STEEL_D, material=MAT_SATIN)
         h.tube((11, yy_, 16.5), (4, yy_, 10), 0.9, STEEL_L, material=MAT_CHROME)
 
+    # --- v3：车体整体前移 SHIFT → 炮台相对后移；车尾补一块炮架支承平台（承托后悬的炮架 x0..16 段）---
+    h = shifted_x(h, SHIFT)
+    h.rrect_prism(3, 19, 17, 58, 21, 26, 3.0, G_D, taper_bottom=1.6, material=MAT_MATTE)
+    h.box(4, 18, 19, 56, 26, 26, G, material=MAT_SATIN)
+    for yy_ in range(22, 56, 6):                                   # 平台加强肋 + 螺栓
+        h.box(5, 18, yy_, yy_, 24, 25, G_DD, material=MAT_SATIN)
+        h.rgb[26, yy_, 9] = STEEL_D
+        h.rgb[26, yy_, 14] = STEEL_D
+    h.box(2, 4, 24, 51, 23, 25, STEEL_D, material=MAT_CHROME)      # 后缘牵引梁
     finish(h)
-    parts.append(export_part(h, OUT, "hull", pivot=(70.0, CY, 0.0), axis=None))
+    parts.append(export_part(h, OUT, "hull", pivot=(70.0 + SHIFT, CY, 0.0), axis=None))
 
     # =====================================================================
     # B. power_module：集装箱式聚变动力舱（移到车体中部 x 76..94, z 27..40，独立可拆）
@@ -183,7 +206,8 @@ def main():
         pm.box(lx, lx + 1, ly, ly + 1, 40, 41, STEEL_D, material=MAT_CHROME)
     pm.cyl_z(90, CY, 1.4, 40, 42, AMBER_EM, emissive=True, material=MAT_GLASS)
     finish(pm)
-    parts.append(export_part(pm, OUT, "power_module", pivot=(85.0, CY, 27.0), axis=None))
+    pm = shifted_x(pm, SHIFT)
+    parts.append(export_part(pm, OUT, "power_module", pivot=(85.0 + SHIFT, CY, 27.0), axis=None))
 
     # =====================================================================
     # C. 双履带（加长）+ 8 对负重轮 + 4 个主动/诱导轮
@@ -192,14 +216,14 @@ def main():
     for nm, (y0, y1) in (("track_l", (2, 13)), ("track_r", (62, 73))):
         tv = track_vol(W, L, H, y0, y1, x0=6, x1=132, zc=9.0, r_out=8.2, r_in=5.4,
                        wheels=wheels_x, wheel_r=4.2, colors=TRACK_COL)
-        parts.append(export_part(tv, OUT, nm, pivot=(69.0, (y0 + y1) / 2.0, 9.0), axis=None))
+        parts.append(export_part(shifted_x(tv, SHIFT), OUT, nm, pivot=(69.0 + SHIFT, (y0 + y1) / 2.0, 9.0), axis=None))
     spk = {
         "sprocket_front_l": (126.0, 2, 13), "sprocket_rear_l": (12.0, 2, 13),
         "sprocket_front_r": (126.0, 62, 73), "sprocket_rear_r": (12.0, 62, 73),
     }
     for nm, (cx, y0, y1) in spk.items():
         sv = sprocket_vol(W, L, H, cx, y0, y1, cz=9.0, r_tip=5.2, r_root=4.0, colors=TRACK_COL, n_teeth=8)
-        parts.append(export_part(sv, OUT, nm, pivot=(cx, (y0 + y1) / 2.0, 9.0), axis="y", limits=(-180.0, 180.0)))
+        parts.append(export_part(shifted_x(sv, SHIFT), OUT, nm, pivot=(cx + SHIFT, (y0 + y1) / 2.0, 9.0), axis="y", limits=(-180.0, 180.0)))
 
     # =====================================================================
     # D. turret：后置大型低矮炮架 x 0..66（超导储能环 + 加厚电容机柜 + 薄防盾 + 顶部设备）

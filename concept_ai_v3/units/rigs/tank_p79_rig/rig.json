@@ -15,7 +15,7 @@
       "name": "hull",
       "w": 143,
       "l": 64,
-      "h": 70,
+      "h": 54,
       "offset": [
         0.0,
         0.0,
@@ -28,7 +28,7 @@
       ],
       "axis": null,
       "slices": "hull_slices.png",
-      "voxels": 192007,
+      "voxels": 170896,
       "normals": "hull_normals.png",
       "emissive": "hull_emissive.png",
       "materials": "hull_materials.png"
@@ -295,22 +295,22 @@
     },
     {
       "name": "launcher",
-      "w": 136,
+      "w": 135,
       "l": 40,
-      "h": 21,
+      "h": 18,
       "offset": [
         11.0,
         12.0,
-        52.0
+        39.0
       ],
       "pivot": [
         16.0,
         31.5,
-        62.0
+        47.5
       ],
       "axis": "y",
       "slices": "launcher_slices.png",
-      "voxels": 33766,
+      "voxels": 28524,
       "parent": "hull",
       "limits": [
         -28.0,
@@ -322,7 +322,7 @@
     }
   ],
   "atlas": {
-    "width": 10010,
+    "width": 7722,
     "height": 194,
     "slices": "atlas_slices.png",
     "parts": {
@@ -330,7 +330,7 @@
         "y": 0,
         "w": 143,
         "l": 64,
-        "h": 70
+        "h": 54
       },
       "wheel_l1": {
         "y": 64,
@@ -394,9 +394,9 @@
       },
       "launcher": {
         "y": 154,
-        "w": 136,
+        "w": 135,
         "l": 40,
-        "h": 21
+        "h": 18
       }
     },
     "normals": "atlas_normals.png",
