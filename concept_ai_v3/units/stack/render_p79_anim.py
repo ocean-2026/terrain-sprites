@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""产品 79「雪暴」聚变导弹车展示动画：360° 转台 + 关节联动 + 灯光呼吸。
+"""产品 79「雪暴」导弹车展示动画：360° 转台 + 起竖发射 + 灯光呼吸（v2 重制）。
 
 12 fps × 96 帧 = 8.0 s，相机绕车一圈（每帧 3.75°，yaw0=-32°，pitch 28°）：
-  · 炮塔左右扫视 ±34°（sin 2π t/8）
-  · 电磁轨道炮仰角在 -16°（抬起）与 +5°（压平）之间缓慢俯仰
-  · 高射机枪随动：枪座 ±55° 回旋 + 枪管 -8°..-22° 俯仰
-  · 红外探照灯左右小幅摆动 ±25°
-  · 炮塔尾部两组散热风扇 40°/帧 与 -55°/帧 反向旋转
-  · 四个主动/诱导轮各 18°/帧 滚动
-  · 红色示廓灯 / 黄色反应堆灯 / 超导线圈青色辉光统一呼吸（emi_gain）
-用法： python3 render_tank_anim.py --frames DIR [--test DIR] [--only i] [--stride n]
+  · 发射筒：0 → -28° → 0（一枚与车同长的导弹先平躺 0°，4 s 处抬起到 28° 发射仰角，再缓缓落回托架）
+      公式 -28·(0.5 − 0.5·cos(2π t/8))
+  · 10 只车轮各 14°/帧 滚动
+  · 红色示廓灯 / 黄色反应堆灯 / 散热器热辉光统一呼吸（emi_gain）
+用法： python3 render_p79_anim.py --frames DIR [--test DIR] [--only i] [--stride n]
 """
 import argparse, math, sys
 from pathlib import Path
@@ -28,8 +25,8 @@ N = 96
 PITCH = 28.0
 SQ = math.sin(math.radians(PITCH))
 YAW0 = -32.0
-S = 4.3
-PAD = 24
+S = 4.1
+PAD = 22
 SPROCKETS = ["sprocket_front_l", "sprocket_rear_l", "sprocket_front_r", "sprocket_rear_r"]
 
 
@@ -43,7 +40,7 @@ class Rig:
     def angles(self, f):
         t = f / FPS
         w = 2.0 * math.pi
-        a = {"launcher": 5.0 + 11.0 * (0.5 - 0.5 * math.cos(w * t / 8.0))}
+        a = {"launcher": -28.0 * (0.5 - 0.5 * math.cos(w * t / 8.0))}
         for i in range(1, 6):
             a["wheel_l%d" % i] = (14.0 * f) % 360.0
             a["wheel_r%d" % i] = (14.0 * f) % 360.0

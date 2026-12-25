@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""产品 79「雪暴」聚变导弹车（苏联风格·玻璃大炮型）→ 精灵切片 sprite-stacking rig（亮色铝蓝版）。
+"""产品 79「雪暴」聚变导弹车（苏联风格·玻璃大炮型）→ 精灵切片 sprite-stacking rig（亮色铝蓝版 · v2 重制）。
 
-一台把「聚变电站」和「战略导弹发射架」硬塞上 10×10 重型轮式底盘的移动发射车：瘦高、头重脚轻。
-前部扁平装甲驾驶室（窄窗 + 百叶 + 探照灯 / 短波天线 / 机枪架）；中部外露铆接聚变舱（铜管、冷却管、
-竖向波纹管、黄黑警示条、俄文「ОПАСНО / ГОРЯЧО」警示牌）+ 竖立百叶散热器（橙色热辉光）；后部回转支承
-上的白漆导弹发射筒（朱红警示环、四道对角加强肋、竖排「为了祖国」+ 红星）；车尾两侧设备柜大红「79」、
-油桶、电缆卷盘、检修梯，以及撑地液压支腿 + 大型驻锄。防护仅「能跑、能发射、别被打中」。
+v2 重制（2026-12-25）：导弹与车同长（发射筒 x14..146 = 133 vx，整车 148 vx）。普通状态下整枚导弹/发射筒
+**水平平躺**在车顶的三只托架鞍座上；发射时绕车尾起竖架耳轴（pivot x=16, z=62）整体抬起至 -28°
+（绕 y 轴负向 = 筒口 +x 端上仰），像 MAZ-7917 机动发射车一样从车尾竖起。
+
+车体：10×10 重型轮式底盘（五轴十轮）；前部焊接驾驶室（窄观察窗百叶、探照灯、短波天线、机枪架、检修梯）；
+中部铆接聚变舱（铜管、波纹管、黄黑警示条、俄文「ОПАСНО / ГОРЯЧО」）+ 降低的百叶散热器（热辉光）；车尾
+起竖架基座 + 两侧轴承颊板 + 起竖液压缸；车顶前 / 中 / 后三只 U 形托架鞍座；车尾大红「79」设备柜、
+立式油桶、电缆卷盘、大型液压驻锄 + 撑地支腿。防护仅「能跑、能发射、别被打中」。
 亮色铝蓝 SB 系 + 朱红 FACTION 只做阵营标记；白色冬季识别条在挡泥板前缘。
 
-车头朝 +x，y=CY(31.5)。画布 148×64×98。
-零件（12）：hull · wheel_l1..5 · wheel_r1..5 · launcher(父 hull, 绕 y 俯仰 0..38°)
+车头朝 +x，y=CY(31.5)。画布 148×64×128。
+零件（12）：hull · wheel_l1..5 · wheel_r1..5 · launcher(父 hull, 绕 y 俯仰 -28..0°，初始 0° 平躺)
 """
 import math, sys
 from pathlib import Path
@@ -27,9 +30,15 @@ from tank_helpers import (  # noqa: E402
 )
 
 OUT = HERE.parent / "rigs" / "tank_p79_rig"
-W, L, H = 148, 64, 98
+W, L, H = 148, 64, 128
 CY = 31.5
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+# 发射筒（平躺）轴线与耳轴
+TCZ = 62.0          # 筒轴高度
+TR = 8.8            # 筒半径
+PIVX, PIVZ = 16.0, 62.0
+ELEV = -28.0        # 极限仰角（绕 y 负向 = 筒口抬起）
 
 # ---------------- 亮色铝蓝色板 ----------------
 SB = (118, 148, 172)
@@ -75,6 +84,19 @@ def rivet_row(v, x0, x1, z, col=STEEL_D, step=4):
             v.rgb[z, ys[-1], x] = col
 
 
+def cradle(v, xa, xb, z0, col=SB_D):
+    """车顶 U 形托架鞍座（静态，托住平躺的发射筒）。z0 = 所坐甲板高度。"""
+    v.box(xa, xb, 26, 37, z0, 49, col, material=MAT_SATIN)          # 立柱
+    v.box(xa - 1, xb + 1, 21, 42, 50, 51, SB, material=MAT_SATIN)   # 鞍座横梁
+    v.box(xa - 1, xb + 1, 22, 24, 51, 53, col, material=MAT_SATIN)  # 左颊
+    v.box(xa - 1, xb + 1, 39, 41, 51, 53, col, material=MAT_SATIN)  # 右颊
+    for xx_ in (xa, xb):
+        v.rgb[51, 21, xx_] = STEEL_D
+        v.rgb[51, 42, xx_] = STEEL_D
+        v.rgb[44, 26, xx_] = STEEL_D
+        v.rgb[44, 37, xx_] = STEEL_D
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     parts = []
@@ -97,10 +119,9 @@ def main():
         h.rgb[21, ya:yb + 1, 8:142] = SB_D
     paint_top(h, 131, 0, np.ones((12, 3), dtype=bool), WHITE_ST, mat=MAT_MATTE)
     paint_top(h, 131, 52, np.ones((12, 3), dtype=bool), WHITE_ST, mat=MAT_MATTE)
-    # 侧裙板朱红冬季识别条 + 侧面工具箱 + 扶手
+    # 侧裙板朱红冬季识别条 + 侧面工具箱
     for side, ysl in (("l", 11), ("r", 53)):
         paint_side_region(h, side, 32, 62, 22, 24, FACTION, mat=MAT_MATTE)
-        ys = np.nonzero(h.occ[23, :, 46])[0]
     for (xa, xb) in ((36, 50), (70, 86)):
         for ybox in ((9, 10), (54, 55)):
             h.box(xa, xb, ybox[0], ybox[1], 15, 25, SB_D, material=MAT_SATIN)
@@ -149,8 +170,8 @@ def main():
     h.cyl_x(CY + 9.0, 47.0, 2.6, 121, 128, STEEL_D, material=MAT_SATIN)
     h.cyl_x(CY + 9.0, 47.0, 2.0, 129, 129, LAMP, emissive=True, material=MAT_GLASS)
     h.box(123, 126, 39, 42, 44, 45, SB_DD, material=MAT_SATIN)
-    h.tube((118, 19.0, 44), (115, 17.0, 62), 0.55, STEEL_D, material=MAT_CHROME)
-    h.tube((118, 44.0, 44), (115, 46.0, 62), 0.55, STEEL_D, material=MAT_CHROME)
+    h.tube((118, 19.0, 44), (115, 17.0, 50), 0.55, STEEL_D, material=MAT_CHROME)
+    h.tube((118, 44.0, 44), (115, 46.0, 50), 0.55, STEEL_D, material=MAT_CHROME)
     h.cyl_z(128, CY - 8.0, 2.2, 44, 45, SB_DD, material=MAT_SATIN)
     h.box(127, 129, int(CY) - 10, int(CY) - 6, 45, 47, SB_DD, material=MAT_SATIN)
     h.cyl_x(CY - 8.0, 46.5, 0.9, 129, 140, STEEL_D, material=MAT_SATIN)
@@ -175,7 +196,7 @@ def main():
         for (bx, by) in ((xa + 1, 21), (xa + 5, 21), (xa + 1, 42), (xa + 5, 42)):
             h.rgb[45, by, bx] = STEEL_D
     h.box(66, 110, 30, 33, 44, 45, SB_DD, material=MAT_SATIN)
-    # 冷却铜管（顶部两侧 + 后段侧面）+ 中央歧管
+    # 冷却铜管（顶部两侧 + 中央歧管）
     for yy_ in (CY - 15.0, CY + 15.0):
         h.cyl_x(yy_, 45.6, 1.3, 66, 110, COPPER, material=MAT_SATIN)
         for xc in (70, 86, 102):
@@ -189,22 +210,44 @@ def main():
             for zz_ in range(33, 44):
                 r = 1.9 if zz_ % 2 == 0 else 1.35
                 h.cyl_z(xh, yy0, r, zz_, zz_, COPPER_D if zz_ % 4 < 2 else STEEL_D, material=MAT_SATIN)
-        # 侧面水平粗铜管
         h.cyl_x(yy0, 35.5, 1.5, 66, 80, COPPER, material=MAT_SATIN)
     # 黄底黑字俄文警示牌「ОПАСНО / ГОРЯЧО」（两侧）
     for yy_ in (12, 51):
         h.box(82, 112, yy_, yy_, 31, 43, AMBER, material=MAT_SATIN)
-    # 车尾油桶 ×2（立式）
-    for yy_ in (CY - 9.5, CY + 9.5):
-        h.cyl_z(10, yy_, 4.3, 29, 43, SB_D, material=MAT_SATIN)
-        h.cyl_z(10, yy_, 4.5, 33, 34, STEEL_D, material=MAT_SATIN)
-        h.cyl_z(10, yy_, 4.5, 39, 40, STEEL_D, material=MAT_SATIN)
-        h.cyl_z(10, yy_, 2.2, 43, 43, STEEL_L, material=MAT_CHROME)
+
+    # --- 尾部起竖架支座：基座 + 两侧轴承颊板 + 顶部托座 + 起竖液压缸 ---
+    h.rrect_prism(9, 26, 15, 48, 29, 50, 2.0, SB_D, taper_top=1.2, bevel_z=0.8, material=MAT_SATIN)
+    h.box(10, 25, 16, 47, 50, 50, SB, material=MAT_SATIN)
+    for xx_ in (12, 16, 20, 24):
+        h.rgb[39, 15, xx_] = STEEL_D
+        h.rgb[39, 48, xx_] = STEEL_D
+    for (ya, yb) in ((12, 17), (46, 51)):                          # 轴承颊板（夹住耳轴）
+        h.box(11, 21, ya, yb, 50, 62, SB, material=MAT_SATIN)
+        h.box(12, 20, ya, yb, 63, 65, SB, material=MAT_SATIN)
+        h.box(14, 18, ya, yb, 66, 69, SB_L, material=MAT_SATIN)
+    for ycap in (11, 52):                                          # 轴承端盖 + 中心钢帽
+        h.cyl_y(PIVX, PIVZ, 3.8, ycap, ycap, STEEL_D, material=MAT_SATIN)
+        h.cyl_y(PIVX, PIVZ, 1.7, ycap, ycap, STEEL_L, material=MAT_CHROME)
+    h.box(11, 23, 22, 41, 50, 52, SB, material=MAT_SATIN)          # 基座顶部托座（托住筒尾）
+    for yy_ in (CY - 4.5, CY + 4.5):                               # 起竖液压缸 + 活塞杆
+        h.tube((29, yy_, 31), (23, yy_, 50), 1.6, STEEL_D, material=MAT_SATIN)
+        h.tube((25, yy_, 44), (22, yy_, 52), 0.9, STEEL_L, material=MAT_CHROME)
+
+    # --- 车尾立式油桶 ×2（挪到后甲板两侧，给起竖架让位）---
+    for yy_ in (CY - 15.5, CY + 15.5):
+        h.cyl_z(31, yy_, 4.3, 29, 43, SB_D, material=MAT_SATIN)
+        h.cyl_z(31, yy_, 4.5, 33, 34, STEEL_D, material=MAT_SATIN)
+        h.cyl_z(31, yy_, 4.5, 39, 40, STEEL_D, material=MAT_SATIN)
+        h.cyl_z(31, yy_, 2.2, 43, 43, STEEL_L, material=MAT_CHROME)
     # 液压控制箱（带压力表）
-    h.rrect_prism(15, 26, 12, 18, 29, 38, 1.2, SB_D, material=MAT_SATIN)
-    h.box(16, 25, 12, 12, 35, 37, SB_L, material=MAT_SATIN)
-    h.rgb[36, 12, 19] = LAMP
-    h.rgb[36, 12, 22] = RED_EM
+    h.rrect_prism(36, 45, 12, 18, 29, 38, 1.2, SB_D, material=MAT_SATIN)
+    h.box(37, 44, 12, 12, 35, 37, SB_L, material=MAT_SATIN)
+    h.rgb[36, 12, 39] = LAMP
+    h.rgb[36, 12, 42] = RED_EM
+    # 中段甲板检修盖
+    h.box(37, 44, 22, 41, 29, 30, SB_D, material=MAT_SATIN)
+    for (bx, by) in ((38, 23), (43, 23), (38, 40), (43, 40)):
+        h.rgb[30, by, bx] = STEEL_D
     # 电缆卷盘（x=34 两侧，挡泥板上方）
     for (y0, y1) in ((5, 9), (54, 58)):
         h.cyl_y(34, 24.5, 3.2, y0, y1, COPPER_D, material=MAT_SATIN)
@@ -212,31 +255,19 @@ def main():
         h.cyl_y(34, 24.5, 4.0, y1 - 1, y1, SB_DD, material=MAT_SATIN)
         h.cyl_y(34, 24.5, 1.5, y0, y1, STEEL_L, material=MAT_CHROME)
 
-    # --- 发射架基座 x 20..52, z 29..36 + 回转支承 ---
-    h.rrect_prism(20, 52, 18, 45, 29, 36, 2.2, SB_D, taper_top=1.6, bevel_z=0.8, material=MAT_SATIN)
-    h.cyl_z(36, CY, 6.6, 35, 37, STEEL_D, material=MAT_SATIN)
-    for ang in range(0, 360, 45):
-        br = math.radians(ang)
-        h.rgb[37, int(round(CY + 5.4 * math.sin(br))), int(round(36 + 5.4 * math.cos(br)))] = STEEL_L
-    for xx_ in (23, 49):
-        for yy_ in (21, 42):
-            h.rgb[36, yy_, xx_] = STEEL_D
-    h.box(20, 52, 30, 33, 36, 36, SB, material=MAT_SATIN)
-
-    # --- 竖立百叶散热器 x 54..61, y 7..56, z 26..64 ---
-    h.box(54, 61, 7, 9, 26, 64, SB_D, material=MAT_SATIN)
-    h.box(54, 61, 54, 56, 26, 64, SB_D, material=MAT_SATIN)
+    # --- 百叶散热器 x 54..61, y 7..56, z 26..50（降低以让平躺的发射筒通过；缝隙透出热辉光）---
+    h.box(54, 61, 7, 9, 26, 50, SB_D, material=MAT_SATIN)
+    h.box(54, 61, 54, 56, 26, 50, SB_D, material=MAT_SATIN)
     h.box(54, 61, 7, 56, 26, 28, SB_DD, material=MAT_SATIN)
-    h.box(54, 61, 7, 56, 62, 64, SB, material=MAT_SATIN)
-    h.box(54, 61, 7, 56, 64, 64, SB_L, material=MAT_SATIN)
-    h.box(55, 55, 9, 54, 29, 62, GLOW, emissive=True, material=MAT_SATIN)
-    for zz_ in range(29, 62):
-        if zz_ % 4 == 1:                                           # 每 4 行留 1 行热辉光缝隙
-            continue
-        h.box(56, 60, 9, 54, zz_, zz_, STEEL_D if (zz_ // 3) % 2 else SB_D, material=MAT_SATIN)
-    h.box(54, 61, 31, 33, 26, 64, SB_D, material=MAT_SATIN)
+    h.box(54, 61, 7, 56, 49, 50, SB, material=MAT_SATIN)
+    for zz_ in range(29, 49):
+        if zz_ % 4 == 1:                                           # 每 4 行留 1 行热辉光缝隙（内凹 2 格）
+            h.box(54, 60, 9, 54, zz_, zz_, GLOW, emissive=True, material=MAT_SATIN)
+        else:
+            h.box(54, 60, 9, 54, zz_, zz_, STEEL_D if (zz_ // 3) % 2 else SB_D, material=MAT_SATIN)
+    h.box(54, 61, 31, 33, 26, 50, SB_D, material=MAT_SATIN)
     h.box(55, 61, 9, 54, 44, 45, SB_DD, material=MAT_SATIN)
-    for zc in (35, 50):
+    for zc in (35, 46):
         h.box(54, 61, 7, 9, zc, zc, STEEL_D, material=MAT_SATIN)
         h.box(54, 61, 54, 56, zc, zc, STEEL_D, material=MAT_SATIN)
     ribbed_hose(h, 60, 65, 15.0, 31.0, 1.5, 2.0, COPPER_D, STEEL_D, MAT_SATIN)
@@ -253,9 +284,11 @@ def main():
         h.tube((22, yy_, 28), (6, yy_, 11), 1.5, STEEL_D, material=MAT_SATIN)
         h.tube((13, yy_, 18.5), (4, yy_, 10), 0.9, STEEL_L, material=MAT_CHROME)
 
-    # 侧面扶手（车体中段上沿）
-    for yy_ in (12.0, 15.0, 48.0, 51.0):
-        pass
+    # --- 车顶三只 U 形托架鞍座（托住平躺的发射筒）---
+    cradle(h, 46, 49, 29)       # 后托架（发动机甲板）
+    cradle(h, 84, 87, 45)       # 中托架（聚变舱顶）
+    cradle(h, 117, 120, 44)     # 前托架（驾驶室顶）
+
     finish(h)
     # —— 漆面标记（finish 之后） ——
     for side in ("l", "r"):
@@ -296,60 +329,62 @@ def main():
                                      pivot=(cx, (y0 + y1) / 2.0, WZC)))
 
     # =====================================================================
-    # C. launcher：白漆导弹发射筒（x 27..44, z 36..96，父 hull，绕 y 俯仰 0..38°）
+    # C. launcher：与车同长的白漆聚变导弹发射筒 —— 普通状态平躺（x14..146, 轴心 z62），
+    #    父 hull，绕 y 轴俯仰 -28..0°（负向 = 筒口 +x 端上仰），初始 0°
     # =====================================================================
     l = VoxelVolume(W, L, H)
-    l.cyl_z(36, CY, 8.8, 36, 88, TUBE_W, material=MAT_SATIN)                       # 筒体
-    for zz_ in (37, 60, 84):                                                       # 钢箍
-        l.cyl_z(36, CY, 9.3, zz_, zz_ + 1, STEEL_D, material=MAT_SATIN)
-    for zz_ in (40, 86):                                                           # 朱红警示环
-        l.cyl_z(36, CY, 9.2, zz_, zz_ + 1, FACTION, material=MAT_MATTE)
-    l.cyl_z(36, CY, 7.5, 89, 92, TUBE_W, material=MAT_SATIN)                       # 头部整流罩
-    l.cyl_z(36, CY, 7.8, 90, 90, FACTION, material=MAT_MATTE)
-    l.cyl_z(36, CY, 5.4, 92, 94, TUBE_W, material=MAT_SATIN)
-    l.cyl_z(36, CY, 3.0, 94, 96, TUBE_W, material=MAT_SATIN)
-    l.cyl_z(36, CY, 1.4, 96, 96, STEEL_L, material=MAT_CHROME)
-    for ang in (45, 135, 225, 315):                                                # 四条对角纵向加强肋
+    Z = int(TCZ)
+    l.cyl_x(CY, TCZ, TR, 18, 130, TUBE_W, material=MAT_SATIN)                     # 主筒体
+    # 四条 45° 对角纵向加强肋（先画肋，随后钢箍 / 警示环压在其上）
+    for ang in (45, 135, 225, 315):
         br = math.radians(ang)
-        xx = 36 + 7.2 * math.cos(br)
-        yy = CY + 7.2 * math.sin(br)
-        l.tube((xx, yy, 38), (xx, yy, 88), 1.0, STEEL_D, material=MAT_SATIN)
-        l.cyl_z(xx, yy, 1.5, 38, 39, STEEL_D, material=MAT_CHROME)
-        l.cyl_z(xx, yy, 1.5, 87, 88, STEEL_D, material=MAT_CHROME)
-    l.box(26, 28, 30, 33, 40, 86, STEEL_D, material=MAT_SATIN)                     # 背面电缆槽
-    for zz_ in (46, 60, 74):
-        l.box(26, 29, 29, 34, zz_, zz_ + 1, SB_DD, material=MAT_SATIN)
-    for (ya, yb) in ((18, 20), (43, 45)):                                          # 侧臂（连耳轴）
-        l.box(33, 43, ya, yb, 33, 42, SB_D, material=MAT_SATIN)
-        for xx_ in (35, 41):
-            l.rgb[35, ya if ya < 32 else yb, xx_] = STEEL_D
-    l.cyl_y(36, 39.5, 2.6, 16, 19, STEEL_L, material=MAT_CHROME)                   # 耳轴
-    l.cyl_y(36, 39.5, 2.6, 44, 47, STEEL_L, material=MAT_CHROME)
-    l.cyl_y(36, 39.5, 3.2, 17, 18, STEEL_D, material=MAT_SATIN)
-    l.cyl_y(36, 39.5, 3.2, 45, 46, STEEL_D, material=MAT_SATIN)
-    for yy_ in (CY - 10.0, CY + 10.0):                                             # 液压俯仰缸 + 活塞杆
-        l.tube((24, yy_, 35), (33, yy_, 41), 1.4, STEEL_D, material=MAT_SATIN)
-        l.tube((30, yy_, 38.5), (36, yy_, 42), 0.9, STEEL_L, material=MAT_CHROME)
-    l.box(30, 42, 17, 46, 34, 36, SB_DD, material=MAT_SATIN)                       # 基座横梁
-    l.cyl_z(36, CY, 9.5, 44, 45, SB_D, material=MAT_SATIN)                         # 卡箍
-    for ang in range(0, 360, 45):
-        br = math.radians(ang)
-        l.rgb[45, int(round(CY + 8.8 * math.sin(br))), int(round(36 + 8.8 * math.cos(br)))] = STEEL_D
-    # 薄防盾（两侧）
-    for (ya, yb) in ((15, 16), (47, 48)):
-        l.box(28, 46, ya, yb, 31, 40, SB_D, material=MAT_SATIN)
-        for xx_ in (30, 37, 44):
-            l.rgb[39, ya if ya < 32 else yb, xx_] = STEEL_D
-            l.rgb[32, ya if ya < 32 else yb, xx_] = STEEL_D
+        yy = CY + TR * math.cos(br)
+        zz = TCZ + TR * math.sin(br)
+        l.tube((26, yy, zz), (124, yy, zz), 1.0, STEEL_D, material=MAT_SATIN)
+        l.cyl_x(yy, zz, 1.5, 26, 27, STEEL_D, material=MAT_CHROME)
+        l.cyl_x(yy, zz, 1.5, 123, 124, STEEL_D, material=MAT_CHROME)
+    # 尾段钢环 + 尾端（近耳轴）
+    l.cyl_x(CY, TCZ, 9.4, 14, 17, STEEL_D, material=MAT_SATIN)
+    l.cyl_x(CY, TCZ, 8.0, 14, 14, SB_DD, material=MAT_MATTE)
+    l.cyl_x(CY, TCZ, 9.5, 16, 16, STEEL_L, material=MAT_CHROME)
+    # 三道钢箍
+    for xh in (30, 80, 112):
+        l.cyl_x(CY, TCZ, 9.3, xh, xh + 1, STEEL_D, material=MAT_SATIN)
+        l.cyl_x(CY, TCZ, 9.4, xh, xh, STEEL_L, material=MAT_CHROME)
+    # 两道朱红警示环（尾部 / 整流罩前）
+    for xh in (22, 126):
+        l.cyl_x(CY, TCZ, 9.3, xh, xh + 1, FACTION, material=MAT_MATTE)
+    # 头部整流罩（x 131..146 逐段收尖，钝头钢引信）
+    l.cyl_x(CY, TCZ, 7.6, 131, 134, TUBE_W, material=MAT_SATIN)
+    l.cyl_x(CY, TCZ, 8.1, 132, 133, FACTION, material=MAT_MATTE)                  # 头部朱红环
+    l.cyl_x(CY, TCZ, 5.8, 135, 138, TUBE_W, material=MAT_SATIN)
+    l.cyl_x(CY, TCZ, 3.8, 139, 141, TUBE_W, material=MAT_SATIN)
+    l.cyl_x(CY, TCZ, 2.2, 142, 144, TUBE_W, material=MAT_SATIN)
+    l.cyl_x(CY, TCZ, 1.4, 145, 146, STEEL_L, material=MAT_CHROME)
+    # 顶部电缆槽 + 卡带
+    l.box(32, 120, int(CY) - 1, int(CY) + 1, Z + 8, Z + 9, STEEL_D, material=MAT_SATIN)
+    for xb in (44, 68, 92, 116):
+        l.box(xb, xb + 1, int(CY) - 2, int(CY) + 2, Z + 8, Z + 10, SB_DD, material=MAT_SATIN)
+    # 耳轴臂（贴在筒身两侧，连到耳轴）+ 筒底托梁
+    for (ya, yb) in ((18, 22), (41, 45)):
+        l.box(11, 21, ya, yb, 55, 69, SB_D, material=MAT_SATIN)
+        yv = ya if ya < 32 else yb
+        for (xx_, zz_) in ((13, 57), (19, 57), (13, 67), (19, 67)):
+            l.rgb[zz_, yv, xx_] = STEEL_D
+    l.box(12, 20, 22, 41, 52, 56, SB_D, material=MAT_SATIN)
+    # 耳轴（伸入尾部起竖架两侧轴承）
+    l.cyl_y(PIVX, PIVZ, 2.5, 12, 18, STEEL_L, material=MAT_CHROME)
+    l.cyl_y(PIVX, PIVZ, 2.5, 45, 51, STEEL_L, material=MAT_CHROME)
+    l.cyl_y(PIVX, PIVZ, 3.4, 17, 18, STEEL_D, material=MAT_SATIN)
+    l.cyl_y(PIVX, PIVZ, 3.4, 45, 46, STEEL_D, material=MAT_SATIN)
     finish(l, wt=1.12, cs=0.85)
-    # —— 筒体涂装：竖排「为了祖国」+ 红星（两侧） ——
+    # —— 筒体涂装（横向排版）：白色「79」尾号 + 朱红「为了祖国」+ 红星（两侧） ——
     for side in ("l", "r"):
-        for ch, zb in zip("为了祖国", (71, 62, 53, 44)):
-            m = text_mask(ch, 8)
-            paint_side(l, side, 36 - m.shape[1] // 2, zb, m, FACTION, mat=MAT_MATTE, chip=FACTION_LO, seed=zb)
-        paint_side(l, side, 33, 79, STAR7_MASK, FACTION, mat=MAT_MATTE, chip=FACTION_LO, seed=1)
-    parts.append(export_part(l, OUT, "launcher", parent="hull", axis="y", limits=(0.0, 38.0),
-                             initial_angle=5.0, pivot=(36.0, CY, 36.0)))
+        paint_side(l, side, 42, 58, text_mask("为了祖国", 8), FACTION, mat=MAT_MATTE, chip=FACTION_LO, seed=3)
+        paint_side(l, side, 97, 59, STAR7_MASK, FACTION, mat=MAT_MATTE, chip=FACTION_LO, seed=1)
+        paint_side(l, side, 114, 58, digits_mask("79", scale=1), WHITE_ST, mat=MAT_MATTE)
+    parts.append(export_part(l, OUT, "launcher", parent="hull", axis="y", limits=(ELEV, 0.0),
+                             initial_angle=0.0, pivot=(PIVX, CY, PIVZ)))
 
     rig = write_rig_manifest(OUT, parts, (W, L, H))
     print("tank p79 rig:", rig, "parts:", len(parts))
