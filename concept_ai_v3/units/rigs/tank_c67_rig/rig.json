@@ -2,19 +2,19 @@
   "version": 1,
   "bounds": {
     "w": 200,
-    "l": 112,
+    "l": 124,
     "h": 78
   },
   "center": [
     99.5,
-    55.5,
+    61.5,
     0.0
   ],
   "parts": [
     {
       "name": "hull",
       "w": 174,
-      "l": 112,
+      "l": 124,
       "h": 59,
       "offset": [
         1.0,
@@ -23,12 +23,12 @@
       ],
       "pivot": [
         90.0,
-        55.50000000000001,
+        61.5,
         0.0
       ],
       "axis": null,
       "slices": "hull_slices.png",
-      "voxels": 715202,
+      "voxels": 794625,
       "normals": "hull_normals.png",
       "emissive": "hull_emissive.png",
       "materials": "hull_materials.png"
@@ -36,63 +36,63 @@
     {
       "name": "track_l",
       "w": 158,
-      "l": 26,
+      "l": 28,
       "h": 22,
       "offset": [
         7.0,
-        12.0,
+        14.0,
         0.0
       ],
       "pivot": [
         85.0,
-        24.700000000000003,
+        27.4,
         10.5
       ],
       "axis": null,
       "slices": "track_l_slices.png",
-      "voxels": 54340,
+      "voxels": 58520,
       "normals": "track_l_normals.png",
       "materials": "track_l_materials.png"
     },
     {
       "name": "track_r",
       "w": 158,
-      "l": 26,
+      "l": 28,
       "h": 22,
       "offset": [
         7.0,
-        74.0,
+        82.0,
         0.0
       ],
       "pivot": [
         85.0,
-        86.30000000000001,
+        95.6,
         10.5
       ],
       "axis": null,
       "slices": "track_r_slices.png",
-      "voxels": 54340,
+      "voxels": 58520,
       "normals": "track_r_normals.png",
       "materials": "track_r_materials.png"
     },
     {
       "name": "sprocket_front_l",
       "w": 13,
-      "l": 9,
+      "l": 10,
       "h": 12,
       "offset": [
         148.0,
-        12.0,
+        14.0,
         5.0
       ],
       "pivot": [
         154.0,
-        16.3,
+        18.1,
         10.5
       ],
       "axis": "y",
       "slices": "sprocket_front_l_slices.png",
-      "voxels": 900,
+      "voxels": 1000,
       "limits": [
         -180.0,
         180.0
@@ -104,21 +104,21 @@
     {
       "name": "sprocket_rear_l",
       "w": 13,
-      "l": 9,
+      "l": 10,
       "h": 12,
       "offset": [
         10.0,
-        12.0,
+        14.0,
         5.0
       ],
       "pivot": [
         16.0,
-        16.3,
+        18.1,
         10.5
       ],
       "axis": "y",
       "slices": "sprocket_rear_l_slices.png",
-      "voxels": 900,
+      "voxels": 1000,
       "limits": [
         -180.0,
         180.0
@@ -130,21 +130,21 @@
     {
       "name": "sprocket_front_r",
       "w": 13,
-      "l": 9,
+      "l": 10,
       "h": 12,
       "offset": [
         148.0,
-        91.0,
+        100.0,
         5.0
       ],
       "pivot": [
         154.0,
-        94.7,
+        104.9,
         10.5
       ],
       "axis": "y",
       "slices": "sprocket_front_r_slices.png",
-      "voxels": 900,
+      "voxels": 1000,
       "limits": [
         -180.0,
         180.0
@@ -156,21 +156,21 @@
     {
       "name": "sprocket_rear_r",
       "w": 13,
-      "l": 9,
+      "l": 10,
       "h": 12,
       "offset": [
         10.0,
-        91.0,
+        100.0,
         5.0
       ],
       "pivot": [
         16.0,
-        94.7,
+        104.9,
         10.5
       ],
       "axis": "y",
       "slices": "sprocket_rear_r_slices.png",
-      "voxels": 900,
+      "voxels": 1000,
       "limits": [
         -180.0,
         180.0
@@ -182,21 +182,21 @@
     {
       "name": "gun",
       "w": 23,
-      "l": 19,
+      "l": 21,
       "h": 11,
       "offset": [
         145.0,
-        27.0,
+        30.0,
         47.0
       ],
       "pivot": [
         150.0,
-        36.46,
+        40.42,
         48.0
       ],
       "axis": "y",
       "slices": "gun_slices.png",
-      "voxels": 1209,
+      "voxels": 1376,
       "limits": [
         -8.0,
         10.0
@@ -208,21 +208,21 @@
     {
       "name": "pod",
       "w": 31,
-      "l": 36,
+      "l": 40,
       "h": 18,
       "offset": [
         101.0,
-        38.0,
+        42.0,
         46.0
       ],
       "pivot": [
         116.0,
-        55.50000000000001,
+        61.5,
         46.0
       ],
       "axis": "z",
       "slices": "pod_slices.png",
-      "voxels": 6840,
+      "voxels": 7619,
       "limits": [
         -180.0,
         180.0
@@ -234,21 +234,21 @@
     {
       "name": "ring",
       "w": 6,
-      "l": 60,
+      "l": 66,
       "h": 53,
       "offset": [
         1.0,
-        26.0,
+        29.0,
         4.0
       ],
       "pivot": [
         3.5,
-        55.50000000000001,
+        61.5,
         30.0
       ],
       "axis": "x",
       "slices": "ring_slices.png",
-      "voxels": 11006,
+      "voxels": 12186,
       "limits": [
         -360.0,
         360.0
@@ -260,42 +260,42 @@
     {
       "name": "buffer_t",
       "w": 3,
-      "l": 48,
+      "l": 52,
       "h": 11,
       "offset": [
         0.0,
-        32.0,
+        36.0,
         50.0
       ],
       "pivot": [
         1.0,
-        55.50000000000001,
+        61.5,
         30.0
       ],
       "axis": null,
       "slices": "buffer_t_slices.png",
-      "voxels": 534,
+      "voxels": 600,
       "normals": "buffer_t_normals.png",
       "materials": "buffer_t_materials.png"
     },
     {
       "name": "buffer_b",
       "w": 3,
-      "l": 48,
+      "l": 52,
       "h": 11,
       "offset": [
         0.0,
-        32.0,
+        36.0,
         0.0
       ],
       "pivot": [
         1.0,
-        55.50000000000001,
+        61.5,
         30.0
       ],
       "axis": null,
       "slices": "buffer_b_slices.png",
-      "voxels": 534,
+      "voxels": 600,
       "normals": "buffer_b_normals.png",
       "materials": "buffer_b_materials.png"
     },
@@ -306,17 +306,17 @@
       "h": 43,
       "offset": [
         0.0,
-        77.0,
+        86.0,
         9.0
       ],
       "pivot": [
         1.0,
-        55.50000000000001,
+        61.5,
         30.0
       ],
       "axis": null,
       "slices": "buffer_r_slices.png",
-      "voxels": 528,
+      "voxels": 582,
       "normals": "buffer_r_normals.png",
       "materials": "buffer_r_materials.png"
     },
@@ -327,24 +327,24 @@
       "h": 43,
       "offset": [
         0.0,
-        22.0,
+        25.0,
         9.0
       ],
       "pivot": [
         1.0,
-        55.50000000000001,
+        61.5,
         30.0
       ],
       "axis": null,
       "slices": "buffer_l_slices.png",
-      "voxels": 528,
+      "voxels": 582,
       "normals": "buffer_l_normals.png",
       "materials": "buffer_l_materials.png"
     },
     {
       "name": "anchor_fl",
       "w": 13,
-      "l": 15,
+      "l": 16,
       "h": 19,
       "offset": [
         148.0,
@@ -353,12 +353,12 @@
       ],
       "pivot": [
         154.0,
-        6.780000000000001,
+        7.560000000000002,
         18.0
       ],
       "axis": "z",
       "slices": "anchor_fl_slices.png",
-      "voxels": 815,
+      "voxels": 904,
       "limits": [
         -180.0,
         180.0
@@ -370,21 +370,21 @@
     {
       "name": "anchor_fr",
       "w": 13,
-      "l": 15,
+      "l": 16,
       "h": 19,
       "offset": [
         148.0,
-        97.0,
+        108.0,
         0.0
       ],
       "pivot": [
         154.0,
-        104.22000000000001,
+        115.44,
         18.0
       ],
       "axis": "z",
       "slices": "anchor_fr_slices.png",
-      "voxels": 815,
+      "voxels": 904,
       "limits": [
         -180.0,
         180.0
@@ -396,7 +396,7 @@
     {
       "name": "anchor_rl",
       "w": 13,
-      "l": 15,
+      "l": 16,
       "h": 19,
       "offset": [
         12.0,
@@ -405,12 +405,12 @@
       ],
       "pivot": [
         18.0,
-        6.780000000000001,
+        7.560000000000002,
         18.0
       ],
       "axis": "z",
       "slices": "anchor_rl_slices.png",
-      "voxels": 797,
+      "voxels": 882,
       "limits": [
         -180.0,
         180.0
@@ -422,21 +422,21 @@
     {
       "name": "anchor_rr",
       "w": 13,
-      "l": 15,
+      "l": 16,
       "h": 19,
       "offset": [
         12.0,
-        97.0,
+        108.0,
         0.0
       ],
       "pivot": [
         18.0,
-        104.22000000000001,
+        115.44,
         18.0
       ],
       "axis": "z",
       "slices": "anchor_rr_slices.png",
-      "voxels": 797,
+      "voxels": 882,
       "limits": [
         -180.0,
         180.0
@@ -448,115 +448,115 @@
   ],
   "atlas": {
     "width": 10266,
-    "height": 497,
+    "height": 541,
     "slices": "atlas_slices.png",
     "parts": {
       "hull": {
         "y": 0,
         "w": 174,
-        "l": 112,
+        "l": 124,
         "h": 59
       },
       "track_l": {
-        "y": 112,
+        "y": 124,
         "w": 158,
-        "l": 26,
+        "l": 28,
         "h": 22
       },
       "track_r": {
-        "y": 138,
+        "y": 152,
         "w": 158,
-        "l": 26,
+        "l": 28,
         "h": 22
       },
       "sprocket_front_l": {
-        "y": 164,
+        "y": 180,
         "w": 13,
-        "l": 9,
+        "l": 10,
         "h": 12
       },
       "sprocket_rear_l": {
-        "y": 173,
+        "y": 190,
         "w": 13,
-        "l": 9,
+        "l": 10,
         "h": 12
       },
       "sprocket_front_r": {
-        "y": 182,
+        "y": 200,
         "w": 13,
-        "l": 9,
+        "l": 10,
         "h": 12
       },
       "sprocket_rear_r": {
-        "y": 191,
+        "y": 210,
         "w": 13,
-        "l": 9,
+        "l": 10,
         "h": 12
       },
       "gun": {
-        "y": 200,
+        "y": 220,
         "w": 23,
-        "l": 19,
+        "l": 21,
         "h": 11
       },
       "pod": {
-        "y": 219,
+        "y": 241,
         "w": 31,
-        "l": 36,
+        "l": 40,
         "h": 18
       },
       "ring": {
-        "y": 255,
+        "y": 281,
         "w": 6,
-        "l": 60,
+        "l": 66,
         "h": 53
       },
       "buffer_t": {
-        "y": 315,
+        "y": 347,
         "w": 3,
-        "l": 48,
+        "l": 52,
         "h": 11
       },
       "buffer_b": {
-        "y": 363,
+        "y": 399,
         "w": 3,
-        "l": 48,
+        "l": 52,
         "h": 11
       },
       "buffer_r": {
-        "y": 411,
+        "y": 451,
         "w": 3,
         "l": 13,
         "h": 43
       },
       "buffer_l": {
-        "y": 424,
+        "y": 464,
         "w": 3,
         "l": 13,
         "h": 43
       },
       "anchor_fl": {
-        "y": 437,
+        "y": 477,
         "w": 13,
-        "l": 15,
+        "l": 16,
         "h": 19
       },
       "anchor_fr": {
-        "y": 452,
+        "y": 493,
         "w": 13,
-        "l": 15,
+        "l": 16,
         "h": 19
       },
       "anchor_rl": {
-        "y": 467,
+        "y": 509,
         "w": 13,
-        "l": 15,
+        "l": 16,
         "h": 19
       },
       "anchor_rr": {
-        "y": 482,
+        "y": 525,
         "w": 13,
-        "l": 15,
+        "l": 16,
         "h": 19
       }
     },

@@ -21,8 +21,8 @@
 零件（18）：hull · gun(y, −8..+10°，改型：偏左短反步兵机枪) · pod(z, ±180°) · ring(x, ±360°) ·
   buffer_t / buffer_b / buffer_l / buffer_r · track_l / track_r ·
   sprocket_front_l / sprocket_rear_l / sprocket_front_r / sprocket_rear_r (y, ±180°) · anchor_fl / fr / rl / rr
-车头朝 +x，几何按旧坐标 y=CY(49.5)/L=100 编写，导出时统一经 widen() 沿 y 最近邻加宽到 L_OUT=112
-（体素中心映射，关于中线严格对称；所有 pivot 用 PY() 换算）。画布 200×112×78：车体 174×112 ≈ 10 m : 5.7 m。
+车头朝 +x，几何按旧坐标 y=CY(49.5)/L=100 编写，导出时统一经 widen() 沿 y 加宽到 L_OUT=124
+（体素中心映射，关于中线严格对称；所有 pivot 用 PY() 换算）。画布 200×124×78：车体 174×124 ≈ 10 m : 7.4 m。
 """
 import math
 import sys
@@ -42,21 +42,23 @@ from tank_helpers import (  # noqa: E402
 
 OUT = HERE.parent / "rigs" / "tank_c67_rig"
 W, L, H = 200, 100, 78          # 几何坐标系（旧宽度 100）
-L_OUT = 112                     # 导出宽度：车体加宽 12%（100 → 112）
+L_OUT = 124                     # 导出宽度：再放宽一档 100 → 124（+24%，约 7.4 m）
 _KW = L_OUT / float(L)
 CY = 49.5
+_CY_OUT = (L_OUT - 1) / 2.0     # 61.5
 
 
 def PY(y):
-    """旧 y 坐标 → 加宽后导出坐标（体素中心映射；对称轴 CY=49.5 → 55.5）。"""
-    return (y + 0.5) * _KW - 0.5
+    """旧 y 坐标 → 加宽后导出坐标（对称中心映射；旧中心 49.5 → 61.5）。"""
+    return _CY_OUT + (y - CY) * _KW
 
 
 def widen(v):
-    """沿 y 最近邻加宽到 L_OUT（k=1.12 只复制行、不插值：无空洞，且关于中线对称）。"""
+    """沿 y 加宽到 L_OUT（目标行→源行最近邻取样：只复制行不插值，无空洞；round(a)+round(99-a)=99 严格镜像对称）。"""
     v2 = VoxelVolume(v.W, L_OUT, v.H)
     for yn in range(L_OUT):
-        yo = min(v.L - 1, int((yn + 0.5) / _KW))
+        yo = int(round((yn - _CY_OUT) / _KW + CY))
+        yo = max(0, min(v.L - 1, yo))
         v2.occ[:, yn, :] = v.occ[:, yo, :]
         v2.rgb[:, yn, :] = v.rgb[:, yo, :]
         v2.emi[:, yn, :] = v.emi[:, yo, :]

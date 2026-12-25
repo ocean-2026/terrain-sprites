@@ -10,7 +10,7 @@
  "atlas": {
   "image": "unit_atlas.png",
   "width": 2048,
-  "height": 110
+  "height": 113
  },
  "units": [
   {
@@ -25,7 +25,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      450,
+      455,
       4,
       116,
       78
@@ -56,7 +56,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      688,
+      693,
       4,
       111,
       76
@@ -87,7 +87,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      928,
+      933,
       4,
       113,
       70
@@ -118,7 +118,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      805,
+      810,
       4,
       117,
       73
@@ -149,7 +149,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      572,
+      577,
       4,
       110,
       78
@@ -180,7 +180,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      293,
+      298,
       4,
       151,
       81
@@ -211,7 +211,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      152,
+      157,
       4,
       135,
       97
@@ -244,18 +244,18 @@
      "atlasRect": [
       4,
       4,
-      142,
-      102
+      147,
+      105
      ],
      "anchor": [
-      71,
-      70
+      73,
+      71
      ],
      "localBBox": [
+      -68,
       -66,
-      -65,
-      54,
-      28
+      58,
+      29
      ],
      "topPx": 5
     }
