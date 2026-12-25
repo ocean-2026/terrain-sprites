@@ -160,6 +160,11 @@ def main():
         u0 = done["units"][0]
         assert u0["key"] == "490m" and [u0["col"], u0["row"]] == cell and u0["hp"] == 1800 and u0["maxHp"] == 1800, (u0, cell)
         assert "PRINTED ✓" in done["status"] and done["layer"] == 1, done
+        # v3.11.1：先放开定帧时钟让出厂热亮（0.5s 前沿闪光）自然衰减，再截图 —— 否则会停在亮带顶上像「白帽子」
+        pg.evaluate("window.__UNITS.hold(null)")
+        wait_until(pg, "window.__PRINT.glows().every(g => g === 0)", 8, 0.15)
+        time.sleep(0.15)
+        print("  glows after settle:", pg.evaluate("window.__PRINT.glows()"))
         pg.screenshot(path=str(SHOTS / "units_game_27_print_done.png"))
         if box:
             zoom_crop(SHOTS / "units_game_27_print_done.png", box, SHOTS / "units_game_27b_print_done_zoom.png", 2)
@@ -195,7 +200,12 @@ def main():
         assert len(fin["units"]) == 7 and len(fin["jobs"]) == 0 and fin["layer"] == 7, fin
         assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m"]), fin
         pg.evaluate("window.__UNITS.hold(null)")
-        time.sleep(0.6)
+        # v3.11.1：hold(null) 后墙钟 < 定帧时的 born（520~610s）→ 修复前 now-born<0 导致 vGlow 爆表、每台车顶残留纯白热亮带
+        wait_until(pg, "window.__PRINT.glows().every(g => g === 0)", 8, 0.15)
+        gl = pg.evaluate("window.__PRINT.glows()")
+        print("glows after release:", gl)
+        assert len(gl) == 7 and all(g == 0 for g in gl), gl
+        time.sleep(0.15)
         pg.screenshot(path=str(SHOTS / "units_game_28_all_units.png"))
         # 围绕打印厂的放大图
         box2 = pg.evaluate("""() => { const bs = window.__BUILDINGS; const b = window.__TACTICAL.buildings.find(x => x.type === 'printer_factory'); if (!bs || !bs.screenOf || !b) return null;

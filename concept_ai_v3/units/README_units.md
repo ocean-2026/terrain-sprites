@@ -1124,3 +1124,21 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - 新增 helper：`produce(pg, ctype)`（点生产卡 → `__BUILD.hurry(999)` → 等新集装箱自动落位）、`unfold_click(pg, uid, bt)`（真实点击选中 → 断言展开按钮 → D → 断言 unfolding → 等建筑出现）。
 - 断言覆盖：5 张生产卡（名 / `$ —` / 56px 图标 / `data-prod`）、没有任何建筑直建卡、聚变电厂与聚变箱 `size == [2,2]`；打印厂箱与被展开的打印厂都在建造场 1–8 格圈内；聚变/约束环/反物质三只能源集装箱「下单 → 免费加速 → 自动落位（HP 1000/500/1100）→ 2.2s 不自展开 → D → 建筑 HP 2200/900/2600 + size 2×2 / 2×2 / 4×4」；**生产队列**：点卡 → `job`、`buildMode == None` → 再点另一张 → `queue=[antimatter_container]` 且卡带 `prod-queued`「排队」→ 再点取消；**等待态**：`__BUILD.radius=2` + 用 1×1 运输车占满建造场外 7×7 环带 → 约束环箱完工后 `wait == 'ring_container'`、卡 `prod-wait`、`.bi-wait-t == '等待'` 可见、状态 `WAITING · …没有空位`、再排打印厂箱被阻塞（`job == None`）→ 腾出一整块 2×2 角空地（拆除 4 辆运输车）→ 约束环箱自动落在该角（HP 500）→ 队列里的打印厂箱开工。
 - 截图：`units_game_12a_producing.png`、`_12b_producing_sidebar.png`（40% 进度条侧栏特写）、`_22a_producing_energy.png`、`_22_energy_containers.png`、`_31_prod_queue.png`、`_32_prod_wait.png`、`_32b_prod_wait_sidebar.png`、`_33_wait_resolved.png`；其余沿用旧编号重新出图。
+
+---
+
+---
+
+## 29. v3.11.1 修复：出厂「热亮前沿」残留成车顶白帽（`__UNITS.hold` 时钟回退）
+
+- **现象**（用户反馈截图 `units_game_28b_all_units_zoom.png`）：7 台载具头顶各有一块纯白/亮青的「白帽」，像积雪一样盖在炮塔顶上。
+- **根因**：不是精灵本身（`unit_atlas.png` 的 7 张精灵近白像素只有 0.1%–0.9%，p79 的 8.9% 是白色导弹弹体），而是 `units_v310_patch.py` 单位层着色器的**出厂热亮前沿**：
+  - `syncUnitLayer()`: `glow = max(0, 1 - (now - u.born) / 0.5)`；`U_FRAG` 用 `vGlow` 做 `mix(col, hotc, hot*vGlow*0.92)`（前沿 4.5 px 热亮带）+ `col += vec3(0.04,0.10,0.13) * vGlow * smoothstep(band*4.5, 0, d)`。
+  - 回归自检用 `__UNITS.hold(t)` 定帧（t ≈ 500–611 s）打印全部 7 台 → 每台 `born` 落在定帧时刻；截图前 `hold(null)` 放开时钟后回到墙钟（`performance.now()/1000` ≈ 40 s），于是 `now - born < 0` → `glow = 1 - 负数/0.5` 远大于 1 且**未夹紧** → 加性项爆表截断为纯白，停在精灵最顶几行（`vReveal=1`）→ 就是那顶「白帽」。真实对局走墙钟不会回退，但属于未夹紧的健壮性 bug，且污染了所有交付截图。
+- **修复**（`tools/units_v310_patch.py`）：
+  1. `syncUnitLayer()`：`if (now < u.born) u.born = now;`（时钟回退时把出生时刻重定基）+ `glow = clamp01(...)`，并记 `u._glow` 供自检；`putInstance()` 写入 `uGlowArr = clamp01(glow)`。
+  2. `U_FRAG`：`float vg = clamp(vGlow, 0.0, 1.0)`，热亮项全部改用 `vg`（防御性夹紧，即使属性再异常也不会过曝）。
+  3. `animate` 包装里的续帧条件加上 `now < u.born || (u._glow||0) > 0` —— 低帧率（软件渲染 ~1 fps）下也让 0.5 s 衰减跑完一帧归零，不会冻在 glow=1。
+  4. `__PRINT.glows()` 调试 API（返回各成品单位当前 `_glow`）。
+- **自检**：`tools/shot_print_v39.py` 在出厂截图前先 `hold(null)` 并断言 `glows().every(g => g === 0)`；7 台全出后 `hold(null)` 同样断言 7 个 glow 全 0。结果：`glows after settle: [0]`、`glows after release: [0,0,0,0,0,0,0]`、`desktop OK, no console errors` / `mobile OK`（版本 `UNITS v3.11.1` / `3.11.1` / `__PRINT.version 1.0.2`）。
+- 新版 `units_game_28b_all_units_zoom.png`：7 台车顶干净（仅 p79 保留设计内的白色导弹弹体）。

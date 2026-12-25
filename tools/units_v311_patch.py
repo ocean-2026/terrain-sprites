@@ -304,7 +304,7 @@ V311_JS = r'''
   buildCards();
   decorateVehicleCards();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.0';
+  if (window.__UNITS) window.__UNITS.version = '3.11.1';
   window.__BUILD = {
     version: '1.0.0',
     priceTxt: PRICE_TXT,
@@ -347,15 +347,16 @@ def apply_v311(s: str) -> str:
     # 3) 主脚本末尾追加 V311 模块（在 v310 模块之后、</script> 之前）
     rep("\n</script>\n</body>\n</html>\n", V311_JS + "\n</script>\n</body>\n</html>\n", "v311-module")
 
-    # 4) 版本号 → v3.11 / 3.11.0（远端 v3.11 尺度校正补丁已把版本号设为 3.11.0 时跳过）
+    # 4) 版本号 → v3.11.1（远端 v3.11 尺度校正 / v3.11.1 glow 修复补丁已设版本号时归一为 3.11.1）
     if "UNITS v3.10" in s:
         assert s.count("UNITS v3.10") >= 3
-        s = s.replace("UNITS v3.10", "UNITS v3.11")
-    if "    version: '3.10.0', types: BLD_META.types.map((t) => t.type)," in s:
-        s = s.replace("    version: '3.10.0', types: BLD_META.types.map((t) => t.type),",
-                      "    version: '3.11.0', types: BLD_META.types.map((t) => t.type),")
-    if "  if (window.__UNITS) window.__UNITS.version = '3.10.0';" in s:
-        s = s.replace("  if (window.__UNITS) window.__UNITS.version = '3.10.0';",
-                      "  if (window.__UNITS) window.__UNITS.version = '3.11.0';")
-    assert "version: '3.11.0', types: BLD_META.types" in s, "v311 api version not applied"
+        s = s.replace("UNITS v3.10", "UNITS v3.11.1")
+    for oldv in ("3.10.0", "3.11.0"):
+        a1 = "    version: '%s', types: BLD_META.types.map((t) => t.type)," % oldv
+        if a1 in s:
+            s = s.replace(a1, "    version: '3.11.1', types: BLD_META.types.map((t) => t.type),")
+        a2 = "  if (window.__UNITS) window.__UNITS.version = '%s';" % oldv
+        if a2 in s:
+            s = s.replace(a2, "  if (window.__UNITS) window.__UNITS.version = '3.11.1';")
+    assert "version: '3.11.1', types: BLD_META.types" in s, "v311 api version not applied"
     return s
