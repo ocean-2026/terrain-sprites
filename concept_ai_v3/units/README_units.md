@@ -873,3 +873,52 @@ python3 make_t09_sprite.py
 
 > **三台「玻璃大炮」统一亮色系说明（2026-12-24）**：P79「雪暴」铝蓝 `SB(118,148,172)`；阿基米德-7 铝蓝数码迷彩 `CB(126,148,170)`；09 式「铁砧」浅灰绿 `G(122,134,118)`。三台朱红阵营标记色 `FACTION(206,66,50)` 一律只用做阵营标记，其余机械件 / 管线 / 散热器 / 储能模块均为亮色装甲同系或金属色。
 > **环境易错点**：`/tmp` 在本会话中被环境重置清空过一次（工作副本、脚本、渲染帧全部丢失，仅 GitHub 远端 `a87be68` 安全）。此后工作副本固定放在 **`/home/user/work/tank`**（凭据 `/home/user/work/ghcred.sh`，从 `~/.config/gh/hosts.yml` 提取），重要产物及时 commit + push。
+## 24. v3.9：去「选中格子」+ 集装箱归一为单位 + 3D 打印厂逐层打印运输车（2026-12-25）
+
+用户四点要求：① 不再保留「选中格子」；② 折叠集装箱视为**单位**而非建筑；③ 3D 打印厂能制造**运输车**（按精灵切片逐层打印）；④ 部分集装箱做得太高。
+
+### 24.1 压低折叠集装箱（`stack/fold_unfold.py::SPECS`）
+
+5 只折叠体总高从 30–33 vox 压到 **18–21 vox**（底仍 30×54）：yard 20 / printer 20 / fusion 21 / ring 18 / antimatter 21。重渲 `render_units_game_sprites.py`（32 s，12 types / 72 sprites）与 `render_unfold_game_frames.py`（5 条展开 × 40 帧）；校验：首帧==集装箱精灵 diff 0，末帧==建筑精灵 diff 与 v3.8 相同（fusion 4.25% / ring 6.54% / antimatter 3.31%，1px 部件接缝差）。
+
+### 24.2 运输车单位精灵（`stack/render_units_game_sprites.py`）
+
+新增 `type="transport", kind="unit", rig="vehicle_unit_rig", cells=1, unitS=1.55, unitPad=8`：`unit_layout()` 取体素紧包围盒（fit=bbox，canvas=bbox×S+2·pad，anchor=盖地中心投影），`render_unit()` 渲染 + 描边。**画幅 138×134、anchor [66,100]、topPx 81**（≈1 格宽 117 px 视觉宽度，比折叠集装箱 111 px 略大——满足「集装箱 < 运输车」且不再像 2×2 建筑；最初 unitS=2.6 的 225×218 画幅明显过大，已改）。atlas 3974×2431 → **3904×2431**（meta 3.2.0，12 types / 72 sprites）。
+
+### 24.3 游戏内「逐层打印运输车」动画（`stack/render_printer_game_print.py`，新文件）
+
+- 同一打印时间线（`print_jobs.py::TARGETS["vehicle"]` = `vehicle_unit_rig` 1/2 重采样 40×18×24 vx / 22 层），但相机 = 游戏内契约：yaw45 / pitch30、`fold_unfold.game_fit("printer")`、256×210、anchor (128,145)、pad=0、outline。
+- **合并卷**：`_merge(rig)` 得到与静态 `printer_factory_intact.png` 逐像素一致的待机卷（`_zero()` 归零 center）；打印中帧 = 压暗底卷（`_dim_rig()`，跳过 L5_bridge）+ 动态 beam / slider / head / ram / chain / 打印件 / 扫描高亮十字 + 缩放辉光（`k=S/8`）。
+- 时间线 162 帧 @12fps → `step=2` 抽帧 **82 帧 @18fps ≈ 4.56 s** → `anim/printer_print_frames/f_00..81.png + frames_meta.json`。
+- 已并入 `render_unfold_game_frames.py`：`sequences.printer_factory.print = {frames:82, fps:18, atlasRect:[0,7005,256,210], frameSize:[256,210], cols:8, loop:false, oneShot:true, holdLast:true, target:"transport", targetZh:"运输车"}`；图集 4096×9319 webp（282 帧 / 6 序列），meta version "3.9.0" / kind "fold-unfold+print"。
+
+### 24.4 游戏补丁（`tools/units_v39_patch.py::apply_v39`，挂在 `build_units_game.py` 的 apply_v38 之后）
+
+1. `placeHover(tile)` → `{ hoverBox.visible = false; }`（去「选中格子」高亮）。
+2. 右栏：`createBuildList()` 重写 —— 5 座建筑进 `#build-grid`，5 只折叠箱（`*_container`）进 `#vehicle-grid`（`.unit-item`，副标题「NxM · 单位」）；`drawBuildIcons` / `syncBuildPanel` 双 grid；`setTab`/`showDesc`/RA 计数 `#ra-n-build=5`、`#ra-n-vehicle=5`；`DESC.vehicle.b` 说明「集装箱=单位、选中打印厂按 T 打印运输车」。
+3. 统计：`buildingStats()` 跳过单位；新 `#ro-units` 行「n · x 箱 · y 车」；BUILDINGS 行不含单位。
+4. 选中文案：单位 `UNIT · 集装箱` / `UNIT · 车辆`，打印厂完好时追加「· T 打印运输车」。
+5. `pickAnim` 打印分支：`b.printT != null` → `{seq:'print', frame: clamp(floor(el*fps))}`；其余返回 null（静态精灵）。
+6. `rebuildBuildings` 隐藏静态层条件加 `|| b.printT != null`（打印中由动画层独占显示打印帧——否则静态精灵盖住打印动画）。
+7. `V39_JS`：`v39IsContainer/v39IsUnit/v39Now(=_uNow via __UNITS.holdClock)/v39Seq(=__ANIM.sequences)`；`v39FindTruckSpot`（打印厂周边空地，**优先正面 dc+dr≥w+h-2**，避免被 2×2 画幅遮住）；`v39StartPrint`（键 T 或琥珀色浮动按钮 `#print-btn`）→ 设 `b.printT` → `rebuildBuildings()`；`v39Tick`（每帧）到时长后 `placeBuilding('transport', ...)`（1×1、HP 320、FOG_R 3.0、细血条 64px）；`__UNITS` 扩展 `version 3.9.0 / unitTypes / units() / printStart(uid) / printing() / printSeq()`；`__TACTICAL.V39 = {isUnit, isContainer, printStart}`。
+8. 版本 3.9.0，标题 UNITS v3.9。
+
+### 24.5 自检（`tools/shot_units_game.py`，v3.9 新增第 11 节；desktop OK + mobile OK，无 console 错误）
+
+- init：`buildButtons` 5 建筑、`vehicleButtons` 5 集装箱、`ra-n-build/veh = 5/5`、`printSeq = 82 帧 @18fps`、`ver 3.9.0`；落地统计 `0 · 0 CELLS` / `2 · 2 箱 · 0 车`。
+- 11a 鼠标划过/点击空地：`hoverBox.visible === false`。
+- 11b 建筑栏放打印厂 → 选中：状态 `BUILDING · 3D激光打印工厂 · … · T 打印运输车`，`#print-btn` 显示。
+- 11c **时钟冻结定帧**（`__UNITS.hold(__UNITS.holdClock())` 后按 T，再 `hold(th+0.55)` / `hold(th+2.5)`）：早段 seq=print frame 9，中段 frame 44（`left 2.08s`），期间再按 T 不重复触发；`hold(null)` 放行 → 自然播完，`PRINT COMPLETE · 运输车下线 @ col,row`，`transport` HP 320 / unit=true，停在打印厂正面（col ≥ pf.col+2），UNITS 行 `… 1 车`，BUILDINGS 行不含它，选中文案 `UNIT · 车辆`；再点 `#print-btn` 打第二辆 → 两辆不重叠。
+- 截图：`units_game_25_printer_selected.png`、`26_printing_early.png`、`26b_printing_early_zoom.png`、`27_printing_mid.png`、`28_printing_zoom.png`、`29_transport_built.png`、`30_printer_truck_zoom.png`。
+
+### 24.6 复现
+
+```bash
+cd concept_ai_v3/units/stack
+python3 render_units_game_sprites.py            # 12 types / 72 sprites → build/units_game/building_atlas.png
+python3 render_printer_game_print.py --out ../anim/printer_print_frames   # 82 帧
+python3 render_unfold_game_frames.py            # 5 展开 + print → unfold_game_atlas.webp / meta
+cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_game.py
+```
+
+在线：**app_17mkpkqm3fx**（v3.9，`tactical_grid_v3.html` 10.98 MB）。

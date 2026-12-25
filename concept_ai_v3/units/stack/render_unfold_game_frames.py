@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """游戏内展开动画帧渲染 + 8 列网格动画图集打包（TACTICAL GRID v3.2 · UNITS）。
 
-每目标 40 帧 @ 14 fps ≈ 2.9 s（纯部件运动，无溶解/淡入/充气）：0–1 折叠体静置 / 2–12 折叠底座铺开成基座 /
+每目标 40 帧 @ 14 fps ≈ 2.9 s（v3.9 同图集追加打印厂逐层打印运输车 81 帧 @ 18 fps）（纯部件运动，无溶解/淡入/充气）：0–1 折叠体静置 / 2–12 折叠底座铺开成基座 /
 3–24 墙体·塔架·玻璃自地底升起 / 14–34 屋顶·龙门·吊臂·横梁绕铰链翻转到位·细部铺开 / 36–39 == 静态建筑精灵（逐像素一致）。
 输出：
   concept_ai_v3/units/anim/unfold_game_{yard,printer}_frames/f_XX.png + frames_meta.json
@@ -36,6 +36,9 @@ SEQ = {"yard": "yard_container", "printer": "printer_container",
 TO = {"yard": "construction_yard", "printer": "printer_factory",
       "fusion": "fusion_plant", "ring": "confinement_ring", "antimatter": "antimatter_plant"}
 TARGETS = ("yard", "printer", "fusion", "ring", "antimatter")
+# v3.9：打印厂「逐层打印运输车」序列（游戏内相机 256×210），与 5 条展开序列同图集
+PRINT_SEQ = "printer_factory"
+PRINT_NAME = "print"
 
 
 def main():
@@ -80,29 +83,47 @@ def main():
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         blocks[target] = (frames, w, h)
 
-    # ---- 8 列网格图集 ----
+    # ---- v3.9：打印厂逐层打印运输车（游戏内相机）----
+    import render_printer_game_print as GP
+    dbg = ANIM / "printer_print_frames"
+    frames, pw, ph, pfps, pax, pay, pmeta = GP.render_game_print_frames(dbg)
+    nP = len(frames)
+    print("printer_print", nP, "frames", pw, "x", ph, "fps", pfps, "anchor", (pax, pay), flush=True)
+    # 一致性校验：首帧 == printer_factory 静态精灵（打印厂待机 == 静态建筑）
+    sp = np.array(Image.open(UNITS / "sprites" / "game_units" / "printer_factory_intact.png").convert("RGBA"))
+    a0 = frames[0]
+    assert a0.shape == sp.shape, (a0.shape, sp.shape)
+    dd = np.abs(a0.astype(np.int16) - sp.astype(np.int16))
+    diff = int((dd.max(axis=-1) > 0).sum()); opq = int(max((a0[..., 3] > 0).sum(), 1))
+    print(f"  check first==static: diff px = {diff} ({diff / opq * 100:.2f}% of opaque)", flush=True)
+    assert diff <= max(8, int(0.002 * opq)), f"print first frame differs from printer_factory static by {diff} px"
+
+    # ---- 8 列网格图集（5 条展开 + 1 条打印）----
     pad = 4
     rows_y = {}
     y = 0
     W = 0
-    for target in TARGETS:
-        rows_y[target] = y
-        y += ((N + COLS - 1) // COLS) * blocks[target][2] + pad
-        W = max(W, COLS * blocks[target][1])
+    all_blocks = [(t, SEQ[t], blocks[t][0], blocks[t][1], blocks[t][2]) for t in TARGETS]
+    all_blocks.append((PRINT_SEQ, None, frames, pw, ph))
+    for key, _seqk, _frs, bw, bh in all_blocks:
+        rows_y[key] = y
+        y += ((len(_frs) + COLS - 1) // COLS) * bh + pad
+        W = max(W, COLS * bw)
     H = y
     atlas = np.zeros((H, W, 4), np.uint8)
-    for target in TARGETS:
-        frames, w, h = blocks[target]
-        y0 = rows_y[target]
-        for i, buf in enumerate(frames):
+    for key, seqk, frs, bw, bh in all_blocks:
+        y0 = rows_y[key]
+        for i, buf in enumerate(frs):
             c, r = i % COLS, i // COLS
-            atlas[y0 + r * h: y0 + (r + 1) * h, c * w:(c + 1) * w] = buf
-        seq_meta[SEQ[target]] = {"unfold": {
-            "frames": N, "fps": FPS, "loop": False, "dmgLevel": 0,
-            "atlasRect": [0, y0, w, h], "frameSize": [w, h], "cols": COLS,
-            "unfoldTo": TO[target],
-        }}
-        print(target, "block y0", y0, "size", w * COLS, "x", h * ((N + COLS - 1) // COLS))
+            atlas[y0 + r * bh: y0 + (r + 1) * bh, c * bw:(c + 1) * bw] = buf
+        rect = {"frames": len(frs), "atlasRect": [0, y0, bw, bh], "frameSize": [bw, bh], "cols": COLS}
+        if seqk:
+            seq_meta[seqk] = {"unfold": dict(rect, fps=FPS, loop=False, dmgLevel=0, unfoldTo=TO[key])}
+            print(key, "block y0", y0, "size", bw * COLS, "x", bh * ((len(frs) + COLS - 1) // COLS))
+        else:
+            seq_meta[key] = {PRINT_NAME: dict(rect, fps=pfps, loop=False, dmgLevel=0, target="transport",
+                                              targetZh="运输车", oneShot=True, holdLast=True)}
+            print(key, PRINT_NAME, "block y0", y0, "size", bw * COLS, "x", bh * ((len(frs) + COLS - 1) // COLS))
 
     im = Image.fromarray(atlas, "RGBA")
     wp = OUT_BUILD / "unfold_game_atlas.webp"
@@ -121,11 +142,13 @@ def main():
         tc = {"factions": {"blue": {"base": "#2f8fd8", "light": "#4aa8ec", "dark": "#20639e"},
                            "red": {"base": "#d84a3a", "light": "#f0705e", "dark": "#9c2f24"}}}
     meta = {
-        "version": "3.2.0", "generator": "concept_ai_v3/units/stack/render_unfold_game_frames.py",
-        "kind": "fold-unfold", "teamColor": tc,
+        "version": "3.9.0", "generator": "concept_ai_v3/units/stack/render_unfold_game_frames.py",
+        "kind": "fold-unfold+print", "teamColor": tc,
         "atlas": {"image": "unfold_game_atlas.webp", "width": W, "height": H, "cols": COLS,
-                  "frames": N * len(TARGETS), "sequences": len(TARGETS), "fps": FPS},
+                  "frames": N * len(TARGETS) + nP, "sequences": len(seq_meta), "fps": FPS},
         "phase_zh": ["折叠体静置", "底座铺开成基座", "墙体 / 塔架自地底升起", "屋顶(线圈) / 细部展开", "建成"],
+        "print": {"seq": PRINT_SEQ, "name": PRINT_NAME, "target": "transport", "targetZh": "运输车",
+                  "frames": nP, "fps": pfps, "anchor": [pax, pay], "phase_zh": ["待机", "归零校准", "逐层打印", "固化扫描", "成品定格"]},
         "sequences": seq_meta,
     }
     (OUT_BUILD / "unfold_game_anim_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")

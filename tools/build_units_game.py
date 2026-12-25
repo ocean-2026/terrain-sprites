@@ -735,6 +735,10 @@ def main():
     from units_v38_patch import apply_v38
     s = apply_v38(s)
 
+    # ---------- 22) v3.9：集装箱=单位 / 去格子选中 / 打印厂逐层打印运输车 ----------
+    from units_v39_patch import apply_v39
+    s = apply_v39(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

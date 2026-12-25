@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Playwright 自检 + 截图：TACTICAL GRID // UNITS v3.6。
+"""Playwright 自检 + 截图：TACTICAL GRID // UNITS v3.9。
 
 覆盖（2026-12-24 新要求）：
   1) 战争迷雾：未探索（全黑）/ 已探索（压暗记忆）/ 可见 三态；地形/物件/建筑/动画/降落伞着色器 aShade；
@@ -12,6 +12,8 @@
   5) v3.7：三座全新能源建筑（核聚变发电站 4×4 HP2200 / 约束环装置 2×2 HP900 / 反物质发电站 4×4 HP2600）
      从 BUILD 面板出现 → 落位 → HP/血条上限 → 视野扩大（战争迷雾）→ 截图
   6) v3.8：三只能源「折叠集装箱」（fusion/ring/antimatter_container）→ 落位仍为集装箱不自动展开 → 选中按 D → 展开成对应建筑（HP 1000/500/1100 → 2200/900/2600）
+  7) v3.9：去掉「选中格子」（hoverBox 恒隐藏）/ 集装箱归「载具·单位」页签（建筑栏只 5 座建筑；统计 BUILDINGS 不含单位、新增 UNITS 行）
+     / 3D 打印厂选中后按 T（或浮动按钮）→ 逐层打印运输车（print 帧序列）→ 完成在旁边空地生成 transport 单位（1×1，HP320）
 产物：shots/units_game_*.png
 """
 import os
@@ -97,14 +99,23 @@ def main():
         # ---------- 0) 初始状态：2 出生点空投，开局无 3D 打印厂 ----------
         info = pg.evaluate("""() => ({
             units: window.__UNITS.types, buildButtons: [...document.querySelectorAll('#build-grid .build-item')].map(e => e.dataset.type),
+            vehicleButtons: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => e.dataset.type),
+            nBuild: document.getElementById('ra-n-build').textContent, nVeh: document.getElementById('ra-n-vehicle').textContent,
+            unitsRow: (document.getElementById('ro-units') || {}).textContent, bldRow: (document.getElementById('ro-buildings') || {}).textContent,
+            unitTypes: window.__UNITS.unitTypes, printSeq: window.__UNITS.printSeq(),
             spawns: (window.__TACTICAL.MAP.spawns || []).length, players: window.__MAPGEN.players, seed: window.__MAPGEN.seed,
             b: window.__UNITS.buildings(), fog: """ + FOG_JS + """,
             air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
-        print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
-        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["buildButtons"]
+        print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "vehicleButtons", "nBuild", "nVeh", "unitsRow", "bldRow", "unitTypes", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
+        # v3.9：建筑页签只 5 座建筑；集装箱（折叠箱）= 单位，在「载具」页签
+        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant"], info["buildButtons"]
+        assert info["vehicleButtons"] == ["yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["vehicleButtons"]
+        assert info["nBuild"] == "5" and info["nVeh"] == "5", (info["nBuild"], info["nVeh"])
+        assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
+        assert "transport" in info["unitTypes"] and "yard_container" in info["unitTypes"] and "printer_factory" not in info["unitTypes"], info["unitTypes"]
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.8"), info["ver"]
+        assert info["ver"].startswith("3.9"), info["ver"]
         assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
         assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
@@ -123,6 +134,10 @@ def main():
         print("landed:", json.dumps(st, ensure_ascii=False))
         assert len(st["b"]) == 2 and all(x["type"] == "yard_container" and not x["unfolding"] for x in st["b"]), st["b"]
         assert st["fog"][0] > 45000 and st["fog"][1] == 0 and 60 < st["fog"][2] < 500, st["fog"]   # 未探索 / 已探索(0) / 可见
+        # v3.9：集装箱视为单位 → 开局 0 座建筑 / 2 只箱
+        stats0 = pg.evaluate("({b: document.getElementById('ro-buildings').textContent, u: document.getElementById('ro-units').textContent, un: window.__UNITS.units().length})")
+        print("landed stats:", stats0)
+        assert stats0["b"].startswith("0 · 0 CELLS") and "2 箱" in stats0["u"] and "0 车" in stats0["u"] and stats0["un"] == 2, stats0
         pg.screenshot(path=str(SHOTS / "units_game_02_landed_fog.png"))
         pg.screenshot(path=str(SHOTS / "units_game_04_minimap_fog.png"), clip={"x": 1222, "y": 44, "width": 204, "height": 170})
 
@@ -134,7 +149,7 @@ def main():
         time.sleep(0.4)
         sel = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, btn: document.getElementById('unfold-btn').style.display, status: document.getElementById('ro-status').textContent})")
         print("selected:", sel)
-        assert sel["sel"] == blue["uid"] and sel["btn"] == "block" and "D 展开" in sel["status"], sel
+        assert sel["sel"] == blue["uid"] and sel["btn"] == "block" and "D 展开" in sel["status"] and sel["status"].startswith("UNIT · 集装箱"), sel
         pg.screenshot(path=str(SHOTS / "units_game_03_selected_container.png"))
         zoom_crop(SHOTS / "units_game_02_landed_fog.png", bar_box_container, str(SHOTS / "units_game_05_hpbar_container_zoom.png"))
 
@@ -345,8 +360,9 @@ def main():
               ("antimatter_container", "antimatter_plant", 1100, 2600, 4, "反物质")]
         base = pg.evaluate("window.__UNITS.buildings().find(x => x.accent === 'blue')")
         bc, br = base["col"] + 2, base["row"] + 2
+        pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)      # v3.9：集装箱在「载具」页签
         for (ct, bt, chp, bhp, cells, zh) in CV:
-            pg.click('#build-grid .build-item[data-type="%s"]' % ct); time.sleep(0.35)
+            pg.click('#vehicle-grid .build-item[data-type="%s"]' % ct); time.sleep(0.35)
             bm = pg.evaluate("({st: document.getElementById('ro-status').textContent, desc: window.__RA.desc()})")
             assert "BLUEPRINT" in bm["st"] and zh in (bm["st"] + json.dumps(bm["desc"], ensure_ascii=False)), (ct, bm)
             spot = pick_spot(pg, ct, bc, br)
@@ -384,6 +400,112 @@ def main():
             assert fin and fin[0][0] == bhp and fin[0][1] == bhp and fin[0][2] == 1, (ct, fin)
             bc, br = spot[0] + cells, spot[1] + cells
         pg.screenshot(path=str(SHOTS / "units_game_24_energy_all_built.png"))
+
+        # ---------- 11) v3.9：无格子高亮 / 打印厂逐层打印运输车 ----------
+        # 11a) 「选中格子」已去掉：鼠标划过地面 / 点击空地，hoverBox 恒隐藏
+        pg.evaluate("window.__TACTICAL.cancelBuildMode && window.__TACTICAL.cancelBuildMode()")
+        pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.25)
+        sp0 = pick_spot(pg, "transport", base["col"] + 6, base["row"] + 8) or [base["col"] + 6, base["row"] + 8]
+        hx = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [sp0[0], sp0[1]])
+        pg.mouse.move(hx["x"], hx["y"]); time.sleep(0.25)
+        pg.mouse.click(hx["x"], hx["y"]); time.sleep(0.3)
+        hb = pg.evaluate("({vis: window.__TACTICAL.hoverBox ? window.__TACTICAL.hoverBox.visible : null, sel: window.__BUILDINGS.selectedUid, phase: window.__TACTICAL.phase ? window.__TACTICAL.phase() : null})")
+        print("hoverBox after hover/click on ground:", hb)
+        assert hb["vis"] is False, hb
+
+        # 11b) 放置 3D 打印厂（建筑栏）→ 选中 → 状态提示 T / 打印按钮出现
+        pg.click('#build-grid .build-item[data-type="printer_factory"]'); time.sleep(0.3)
+        # 选一个落在视口中部（便于截图/看打印动画）且尽量靠近基地的合法位置
+        spotp = pg.evaluate("""([bc, br]) => { const T = window.__TACTICAL; let best = null, bd = 1e9;
+            for (let r = Math.max(0, br - 9); r < Math.min(192, br + 10); r++) for (let c = Math.max(0, bc - 9); c < Math.min(256, bc + 10); c++) {
+                if (!T.canPlaceAt('printer_factory', c, r).ok) continue;
+                const s = window.__BUILDINGS.tileToScreen(c + 1, r + 1);
+                if (s.x < 430 || s.x > 960 || s.y < 250 || s.y > 560) continue;
+                const d = (c - bc) * (c - bc) + (r - br) * (r - br);
+                if (d < bd) { bd = d; best = [c, r]; }
+            } return best; }""", [base["col"], base["row"]]) or pick_spot(pg, "printer_factory", base["col"] + 4, base["row"] + 2)
+        assert spotp, "no spot for printer"
+        print("printer spot (v3.9):", spotp)
+        sxy = pg.evaluate("([c, r]) => window.__BUILDINGS.tileToScreen(c, r)", [spotp[0], spotp[1]])
+        pg.mouse.click(sxy["x"], sxy["y"]); time.sleep(0.6)
+        pg.evaluate("window.__TACTICAL.cancelBuildMode && window.__TACTICAL.cancelBuildMode()"); time.sleep(0.25)
+        pf = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'printer_factory' && !x.air && !x.unfolding)")
+        if not pf:
+            pg.evaluate("([c, r]) => window.__TACTICAL.placeBuilding('printer_factory', c, r, 'intact', 'blue')", [spotp[0], spotp[1]]); time.sleep(0.4)
+            pf = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'printer_factory')")
+        assert pf and pf[-1]["hp"] == 1200, pf
+        pf = pf[-1]
+        cc = point_on_building(pg, pf["uid"]); assert cc, "printer not clickable"
+        pg.mouse.click(cc[0], cc[1]); time.sleep(0.4)
+        selp = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, status: document.getElementById('ro-status').textContent, pbtn: document.getElementById('print-btn').style.display, pbtnTxt: document.getElementById('print-btn').textContent})")
+        print("printer selected:", selp)
+        assert selp["sel"] == pf["uid"] and selp["status"].startswith("BUILDING · ") and "T 打印运输车" in selp["status"] and selp["pbtn"] == "block", selp
+        pg.screenshot(path=str(SHOTS / "units_game_25_printer_selected.png"))
+
+        # 11c) 按 T → 逐层打印动画（ANIM 层 seq = 'print'）→ 定帧截图 → 放开时钟自然播完 → 生成运输车
+        #      用游戏自带时钟冻结（__UNITS.hold）定帧：软件渲染下 evaluate 往返有秒级抖动，不能靠 sleep 卡帧
+        nt0 = len([u for u in pg.evaluate("window.__UNITS.units()") if u["type"] == "transport"])
+        th = pg.evaluate("window.__UNITS.hold(window.__UNITS.holdClock())")      # 冻结当前时刻
+        pg.keyboard.press("t"); time.sleep(0.3)
+        pr0 = pg.evaluate("({printing: window.__UNITS.printing(), pbtn: document.getElementById('print-btn').textContent, st: document.getElementById('ro-status').textContent})")
+        print("print started:", json.dumps(pr0, ensure_ascii=False))
+        assert len(pr0["printing"]) == 1 and "PRINTING" in pr0["st"] and "打印中" in pr0["pbtn"], pr0
+        # 冻结在 打印开始 + 0.55s（≈第 9 帧）：车体刚起步，打印头/扫描高亮在动
+        pg.evaluate("(t) => window.__UNITS.hold(t)", th + 0.55); time.sleep(0.5)
+        early = pg.evaluate("(() => { const s = window.__ANIM.snapshot().filter(x => x.type === 'printer_factory'); return s.map(x => ({seq: x.seq, frame: x.frame})); })()")
+        print("print early:", early)
+        assert early and early[-1]["seq"] == "print" and 4 <= early[-1]["frame"] <= 14, early
+        pg.screenshot(path=str(SHOTS / "units_game_26_printing_early.png"))
+        # 打印中再按 T 不重复触发
+        pg.keyboard.press("t"); time.sleep(0.2)
+        assert len(pg.evaluate("window.__UNITS.printing()")) == 1, "double print started"
+        # 冻结在 打印开始 + 2.5s（≈第 44 帧，过半）：车体已成型大半、仍在逐层打印
+        pg.evaluate("(t) => window.__UNITS.hold(t)", th + 2.5); time.sleep(0.5)
+        anim_mid = pg.evaluate("(() => { const s = window.__ANIM.snapshot().filter(x => x.type === 'printer_factory'); return s.map(x => ({seq: x.seq, frame: x.frame})); })()")
+        prmid = pg.evaluate("window.__UNITS.printing()")
+        print("print mid: anim", anim_mid, "printing", prmid)
+        assert anim_mid and anim_mid[-1]["seq"] == "print" and 30 <= anim_mid[-1]["frame"] <= 60 and len(prmid) == 1 and prmid[0]["left"] > 1.5, (anim_mid, prmid)
+        pg.screenshot(path=str(SHOTS / "units_game_27_printing_mid.png"))
+        # 打印厂局部放大（打印中：压暗扫描网格 + 打印头/横梁 + 逐层成型的运输车）
+        pbox = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 120, s.cy - s.h * 0.62, 240, 190]; }""", pf["uid"])
+        zoom_crop(SHOTS / "units_game_27_printing_mid.png", pbox, str(SHOTS / "units_game_28_printing_zoom.png"), 3)
+        zoom_crop(SHOTS / "units_game_26_printing_early.png", pbox, str(SHOTS / "units_game_26b_printing_early_zoom.png"), 3)
+        # 放开时钟 → 自然播完 → 运输车出现在打印厂正面空地
+        pg.evaluate("window.__UNITS.hold(null)")
+        wait_until(pg, "window.__UNITS.units().filter(u => u.type === 'transport').length === %d" % (nt0 + 1), 15, 0.2)
+        time.sleep(0.5)
+        tr = pg.evaluate("(() => { const t = window.__UNITS.buildings().filter(x => x.type === 'transport'); return {n: t.length, t: t[t.length - 1], status: document.getElementById('ro-status').textContent, printing: window.__UNITS.printing().length, anim: window.__ANIM.snapshot().filter(x => x.type === 'printer_factory').map(x => ({seq: x.seq, frame: x.frame}))}; })()")
+        print("truck built:", json.dumps(tr, ensure_ascii=False))
+        tk = tr["t"]
+        assert tk["hp"] == 320 and tk["maxHp"] == 320 and tk["unit"] is True and tr["printing"] == 0 and "PRINT COMPLETE" in tr["status"] and "运输车下线" in tr["status"], tr
+        assert tr["anim"] and tr["anim"][-1]["seq"] is None, tr["anim"]                       # 打完回静态精灵
+        assert abs(tk["col"] - pf["col"]) <= 4 and abs(tk["row"] - pf["row"]) <= 4, (tk, pf)   # 停在打印厂旁
+        assert (tk["col"] >= pf["col"] + 2) or (tk["row"] >= pf["row"] + 2), (tk, pf)          # v3.9：优先停在正面（不被 2×2 画幅遮住）
+        stats1 = pg.evaluate("({b: document.getElementById('ro-buildings').textContent, u: document.getElementById('ro-units').textContent})")
+        print("stats after print:", stats1)
+        assert ("1 车" in stats1["u"]) and stats1["b"].split(" · ")[0].isdigit(), stats1     # 运输车计入 UNITS，不计入 BUILDINGS
+        # 选中运输车（真实点击）→ UNIT · 车辆
+        tcc = point_on_building(pg, tk["uid"]); assert tcc, "transport not clickable"
+        pg.mouse.click(tcc[0], tcc[1]); time.sleep(0.35)
+        sel_t = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, status: document.getElementById('ro-status').textContent})")
+        print("transport selected:", sel_t)
+        assert sel_t["sel"] == tk["uid"] and sel_t["status"].startswith("UNIT · 车辆"), sel_t
+        pg.screenshot(path=str(SHOTS / "units_game_29_transport_built.png"))
+        # 打印厂 + 运输车同框特写（×2）
+        tbox = pg.evaluate("""([uid, tuid]) => { const A = window.__TACTICAL.buildings.find(q => q.uid === uid), B = window.__TACTICAL.buildings.find(q => q.uid === tuid);
+            const sa = window.__BUILDINGS.screenOf(A), sb = window.__BUILDINGS.screenOf(B);
+            const x0 = Math.min(sa.cx - sa.w * 0.5, sb.cx - sb.w * 0.5), y0 = Math.min(sa.cy - sa.h * 0.6, sb.cy - sb.h * 0.6);
+            const x1 = Math.max(sa.cx + sa.w * 0.5, sb.cx + sb.w * 0.5), y1 = Math.max(sa.cy + sa.h * 0.3, sb.cy + sb.h * 0.3);
+            return [x0, y0, x1 - x0, y1 - y0]; }""", [pf["uid"], tk["uid"]])
+        zoom_crop(SHOTS / "units_game_29_transport_built.png", tbox, str(SHOTS / "units_game_30_printer_truck_zoom.png"), 2)
+        # 11d) 再打一辆（第二次）：验证可重复制造 + 占位不重叠
+        pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)                                          # 重新选中打印厂
+        pg.click("#print-btn"); time.sleep(0.3)                                                # 点浮动按钮（真实 UI 路径）
+        assert len(pg.evaluate("window.__UNITS.printing()")) == 1, "button print not started"
+        wait_until(pg, "window.__UNITS.units().filter(u => u.type === 'transport').length === %d" % (nt0 + 2), 12, 0.2)
+        tr2 = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'transport').map(x => [x.col, x.row, x.hp])")
+        print("two trucks:", tr2)
+        assert len(tr2) == 2 and tr2[0][:2] != tr2[1][:2], tr2
 
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:6]))

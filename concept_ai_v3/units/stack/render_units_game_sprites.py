@@ -49,7 +49,7 @@ ASSETS = [
          name="Construction Yard", nameZh="盟军建造场", short="建造场", category="command", kindTag="std",
          tags=["command", "ally", "4x4", "yard-v2"],
          desc="RA2 盟军建造场（基地）：大跨度圆拱机库 + 卷帘大门 + 翼徽 + 回旋吊机塔 / 格构吊臂 + 方形混凝土基座，占地 4×4 格；"
-              "折叠态 = 各层部件收缩成的紧凑折叠体（30×54×33 vox，比运输车还小）。"),
+              "折叠态 = 各层部件收缩成的紧凑折叠体（30×54×20 vox，比运输车还小）。"),
     dict(type="printer_factory", kind="fold", target="printer", cells=2, sprite_t=39.0,
          name="3D Laser Printing Factory", nameZh="3D激光打印工厂", short="打印工厂", category="production", kindTag="std",
          tags=["production", "printer", "2x2", "rig-v3"],
@@ -72,36 +72,41 @@ ASSETS = [
          name="Antimatter Power Plant", nameZh="反物质发电站", short="反物质站", category="power", kindTag="std",
          tags=["power", "antimatter", "4x4", "rig-v3.7"],
          desc="反物质发电站（4×4）：六边形钨黑屏蔽墙（压顶石 + 扶壁 + 冷紫腰线）围合大厅，中央下沉彭宁阱（同心电极环 ×3 + 悬浮的品红反物质芯，极小克制），墙顶 6 组六边形超导线圈环 + 环向冷却主管，四角放电针角塔，厅内 6 根电容柱；裙边 / 墙腰 / 角塔 / 电容蓝带为阵营色位。"),
+    # ---- v3.9：运输车（单位，由 3D 打印厂逐层打印下线；1×1 占地 · 专用画幅 = 体素紧包围盒）----
+    dict(type="transport", kind="unit", rig="vehicle_unit_rig", cells=1, unitS=1.55, unitPad=8, kindTag="unit",
+         name="Transport Truck", nameZh="运输车", short="运输车", category="vehicle",
+         tags=["vehicle", "unit", "truck", "printer-made", "1x1"],
+         desc="运输车（六轮重型卡车，由 3D 激光打印厂逐层打印下线）：1×1 占位、可点选，蓝色装甲驾驶室 + 载货平板 + 青色灯带。"),
     dict(type="yard_container", kind="fold", target="yard", cells=4, foldOf="construction_yard",
          name="Yard Fold-Out Bundle", nameZh="建造场·折叠集装箱", short="建造场箱", category="command", kindTag="container",
          tags=["container", "fold-out", "4x4", "unfold"],
-         desc="「集装箱」只是叫法：实为整座盟军建造场各层部件折叠收缩后的紧凑体（30×54×33 vox）。放置后自动展开："
+         desc="「集装箱」只是叫法：实为整座盟军建造场各层部件折叠收缩后的紧凑体（30×54×20 vox）。放置后自动展开："
               "底座铺开溶解为混凝土基座 → 墙体 / 塔架自地底升起 → 屋顶 / 吊臂 / 细部充气展开。"),
     dict(type="printer_container", kind="fold", target="printer", cells=2, foldOf="printer_factory",
          name="Printer Fold-Out Bundle", nameZh="打印厂·折叠集装箱", short="打印厂箱", category="production", kindTag="container",
          tags=["container", "fold-out", "2x2", "unfold"],
-         desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×33 vox，比运输车还小）。放置后自动展开："
+         desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×20 vox，比运输车还小）。放置后自动展开："
               "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
-    # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 30~33 vox）----
+    # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 18~21 vox）----
     dict(type="fusion_container", kind="fold", target="fusion", cells=4, foldOf="fusion_plant",
          name="Fusion Plant Fold-Out Bundle", nameZh="核聚变站·折叠集装箱", short="聚变站箱", category="power", kindTag="container",
          tags=["container", "fold-out", "4x4", "unfold"],
-         desc="核聚变发电站·折叠集装箱：各层部件（基座 / 真空室 / 冷却塔 / 恒温柱 / 线圈 / 变压器）折叠收缩后的紧凑体（底 30×54 · 高 33 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 真空室 / 冷却塔 / 恒温柱自地底升起 → 8 组线圈绕铰链翻到位 → 细部铺开。"),
+         desc="核聚变发电站·折叠集装箱：各层部件（基座 / 真空室 / 冷却塔 / 恒温柱 / 线圈 / 变压器）折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 真空室 / 冷却塔 / 恒温柱自地底升起 → 8 组线圈绕铰链翻到位 → 细部铺开。"),
     dict(type="ring_container", kind="fold", target="ring", cells=2, foldOf="confinement_ring",
          name="Confinement Ring Fold-Out Bundle", nameZh="约束环·折叠集装箱", short="约束环箱", category="power", kindTag="container",
          tags=["container", "fold-out", "2x2", "unfold"],
-         desc="约束环装置·折叠集装箱：基座 / 四柱 / 磁通芯 / 约束环 / 杜瓦罐折叠收缩后的紧凑体（底 30×54 · 高 30 vox）。放置后选中按 D 展开：四柱与磁通芯自地底升起 → 约束环绕铰链翻到位 → 细部铺开。"),
+         desc="约束环装置·折叠集装箱：基座 / 四柱 / 磁通芯 / 约束环 / 杜瓦罐折叠收缩后的紧凑体（底 30×54 · 高 18 vox）。放置后选中按 D 展开：四柱与磁通芯自地底升起 → 约束环绕铰链翻到位 → 细部铺开。"),
     dict(type="antimatter_container", kind="fold", target="antimatter", cells=4, foldOf="antimatter_plant",
          name="Antimatter Plant Fold-Out Bundle", nameZh="反物质站·折叠集装箱", short="反物质箱", category="power", kindTag="container",
          tags=["container", "fold-out", "4x4", "unfold"],
-         desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 33 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
+         desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
 ]
 
 # 旧 meta（v3.1）里 construction_yard / printer_factory 的 theory 文本可复用；新条目手写
 THEORY = {
     "construction_yard": {
         "zh": "盟军建造场",
-        "basis": "大跨度圆拱机库（拱形受力屋面 + 卷帘大门 + 翼徽）+ 回旋吊机塔 / 格构吊臂 + 方形混凝土基座；折叠时各层（基座 / 车库体 / 拱顶 / 塔架 / 吊臂 / 细部）逐层压缩叠放成 30×54×33 vox 的紧凑折叠体，展开即折叠逆过程。",
+        "basis": "大跨度圆拱机库（拱形受力屋面 + 卷帘大门 + 翼徽）+ 回旋吊机塔 / 格构吊臂 + 方形混凝土基座；折叠时各层（基座 / 车库体 / 拱顶 / 塔架 / 吊臂 / 细部）逐层压缩叠放成 30×54×20 vox 的紧凑折叠体，展开即折叠逆过程。",
     },
     "printer_factory": {
         "zh": "3D 激光打印厂",
@@ -125,23 +130,23 @@ THEORY = {
     },
     "fusion_container": {
         "zh": "聚变站 · 折叠集装箱",
-        "basis": "并非箱体：是核聚变发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 33 vox）。展开 = 折叠逆过程（纯部件运动）。",
+        "basis": "并非箱体：是核聚变发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 20 vox）。展开 = 折叠逆过程（纯部件运动）。",
     },
     "ring_container": {
         "zh": "约束环 · 折叠集装箱",
-        "basis": "并非箱体：是约束环装置 5 层部件折叠收缩后的紧凑体（底 30×54 · 高 30 vox）。展开 = 折叠逆过程（纯部件运动）。",
+        "basis": "并非箱体：是约束环装置 5 层部件折叠收缩后的紧凑体（底 30×54 · 高 18 vox）。展开 = 折叠逆过程（纯部件运动）。",
     },
     "antimatter_container": {
         "zh": "反物质站 · 折叠集装箱",
-        "basis": "并非箱体：是反物质发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 33 vox）。展开 = 折叠逆过程（纯部件运动）。",
+        "basis": "并非箱体：是反物质发电站 6 层部件折叠收缩后的紧凑体（底 30×54 · 高 20 vox）。展开 = 折叠逆过程（纯部件运动）。",
     },
     "yard_container": {
         "zh": "建造场 · 折叠集装箱",
-        "basis": "并非箱体：是建造场各层部件折叠收缩后的紧凑体（基座垫底、车库体 / 拱顶 / 塔架 / 吊臂 / 细部逐层叠放，总高 33 vox）。放置后自动展开 → 盟军建造场。",
+        "basis": "并非箱体：是建造场各层部件折叠收缩后的紧凑体（基座垫底、车库体 / 拱顶 / 塔架 / 吊臂 / 细部逐层叠放，总高 20 vox）。放置后自动展开 → 盟军建造场。",
     },
     "printer_container": {
         "zh": "打印厂 · 折叠集装箱",
-        "basis": "并非箱体：是打印厂各层部件折叠收缩后的紧凑体（底板垫底、框架 / 玻璃 / 龙门 / 横梁 / 内构逐层叠放，总高 33 vox）。放置后自动展开 → 3D 打印厂。",
+        "basis": "并非箱体：是打印厂各层部件折叠收缩后的紧凑体（底板垫底、框架 / 玻璃 / 龙门 / 横梁 / 内构逐层叠放，总高 20 vox）。放置后自动展开 → 3D 打印厂。",
     },
 }
 
@@ -199,6 +204,28 @@ def render_rig(rig_name, variant, S, cells, fit):
     # 把 center 置零 → 渲染与 fit 同处画布坐标系；归零后末帧折叠画面与静态精灵逐像素一致（render_unfold_game_frames 的断言）。
     ld["center"] = np.zeros(3, dtype=np.float64)
     buf, _ = UR.render_scene([{"loaded": ld, "pos": (0.0, 0.0, 0.0)}], YAW, PITCH, S, pad=0, fit=fit, outline=True)
+    return buf
+
+
+def unit_layout(rig_name, S, pad):
+    """单位精灵取景窗：紧包围盒 + pad（画布坐标 = rig 画布坐标；原点在 rig 中心的地面投影）。"""
+    ld = UR.load_rig(RIGS / rig_name / "rig.json")
+    cx, cy = float(ld["center"][0]), float(ld["center"][1])      # 占地中心（画布坐标）
+    ld["center"] = np.zeros(3, dtype=np.float64)
+    mnx, mxx, mny, mxy = UR.camera_extent([{"loaded": ld}], YAW, PITCH)
+    w_ = int(math.ceil((mxx - mnx) * S)) + 2 * pad
+    h_ = int(math.ceil((mxy - mny) * S)) + 2 * pad
+    fit = (mnx, mxx, mny, mxy)          # render_scene 在 fit 两侧各加 pad
+    # 锚点 = 占地中心 (cx,cy,0) 的投影（yaw45/pitch30）
+    ax = pad + S * ((cx - cy) / math.sqrt(2.0) - mnx)
+    ay = pad + S * ((cx + cy) / math.sqrt(2.0) * 0.5 - mny)
+    return fit, w_, h_, ax, ay
+
+
+def render_unit(rig_name, variant, S, pad, fit):
+    ld = recolor_rig(UR.load_rig(RIGS / rig_name / "rig.json"), TEAM[variant])
+    ld["center"] = np.zeros(3, dtype=np.float64)
+    buf, _ = UR.render_scene([{"loaded": ld, "pos": (0.0, 0.0, 0.0)}], YAW, PITCH, S, pad=pad, fit=fit, outline=True)
     return buf
 
 
@@ -302,6 +329,9 @@ def main():
         cell = a["cells"]
         if a["kind"] == "fold":
             fit, S, w, h, ax, ay = FU.game_fit(a["target"])
+        elif a["kind"] == "unit":
+            S = float(a.get("unitS", 2.78))
+            fit, w, h, ax, ay = unit_layout(a["rig"], S, int(a.get("unitPad", 10)))
         else:
             S = 2.78 if cell == 4 else S2
             fit, w, h, ax, ay = rig_layout(a["rig"], S, cell)
@@ -311,6 +341,8 @@ def main():
         for v in VARIANTS:
             if a["kind"] == "fold":
                 buf, _ = render_fold(a["target"], v, a.get("sprite_t", 0.0))
+            elif a["kind"] == "unit":
+                buf = render_unit(a["rig"], v, S, int(a.get("unitPad", 10)), fit)
             else:
                 buf = render_rig(a["rig"], v, S, cell, fit)
             assert buf.shape[:2] == (h, w), (a["type"], v, buf.shape, (h, w))
