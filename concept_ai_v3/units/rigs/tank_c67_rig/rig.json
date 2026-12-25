@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 240,
+    "l": 100,
+    "h": 78
+  },
+  "center": [
+    119.5,
+    49.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "hull",
+      "w": 175,
+      "l": 100,
+      "h": 58,
+      "offset": [
+        1.0,
+        0.0,
+        4.0
+      ],
+      "pivot": [
+        90.0,
+        49.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "hull_slices.png",
+      "voxels": 611950,
+      "normals": "hull_normals.png",
+      "emissive": "hull_emissive.png",
+      "materials": "hull_materials.png"
+    },
+    {
+      "name": "track_l",
+      "w": 158,
+      "l": 23,
+      "h": 22,
+      "offset": [
+        7.0,
+        11.0,
+        0.0
+      ],
+      "pivot": [
+        85.0,
+        22.0,
+        10.5
+      ],
+      "axis": null,
+      "slices": "track_l_slices.png",
+      "voxels": 48070,
+      "normals": "track_l_normals.png",
+      "materials": "track_l_materials.png"
+    },
+    {
+      "name": "track_r",
+      "w": 158,
+      "l": 23,
+      "h": 22,
+      "offset": [
+        7.0,
+        66.0,
+        0.0
+      ],
+      "pivot": [
+        85.0,
+        77.0,
+        10.5
+      ],
+      "axis": null,
+      "slices": "track_r_slices.png",
+      "voxels": 48070,
+      "normals": "track_r_normals.png",
+      "materials": "track_r_materials.png"
+    },
+    {
+      "name": "sprocket_front_l",
+      "w": 13,
+      "l": 8,
+      "h": 12,
+      "offset": [
+        148.0,
+        11.0,
+        5.0
+      ],
+      "pivot": [
+        154.0,
+        14.5,
+        10.5
+      ],
+      "axis": "y",
+      "slices": "sprocket_front_l_slices.png",
+      "voxels": 800,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_front_l_normals.png",
+      "emissive": "sprocket_front_l_emissive.png",
+      "materials": "sprocket_front_l_materials.png"
+    },
+    {
+      "name": "sprocket_rear_l",
+      "w": 13,
+      "l": 8,
+      "h": 12,
+      "offset": [
+        10.0,
+        11.0,
+        5.0
+      ],
+      "pivot": [
+        16.0,
+        14.5,
+        10.5
+      ],
+      "axis": "y",
+      "slices": "sprocket_rear_l_slices.png",
+      "voxels": 800,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_rear_l_normals.png",
+      "emissive": "sprocket_rear_l_emissive.png",
+      "materials": "sprocket_rear_l_materials.png"
+    },
+    {
+      "name": "sprocket_front_r",
+      "w": 13,
+      "l": 8,
+      "h": 12,
+      "offset": [
+        148.0,
+        81.0,
+        5.0
+      ],
+      "pivot": [
+        154.0,
+        84.5,
+        10.5
+      ],
+      "axis": "y",
+      "slices": "sprocket_front_r_slices.png",
+      "voxels": 800,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_front_r_normals.png",
+      "emissive": "sprocket_front_r_emissive.png",
+      "materials": "sprocket_front_r_materials.png"
+    },
+    {
+      "name": "sprocket_rear_r",
+      "w": 13,
+      "l": 8,
+      "h": 12,
+      "offset": [
+        10.0,
+        81.0,
+        5.0
+      ],
+      "pivot": [
+        16.0,
+        84.5,
+        10.5
+      ],
+      "axis": "y",
+      "slices": "sprocket_rear_r_slices.png",
+      "voxels": 800,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "sprocket_rear_r_normals.png",
+      "emissive": "sprocket_rear_r_emissive.png",
+      "materials": "sprocket_rear_r_materials.png"
+    },
+    {
+      "name": "gun",
+      "w": 90,
+      "l": 19,
+      "h": 10,
+      "offset": [
+        146.0,
+        40.0,
+        29.0
+      ],
+      "pivot": [
+        151.0,
+        49.5,
+        34.0
+      ],
+      "axis": "y",
+      "slices": "gun_slices.png",
+      "voxels": 6194,
+      "limits": [
+        -6.0,
+        12.0
+      ],
+      "normals": "gun_normals.png",
+      "emissive": "gun_emissive.png",
+      "materials": "gun_materials.png"
+    },
+    {
+      "name": "pod",
+      "w": 31,
+      "l": 32,
+      "h": 18,
+      "offset": [
+        101.0,
+        34.0,
+        46.0
+      ],
+      "pivot": [
+        116.0,
+        49.5,
+        46.0
+      ],
+      "axis": "z",
+      "slices": "pod_slices.png",
+      "voxels": 6111,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "pod_normals.png",
+      "emissive": "pod_emissive.png",
+      "materials": "pod_materials.png"
+    },
+    {
+      "name": "ring",
+      "w": 6,
+      "l": 54,
+      "h": 53,
+      "offset": [
+        1.0,
+        23.0,
+        4.0
+      ],
+      "pivot": [
+        3.5,
+        49.5,
+        30.0
+      ],
+      "axis": "x",
+      "slices": "ring_slices.png",
+      "voxels": 9826,
+      "limits": [
+        -360.0,
+        360.0
+      ],
+      "normals": "ring_normals.png",
+      "emissive": "ring_emissive.png",
+      "materials": "ring_materials.png"
+    },
+    {
+      "name": "buffer_t",
+      "w": 3,
+      "l": 42,
+      "h": 11,
+      "offset": [
+        0.0,
+        29.0,
+        50.0
+      ],
+      "pivot": [
+        1.0,
+        49.5,
+        30.0
+      ],
+      "axis": null,
+      "slices": "buffer_t_slices.png",
+      "voxels": 480,
+      "normals": "buffer_t_normals.png",
+      "materials": "buffer_t_materials.png"
+    },
+    {
+      "name": "buffer_b",
+      "w": 3,
+      "l": 42,
+      "h": 11,
+      "offset": [
+        0.0,
+        29.0,
+        0.0
+      ],
+      "pivot": [
+        1.0,
+        49.5,
+        30.0
+      ],
+      "axis": null,
+      "slices": "buffer_b_slices.png",
+      "voxels": 480,
+      "normals": "buffer_b_normals.png",
+      "materials": "buffer_b_materials.png"
+    },
+    {
+      "name": "buffer_r",
+      "w": 3,
+      "l": 11,
+      "h": 43,
+      "offset": [
+        0.0,
+        69.0,
+        9.0
+      ],
+      "pivot": [
+        1.0,
+        49.5,
+        30.0
+      ],
+      "axis": null,
+      "slices": "buffer_r_slices.png",
+      "voxels": 471,
+      "normals": "buffer_r_normals.png",
+      "materials": "buffer_r_materials.png"
+    },
+    {
+      "name": "buffer_l",
+      "w": 3,
+      "l": 11,
+      "h": 43,
+      "offset": [
+        0.0,
+        20.0,
+        9.0
+      ],
+      "pivot": [
+        1.0,
+        49.5,
+        30.0
+      ],
+      "axis": null,
+      "slices": "buffer_l_slices.png",
+      "voxels": 471,
+      "normals": "buffer_l_normals.png",
+      "materials": "buffer_l_materials.png"
+    },
+    {
+      "name": "anchor_fl",
+      "w": 13,
+      "l": 13,
+      "h": 19,
+      "offset": [
+        148.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        154.0,
+        6.0,
+        18.0
+      ],
+      "axis": "z",
+      "slices": "anchor_fl_slices.png",
+      "voxels": 728,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "anchor_fl_normals.png",
+      "emissive": "anchor_fl_emissive.png",
+      "materials": "anchor_fl_materials.png"
+    },
+    {
+      "name": "anchor_fr",
+      "w": 13,
+      "l": 13,
+      "h": 19,
+      "offset": [
+        148.0,
+        87.0,
+        0.0
+      ],
+      "pivot": [
+        154.0,
+        93.0,
+        18.0
+      ],
+      "axis": "z",
+      "slices": "anchor_fr_slices.png",
+      "voxels": 728,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "anchor_fr_normals.png",
+      "emissive": "anchor_fr_emissive.png",
+      "materials": "anchor_fr_materials.png"
+    },
+    {
+      "name": "anchor_rl",
+      "w": 13,
+      "l": 13,
+      "h": 19,
+      "offset": [
+        12.0,
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        18.0,
+        6.0,
+        18.0
+      ],
+      "axis": "z",
+      "slices": "anchor_rl_slices.png",
+      "voxels": 728,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "anchor_rl_normals.png",
+      "emissive": "anchor_rl_emissive.png",
+      "materials": "anchor_rl_materials.png"
+    },
+    {
+      "name": "anchor_rr",
+      "w": 13,
+      "l": 13,
+      "h": 19,
+      "offset": [
+        12.0,
+        87.0,
+        0.0
+      ],
+      "pivot": [
+        18.0,
+        93.0,
+        18.0
+      ],
+      "axis": "z",
+      "slices": "anchor_rr_slices.png",
+      "voxels": 728,
+      "limits": [
+        -180.0,
+        180.0
+      ],
+      "normals": "anchor_rr_normals.png",
+      "emissive": "anchor_rr_emissive.png",
+      "materials": "anchor_rr_materials.png"
+    }
+  ],
+  "atlas": {
+    "width": 10150,
+    "height": 441,
+    "slices": "atlas_slices.png",
+    "parts": {
+      "hull": {
+        "y": 0,
+        "w": 175,
+        "l": 100,
+        "h": 58
+      },
+      "track_l": {
+        "y": 100,
+        "w": 158,
+        "l": 23,
+        "h": 22
+      },
+      "track_r": {
+        "y": 123,
+        "w": 158,
+        "l": 23,
+        "h": 22
+      },
+      "sprocket_front_l": {
+        "y": 146,
+        "w": 13,
+        "l": 8,
+        "h": 12
+      },
+      "sprocket_rear_l": {
+        "y": 154,
+        "w": 13,
+        "l": 8,
+        "h": 12
+      },
+      "sprocket_front_r": {
+        "y": 162,
+        "w": 13,
+        "l": 8,
+        "h": 12
+      },
+      "sprocket_rear_r": {
+        "y": 170,
+        "w": 13,
+        "l": 8,
+        "h": 12
+      },
+      "gun": {
+        "y": 178,
+        "w": 90,
+        "l": 19,
+        "h": 10
+      },
+      "pod": {
+        "y": 197,
+        "w": 31,
+        "l": 32,
+        "h": 18
+      },
+      "ring": {
+        "y": 229,
+        "w": 6,
+        "l": 54,
+        "h": 53
+      },
+      "buffer_t": {
+        "y": 283,
+        "w": 3,
+        "l": 42,
+        "h": 11
+      },
+      "buffer_b": {
+        "y": 325,
+        "w": 3,
+        "l": 42,
+        "h": 11
+      },
+      "buffer_r": {
+        "y": 367,
+        "w": 3,
+        "l": 11,
+        "h": 43
+      },
+      "buffer_l": {
+        "y": 378,
+        "w": 3,
+        "l": 11,
+        "h": 43
+      },
+      "anchor_fl": {
+        "y": 389,
+        "w": 13,
+        "l": 13,
+        "h": 19
+      },
+      "anchor_fr": {
+        "y": 402,
+        "w": 13,
+        "l": 13,
+        "h": 19
+      },
+      "anchor_rl": {
+        "y": 415,
+        "w": 13,
+        "l": 13,
+        "h": 19
+      },
+      "anchor_rr": {
+        "y": 428,
+        "w": 13,
+        "l": 13,
+        "h": 19
+      }
+    },
+    "normals": "atlas_normals.png",
+    "emissive": "atlas_emissive.png",
+    "materials": "atlas_materials.png"
+  }
+}

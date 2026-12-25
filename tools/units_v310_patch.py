@@ -132,6 +132,7 @@ V39_JS = r"""
   const UNITS = [];
   let UID_SEQ = 0;
   let UNIT_SEL = null;
+  const SEL_SET = new Set();      /* v3.12：多选集合（框选 / Shift 加减选） */
   let _dirty = true;
 
   const isPrinter = (b) => b && b.type === 'printer_factory' && b.airT == null && b.unfoldT == null;
@@ -370,7 +371,149 @@ V39_JS = r"""
     drawUnitIcons();
   }
 
-  /* ---------------- 8) 叠加层：单位血条 / 选中框 / 打印厂进度条 ---------------- */
+  /* =====================================================================
+   * v3.12 血条体系 + 鼠标交互
+   *   - 建筑 / 单位血条默认隐藏：仅「被选中（常显至取消选中）」或「刚受击 / 刚回血（短暂显示）」时出现
+   *   - 受击特效：血条抖动 + 闪白 + 白热残影条收缩 + 削血位置火花/冲击环 + 飘字 -N
+   *   - 回血特效：绿色脉冲描边 + 上升光点 + 飘字 +N
+   *   - 单位血条更细（46×2 px）
+   * ===================================================================== */
+  const HP_SHOW_SEC = 2.4;      /* 受击 / 回血后血条短暂显示时长（s） */
+  const HP_HIT_LIFE = 0.55;     /* 受击动效：残影条 + 抖动 + 闪白 */
+  const HP_HEAL_LIFE = 0.8;     /* 回血动效 */
+  const HP_FLOAT_LIFE = 0.9;    /* 飘字 */
+
+  function watchHp(obj, now) {
+    const hp = (obj.hp == null) ? 0 : obj.hp;
+    if (obj._hpSeen === undefined) { obj._hpSeen = hp; return; }
+    if (hp === obj._hpSeen) return;
+    const prev = obj._hpSeen; obj._hpSeen = hp;
+    const mx = obj.maxHp || Math.max(1, hp, prev);
+    const from = clamp01(prev / mx), to = clamp01(hp / mx);
+    obj._hpShowT = now;
+    if (hp < prev) obj._hpFx = { kind: 'hit', t0: now, from, to, delta: prev - hp };
+    else obj._hpFx = { kind: 'heal', t0: now, from, to, delta: hp - prev };
+  }
+  const barCol = (f) => (f > 0.6 ? '#41e07c' : (f > 0.3 ? '#ffc23c' : '#ff4b3a'));
+
+  /* 一条带受击/回血特效的血条。cx/topY：血条水平中心 & 顶边（局部坐标）；bh 条高 */
+  function drawHpBarFx(ctx, cx, topY, bw, bh, frac, fx, now, numPx) {
+    let x = Math.round(cx - bw / 2), y = Math.round(topY);
+    let hitAge = 1e9, healAge = 1e9;
+    if (fx) { const a = now - fx.t0; if (fx.kind === 'hit') hitAge = a; else healAge = a; }
+    const isHit = hitAge >= 0 && hitAge < HP_HIT_LIFE, isHeal = healAge >= 0 && healAge < HP_HEAL_LIFE;
+    let shake = 0, flash = 0;
+    if (isHit) { const k = clamp01(hitAge / 0.32); shake = Math.sin(hitAge * 68) * 3.2 * (1 - k); flash = Math.max(0, 1 - hitAge / 0.26); }
+    x = Math.round(x + shake);
+    ctx.save();
+    if (isHit) {                                                   /* 受击红光外框（扩散后收缩） */
+      const a = 1 - clamp01(hitAge / 0.42), e = 1 - a;
+      ctx.strokeStyle = `rgba(255,96,70,${(0.90 * a).toFixed(3)})`; ctx.lineWidth = 1.4;
+      ctx.strokeRect(x - 4.5 - 1.6 * e, y - 4.5 - 1.6 * e, bw + 9 + 3.2 * e, bh + 9 + 3.2 * e);
+    }
+    if (isHeal) {
+      const g = clamp01(healAge / HP_HEAL_LIFE), a = 1 - g;
+      ctx.strokeStyle = `rgba(104,244,158,${(0.85 * a).toFixed(3)})`; ctx.lineWidth = 1.3;
+      ctx.strokeRect(x - 3.5 - 3 * g, y - 3.5 - 3 * g, bw + 7 + 6 * g, bh + 7 + 6 * g);
+      const sh = ctx.createLinearGradient(x, y, x + bw, y);
+      sh.addColorStop(0, 'rgba(120,255,170,0)'); sh.addColorStop(0.5, `rgba(150,255,190,${(0.75 * a).toFixed(3)})`); sh.addColorStop(1, 'rgba(120,255,170,0)');
+      ctx.fillStyle = sh; ctx.fillRect(x, y - 2.2, bw, bh + 4.4);
+    }
+    ctx.fillStyle = 'rgba(2,10,16,0.90)'; ctx.fillRect(x - 1.5, y - 1.5, bw + 3, bh + 3);
+    ctx.fillStyle = 'rgba(120,160,175,0.30)'; ctx.fillRect(x, y, bw, bh);
+    const fw = Math.max(1, Math.round(bw * frac));
+    ctx.fillStyle = barCol(frac); ctx.fillRect(x, y, fw, bh);
+    if (bh >= 4) { ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fillRect(x, y, fw, Math.max(1, Math.round(bh * 0.34))); }
+    if (isHit && fx.from > frac) {                                 /* 白热残影条：从旧血量宽度收到新血量宽度（3 次方缓出） */
+      const g = clamp01(hitAge / 0.50), ease = 1 - Math.pow(1 - g, 3);
+      const gw = Math.max(1, Math.round(bw * (fx.from + (frac - fx.from) * ease)));
+      if (gw > fw + 1) {
+        ctx.fillStyle = `rgba(255,${Math.round(236 - 60 * g)},${Math.round(214 - 90 * g)},${(0.94 - 0.25 * g).toFixed(3)})`;
+        ctx.fillRect(x + fw, y, gw - fw, bh);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(x + fw, y - 1, Math.max(1, gw - fw), 1);   /* 残影上缘刀口高光 */
+    }
+    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${(0.82 * flash).toFixed(3)})`; ctx.fillRect(x, y, fw, bh); }
+    if (isHit && fx.from > frac) {                                 /* 火花（从被削掉的那一段向外迸溅）+ 冲击环 */
+      const g = clamp01(hitAge / 0.38);
+      if (g < 1) {
+        const ox = x + fw + (bw * (fx.from - frac)) * 0.32, oy = y + bh / 2;
+        ctx.strokeStyle = `rgba(255,190,130,${(0.60 * (1 - g)).toFixed(3)})`; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(ox, oy, 2.5 + 13 * g, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 8; i++) {
+          const ang = -Math.PI * 0.10 - (Math.PI * 0.80) * (i / 7) + (i % 2 ? 0.14 : -0.10);
+          const sp = 10 + (i * 5) % 8, d = sp * (1 - Math.pow(1 - g, 2));
+          const px = ox + Math.cos(ang) * d * 1.55, py = oy + Math.sin(ang) * d;
+          const a = clamp01(1 - g) * (i % 3 ? 0.95 : 0.8), sz = i % 3 === 0 ? 2 : 1.5;
+          ctx.fillStyle = i % 3 === 0 ? `rgba(255,226,150,${a.toFixed(3)})` : (i % 3 === 1 ? `rgba(255,255,255,${a.toFixed(3)})` : `rgba(255,122,84,${a.toFixed(3)})`);
+          ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
+        }
+      }
+    }
+    if (isHeal) {                                                  /* 回血：绿色光点从条内上升 */
+      const g = clamp01(healAge / HP_HEAL_LIFE);
+      for (let i = 0; i < 6; i++) {
+        const px = x + bw * (0.12 + 0.15 * i) + ((i * 7) % 5 - 2) * 1.2;
+        const py = y - 1 - (10 + (i % 3) * 5) * g;
+        ctx.fillStyle = `rgba(140,255,186,${((1 - g) * 0.9).toFixed(3)})`;
+        ctx.fillRect(Math.round(px), Math.round(py), 1.6, 3.2 + (i % 2));
+      }
+    }
+    ctx.restore();
+    if (fx && (isHit || isHeal)) {                                 /* 飘字：-N（红）/ +N（绿） */
+      const age = now - fx.t0, life = HP_FLOAT_LIFE + (fx.kind === 'hit' ? 0.1 : 0.12);
+      if (age >= 0 && age < life) {
+        const g = age / life, ty = y - 7 - 14 * (1 - Math.pow(1 - g, 2)), a = clamp01(1 - Math.pow(g, 2.4));
+        ctx.font = '700 ' + (numPx || 11) + 'px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        const txt = (fx.kind === 'hit' ? '-' : '+') + Math.round(fx.delta);
+        ctx.lineWidth = 2.6; ctx.strokeStyle = `rgba(4,12,18,${(0.88 * a).toFixed(3)})`; ctx.strokeText(txt, cx, ty);
+        ctx.fillStyle = fx.kind === 'hit' ? `rgba(255,116,88,${a.toFixed(3)})` : `rgba(116,246,164,${a.toFixed(3)})`;
+        ctx.fillText(txt, cx, ty);
+      }
+    }
+  }
+
+  /* 8-0) 建筑血条（v3.12）：基座 drawHpBars 在独立 IIFE 里（不可跨作用域覆盖）→ 停用其 hp-canvas，
+   *      改由本模块在 unit-fx-canvas（z-index 7，位于最上层）统一绘制建筑 + 单位血条。
+   *      基座 drawHpBars 仍每帧运行（只为维护「D 展开」按钮显隐），其画布已隐藏。 */
+  const isBldKind312 = (t) => t === 'construction_yard' || t === 'printer_factory' || t === 'vehicle_factory' || t === 'fusion_plant' || t === 'confinement_ring' || t === 'antimatter_plant';
+  const cellOfB312 = (b) => [Math.min(MAP_COLS - 1, Math.max(0, Math.floor(b.col + b.size[0] / 2))), Math.min((typeof MAP_ROWS === 'number' ? MAP_ROWS : 999) - 1, Math.max(0, Math.floor(b.row + b.size[1] / 2)))];
+  const hpCvV36 = document.getElementById('hp-canvas');
+  if (hpCvV36) hpCvV36.style.display = 'none';
+  function drawBldHpV312(ctx, vr, zscale, now) {
+    for (const b of BUILDINGS) {
+      if (b.airT != null) continue;
+      const cr2 = cellOfB312(b);
+      if (!fogVisible(cr2[0], cr2[1])) continue;
+      const sp = BLD_SPR[bldSpriteId(b.type, b.state, b.accent)];
+      const s = bldScreenOf(b);
+      if (!sp || !s) continue;
+      watchHp(b, now);
+      const selected = (b.uid === bldSelectedUid);
+      const ageShow = (b._hpShowT == null) ? 1e9 : now - b._hpShowT;
+      if (!selected && !(ageShow >= 0 && ageShow <= HP_SHOW_SEC)) continue;   /* 平常隐藏：仅选中（常显）/ 受击·回血（短显）；时钟回拨时 age<0 也视为已过期 */
+      const isB = isBldKind312(b.type);
+      const SH = (sp.atlasRect && sp.atlasRect[3]) || 297;
+      const topInset = (sp.localBBox && sp.localBBox[1] != null) ? sp.localBBox[1] : (sp.topPx || 0);
+      const cx = s.cx - vr.left, topY = (s.cy - vr.top) - (SH / 2 - topInset) * zscale;
+      const bw = isB ? (b.size[0] >= 4 ? 112 : 64) : (b.type === 'transport' ? 64 : 42);
+      const bh = isB ? 6 : 3;
+      const mx = b.maxHp || 1000, frac = Math.max(0, Math.min(1, (b.hp == null ? mx : b.hp) / mx));
+      const y = Math.round(topY - bh - 8);
+      if (selected) {
+        const fx0 = b._hpFx, dt0 = (fx0 && fx0.kind === 'hit') ? now - fx0.t0 : 9;
+        const k = (dt0 >= 0 && dt0 < 0.35) ? Math.sin(dt0 * 62) * 3.0 * (1 - clamp01(dt0 / 0.35)) : 0;   /* 选中白框跟着受击一起抖 */
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(Math.round(cx - bw / 2 + k) - 3.5, y - 3.5, bw + 7, bh + 7);
+      }
+      drawHpBarFx(ctx, cx, y, bw, bh, frac, b._hpFx, now, 11);
+    }
+  }
+  const _bldDamage = (uid, n) => { const b = BUILDINGS.find((q) => q.uid === uid); if (!b) return null; const mx = b.maxHp || 1000, cur = b.hp == null ? mx : b.hp; b.hp = Math.max(0, Math.min(mx, cur - Math.max(0, Number(n) || 0))); return { uid, hp: b.hp, maxHp: mx }; };
+  const _bldHeal = (uid, n) => { const b = BUILDINGS.find((q) => q.uid === uid); if (!b) return null; const mx = b.maxHp || 1000, cur = b.hp == null ? mx : b.hp; b.hp = Math.max(0, Math.min(mx, cur + Math.max(0, Number(n) || 0))); return { uid, hp: b.hp, maxHp: mx }; };
+
+  /* ---------------- 8) 叠加层：单位血条 / 选中框 / 打印厂进度条 / 框选矩形 ---------------- */
   const uxCv = document.createElement('canvas'); uxCv.id = 'unit-fx-canvas';
   uxCv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:7;';
   viewport.appendChild(uxCv);
@@ -384,6 +527,10 @@ V39_JS = r"""
     uxCtx.clearRect(0, 0, vw, vh);
     const vr = viewport.getBoundingClientRect();
     const zs = BLD_S_PX * PPU * camera.zoom;
+    const now0 = clockNow();
+
+    /* 8-0) 建筑血条（v3.12：默认隐藏，选中常显，受击/回血短显） */
+    drawBldHpV312(uxCtx, vr, zs, now0);
 
     /* 8a) 打印厂进度条（建筑血条上方） */
     for (const b of BUILDINGS) {
@@ -407,53 +554,148 @@ V39_JS = r"""
       uxCtx.fillText(`${u.short} · 3D 打印 ${Math.round(p * 100)}%`, cx, y - 5);
     }
 
-    /* 8b) 成品单位：血条 + 选中框 + 名称 */
+    /* 8b) 成品单位：选中框 / 细血条（46×2）/ 名称 / 受击·回血特效 */
+    const now = now0;
     for (const u of UNITS) {
       if (!fogVisible(u.col, u.row)) continue;
       const s = unitScreenOf(u); if (!s) continue;
+      watchHp(u, now);
+      const isSel = SEL_SET.has(u.uid);
+      const ageShow = (u._hpShowT == null) ? 1e9 : now - u._hpShowT;
+      const showBar = isSel || (ageShow >= 0 && ageShow <= HP_SHOW_SEC);
+      if (!isSel && !showBar) continue;
       const cx = s.cx - vr.left, topY = (s.cy - vr.top) - (s.H / 2 - s.topPx) * zs;
-      const bw = 52, bh = 4;
-      const x = Math.round(cx - bw / 2), y = Math.round(topY - bh - 7);
-      const frac = clamp01(u.hp / u.maxHp);
-      uxCtx.fillStyle = 'rgba(2,10,16,0.90)'; uxCtx.fillRect(x - 1.5, y - 1.5, bw + 3, bh + 3);
-      uxCtx.fillStyle = 'rgba(120,160,175,0.30)'; uxCtx.fillRect(x, y, bw, bh);
-      uxCtx.fillStyle = frac > 0.6 ? '#41e07c' : (frac > 0.3 ? '#ffc23c' : '#ff4b3a');
-      uxCtx.fillRect(x, y, Math.max(1, bw * frac), bh);
-      uxCtx.fillStyle = 'rgba(255,255,255,0.26)'; uxCtx.fillRect(x, y, Math.max(1, bw * frac), 1.5);
-      if (u.uid === UNIT_SEL) {
-        const u0 = BY_KEY[u.key];
+      if (isSel) {
+        const primary = (u.uid === UNIT_SEL);
         const bx = s.x - vr.left + 2, by = s.y - vr.top + 2, bwd = s.w - 4, bht = s.h - 4, L = Math.min(18, bwd * 0.2);
-        uxCtx.strokeStyle = '#ffffff'; uxCtx.lineWidth = 1.6;
+        uxCtx.strokeStyle = primary ? '#ffffff' : '#9fdcff'; uxCtx.lineWidth = primary ? 1.6 : 1.3;
         uxCtx.beginPath();
         for (const [ox, oy, sx, sy] of [[bx, by, 1, 1], [bx + bwd, by, -1, 1], [bx + bwd, by + bht, -1, -1], [bx, by + bht, 1, -1]]) {
           uxCtx.moveTo(ox + sx * L, oy); uxCtx.lineTo(ox, oy); uxCtx.lineTo(ox, oy + sy * L);
         }
         uxCtx.stroke();
-        uxCtx.strokeStyle = 'rgba(255,255,255,0.35)'; uxCtx.lineWidth = 1;
+        uxCtx.strokeStyle = primary ? 'rgba(255,255,255,0.35)' : 'rgba(159,220,255,0.28)'; uxCtx.lineWidth = 1;
         uxCtx.strokeRect(bx, by, bwd, bht);
-        uxCtx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; uxCtx.textAlign = 'center';
-        uxCtx.fillStyle = '#ffe9a8';
-        uxCtx.fillText(`◈ ${u0.short}  ${u.hp}/${u.maxHp}`, cx, y - 5);
       }
+      if (!showBar) continue;
+      const bw = 46, bh = 2;                                        /* v3.12：单位血条更细（原 52×4） */
+      const y = Math.round(topY - bh - 7);
+      drawHpBarFx(uxCtx, cx, y, bw, bh, clamp01(u.hp / u.maxHp), u._hpFx, now, 10);
+      if (isSel) {
+        const u0 = BY_KEY[u.key], primary = (u.uid === UNIT_SEL);
+        const lbl = primary ? (`◈ ${u0.short}  ${u.hp}/${u.maxHp}` + (SEL_SET.size > 1 ? `  +${SEL_SET.size - 1}` : '')) : `◇ ${u0.short}  ${u.hp}/${u.maxHp}`;
+        uxCtx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; uxCtx.textAlign = 'center'; uxCtx.textBaseline = 'alphabetic';
+        uxCtx.lineWidth = 2.6; uxCtx.strokeStyle = 'rgba(4,12,18,0.82)'; uxCtx.strokeText(lbl, cx, y - 5);
+        uxCtx.fillStyle = primary ? '#ffe9a8' : '#c9e8f5'; uxCtx.fillText(lbl, cx, y - 5);
+      }
+    }
+
+    /* 8c) 框选矩形（左键长按拖拽中） */
+    if (MARQ && MARQ.drag) {
+      const mx0 = Math.min(MARQ.x0, MARQ.x1) - vr.left, my0 = Math.min(MARQ.y0, MARQ.y1) - vr.top;
+      const mw = Math.abs(MARQ.x1 - MARQ.x0), mh = Math.abs(MARQ.y1 - MARQ.y0);
+      uxCtx.fillStyle = 'rgba(92,206,255,0.10)'; uxCtx.fillRect(mx0, my0, mw, mh);
+      uxCtx.strokeStyle = 'rgba(150,232,255,0.92)'; uxCtx.lineWidth = 1.2; uxCtx.setLineDash([6, 4]);
+      uxCtx.strokeRect(Math.round(mx0) + 0.5, Math.round(my0) + 0.5, Math.round(mw), Math.round(mh)); uxCtx.setLineDash([]);
+      const L = Math.min(12, mw * 0.25, mh * 0.25);
+      uxCtx.strokeStyle = '#e9fbff'; uxCtx.lineWidth = 1.8; uxCtx.beginPath();
+      for (const [ox, oy, sx, sy] of [[mx0, my0, 1, 1], [mx0 + mw, my0, -1, 1], [mx0 + mw, my0 + mh, -1, -1], [mx0, my0 + mh, 1, -1]]) { uxCtx.moveTo(ox + sx * L, oy); uxCtx.lineTo(ox, oy); uxCtx.lineTo(ox, oy + sy * L); }
+      uxCtx.stroke();
+      const r = { x0: Math.min(MARQ.x0, MARQ.x1), y0: Math.min(MARQ.y0, MARQ.y1), x1: Math.max(MARQ.x0, MARQ.x1), y1: Math.max(MARQ.y0, MARQ.y1) };
+      let n = 0; for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) n++;
+      const txt = `框选 ${n} 台载具` + (MARQ.add ? ' · 加选' : '');
+      uxCtx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; uxCtx.textAlign = 'left'; uxCtx.textBaseline = 'alphabetic';
+      const tw = uxCtx.measureText(txt).width + 10;
+      uxCtx.fillStyle = 'rgba(4,14,20,0.82)'; uxCtx.fillRect(Math.round(mx0) + 4, Math.round(my0) - 16, tw, 14);
+      uxCtx.fillStyle = '#c9f2ff'; uxCtx.fillText(txt, Math.round(mx0) + 9, Math.round(my0) - 5);
     }
   }
 
-  /* ---------------- 9) 事件：点击选单位 / 建筑避让 / 清场 ---------------- */
+  /* ---------------- 9) 事件：鼠标操作方案（v3.12）
+   *   左键单击单位        = 单选（Shift+单击 = 加选 / 再点一次减选）
+   *   左键长按拖拽        = 框选多台载具（Shift 起手 = 追加到当前选区）
+   *   左键单击空地        = 取消全部选中（单位 + 建筑）
+   *   左键单击建筑        = 选中建筑（建筑血条常显）+ 出现「D 展开」按钮
+   *   Esc                 = 取消选中（并沿用原有：退出建造 / 拆除模式）
+   *   右键                = 原有：取消建造蓝图 / 拆除光标下的建筑 / 退出拆除模式
+   *   边缘滚屏 / R 复位 / F 全屏 / 滚轮       = 原有相机操作不变
+   * ------------------------------------------------------------------------- */
   const dotN = (x, y, z) => x * CAM_N.x + y * CAM_N.y + z * CAM_N.z;
   function unitDepth(u) { const g = unitGround(u.col, u.row, u.level); return dotN(g[0], g[1], g[2]) + 0.46; }
   function bldDepth(b) { const g = bldGroundAnchor(b); return dotN(g[0], g[1], g[2]) + BLD_BIAS; }
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+  let MARQ = null;                 /* { x0,y0,x1,y1: client 坐标; drag: 是否已超过阈值; add: Shift 加选; pid } */
+  const DRAG_THRESH = 6;
+
+  function clearUnitSel() { SEL_SET.clear(); UNIT_SEL = null; }
+  function unitSelStatus() {
+    const n = SEL_SET.size; if (!n) return 'NO SELECTION';
+    const p = UNITS.find((q) => q.uid === UNIT_SEL) || UNITS.find((q) => SEL_SET.has(q.uid));
+    const u0 = BY_KEY[p.key];
+    return n === 1 ? `SELECTED · ${u0.name} · HP ${p.hp}/${p.maxHp} · 打印耗时 ${u0.time.toFixed(0)}s · ${u0.cls}`
+                   : `SELECTED · ${n} 台载具 · 主选 ${u0.short} HP ${p.hp}/${p.maxHp} · Shift 加/减选 · 点空地或 Esc 取消`;
+  }
+  function unitInMarquee(u, r) {
+    const s = unitScreenOf(u); if (!s) return false;
+    const ix = Math.max(0, Math.min(s.x + s.w, r.x1) - Math.max(s.x, r.x0));
+    const iy = Math.max(0, Math.min(s.y + s.h, r.y1) - Math.max(s.y, r.y0));
+    const inter = ix * iy, area = Math.max(1, s.w * s.h);
+    return inter / area >= 0.30 || (s.cx >= r.x0 && s.cx <= r.x1 && s.cy >= r.y0 && s.cy <= r.y1);
+  }
+  function finishMarquee(m) {
+    const r = { x0: Math.min(m.x0, m.x1), y0: Math.min(m.y0, m.y1), x1: Math.max(m.x0, m.x1), y1: Math.max(m.y0, m.y1) };
+    const hits = [];
+    for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) hits.push(u);
+    if (!m.add) SEL_SET.clear();
+    for (const u of hits) SEL_SET.add(u.uid);
+    if (hits.length) { UNIT_SEL = hits[hits.length - 1].uid; bldSelectedUid = null; setStatus(unitSelStatus()); }
+    else if (!m.add) { clearUnitSel(); bldSelectedUid = null; setStatus('BOX SELECT · 未框到载具，已取消选中'); }
+    _dirty = true;
+  }
+  function handleClickSel(e) {
     if (bldBuildMode || bldDemolishMode) return;
     let bld = null; try { bld = pickBuildingAt(e.clientX, e.clientY); } catch (err) { bld = null; }
     const pu = pickUnitAt(e.clientX, e.clientY);
     /* 单位与建筑绘制的包围盒可以重叠：谁更靠镜头（深度大）谁优先；同深时单位优先（画在建筑前面） */
     if (pu && (!bld || unitDepth(pu) >= bldDepth(bld))) {
-      UNIT_SEL = pu.uid; bldSelectedUid = null;
-      const u0 = BY_KEY[pu.key];
-      setStatus(`SELECTED · ${u0.name} · HP ${pu.hp}/${pu.maxHp} · 打印耗时 ${u0.time.toFixed(0)}s · ${u0.cls}`);
-    } else if (bld) { UNIT_SEL = null; }                           /* 建筑在前：既有监听器已选中它 */
-    else if (UNIT_SEL != null) { UNIT_SEL = null; }
+      if (e.shiftKey) {
+        if (SEL_SET.has(pu.uid)) { SEL_SET.delete(pu.uid); if (UNIT_SEL === pu.uid) UNIT_SEL = SEL_SET.size ? [...SEL_SET][SEL_SET.size - 1] : null; }
+        else { SEL_SET.add(pu.uid); UNIT_SEL = pu.uid; }
+      } else { SEL_SET.clear(); SEL_SET.add(pu.uid); UNIT_SEL = pu.uid; }
+      bldSelectedUid = null;
+      setStatus(unitSelStatus());
+      _dirty = true;
+    } else if (bld) { clearUnitSel(); _dirty = true; }             /* 建筑在前：既有监听器已选中它 */
+    else {
+      const had = SEL_SET.size > 0 || UNIT_SEL != null || bldSelectedUid != null;
+      clearUnitSel(); bldSelectedUid = null; _dirty = true;
+      if (had) setStatus('SELECTION CLEARED · 已取消选中');
+    }
+  }
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.pointerType === 'touch') return;
+    if (bldBuildMode || bldDemolishMode) return;
+    MARQ = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, drag: false, add: !!e.shiftKey, pid: e.pointerId };
+    try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (!MARQ || e.pointerId !== MARQ.pid) return;
+    MARQ.x1 = e.clientX; MARQ.y1 = e.clientY;
+    if (!MARQ.drag && Math.hypot(MARQ.x1 - MARQ.x0, MARQ.y1 - MARQ.y0) > DRAG_THRESH) MARQ.drag = true;
+  });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (e.button !== 0) return;
+    if (e.pointerType === 'touch') { handleClickSel(e); return; }  /* 触摸：轻点选 / 取消 */
+    const m = MARQ; if (!m || e.pointerId !== m.pid) return;
+    MARQ = null;
+    if (m.drag) finishMarquee(m); else handleClickSel(e);
+  });
+  renderer.domElement.addEventListener('pointercancel', () => { MARQ = null; });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (SEL_SET.size || UNIT_SEL != null || bldSelectedUid != null) {
+      clearUnitSel(); bldSelectedUid = null; _dirty = true;
+      setStatus('SELECTION CLEARED · 已取消选中（Esc）');
+    }
   });
 
   const _canPlace39 = bldCanPlaceAt;
@@ -474,7 +716,7 @@ V39_JS = r"""
   };
 
   function clearUnits() {
-    UNITS.length = 0; UNIT_SEL = null;
+    UNITS.length = 0; UNIT_SEL = null; SEL_SET.clear();
     for (const b of BUILDINGS) delete b.printJob;
     _dirty = true;
     try { syncUnitLayer(); } catch (e) {}
@@ -524,20 +766,44 @@ V39_JS = r"""
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.1';
+  if (window.__UNITS) window.__UNITS.version = '3.12.0';
+  window.__UX = { version: '1.0.0', hpDbg: () => window.__PRINT.hpDbg(), selList: () => window.__PRINT.selList(), selCount: () => SEL_SET.size };
   window.__PRINT = {
-    version: '1.0.2',
+    version: '1.1.0',
     busy: (uid) => { const b = BUILDINGS.find((q) => q.uid === uid); return !!(b && b.printJob); },
     roster: () => ROSTER.map((u) => ({ key: u.key, short: u.short, name: u.name, en: u.en, cls: u.cls, time: u.time, hp: u.hp })),
     request: (key) => requestPrint(key),
     jobs: () => BUILDINGS.filter((b) => b.printJob).map((b) => { const j = b.printJob; return { printer: b.uid, col: b.col, row: b.row, key: j.key, cell: j.cell, p: jobProgress(j), t0: j.t0, dur: j.dur, waiting: !!j._wait }; }),
-    units: () => UNITS.map((u) => ({ uid: u.uid, key: u.key, col: u.col, row: u.row, level: u.level, hp: u.hp, maxHp: u.maxHp, born: u.born, selected: u.uid === UNIT_SEL })),
+    units: () => UNITS.map((u) => ({ uid: u.uid, key: u.key, col: u.col, row: u.row, level: u.level, hp: u.hp, maxHp: u.maxHp, born: u.born, selected: u.uid === UNIT_SEL, inSel: SEL_SET.has(u.uid) })),
     screenOf: (uid) => { const u = UNITS.find((q) => q.uid === uid); if (!u) return null; const s = unitScreenOf(u); return s ? { x: s.x, y: s.y, w: s.w, h: s.h, cx: s.cx, cy: s.cy } : null; },
     pointOf: (uid) => unitPointOf(uid),
     spawn: (key, col, row) => { const o = spawnUnitAt(key, col, row); return o ? { uid: o.uid, col: o.col, row: o.row } : null; },
     clear: () => { clearUnits(); return true; },
     sel: () => UNIT_SEL,
-    select: (uid) => { UNIT_SEL = uid == null ? null : uid; return UNIT_SEL; },
+    select: (uid) => {
+      if (uid == null) { clearUnitSel(); }
+      else if (Array.isArray(uid)) { SEL_SET.clear(); for (const k of uid) SEL_SET.add(k); UNIT_SEL = uid.length ? uid[uid.length - 1] : null; }
+      else { SEL_SET.clear(); SEL_SET.add(uid); UNIT_SEL = uid; }
+      _dirty = true; return UNIT_SEL;
+    },
+    selList: () => [...SEL_SET],
+    clearSel: () => { clearUnitSel(); return true; },
+    /* v3.12：伤害 / 治疗（触发血条短暂显示 + 受击·回血特效） */
+    damage: (uid, n) => { const u = UNITS.find((q) => q.uid === uid); if (!u) return null; u.hp = Math.max(0, u.hp - Math.max(0, Number(n) || 0)); return { uid, hp: u.hp, maxHp: u.maxHp }; },
+    heal: (uid, n) => { const u = UNITS.find((q) => q.uid === uid); if (!u) return null; u.hp = Math.min(u.maxHp, u.hp + Math.max(0, Number(n) || 0)); return { uid, hp: u.hp, maxHp: u.maxHp }; },
+    bldDamage: (uid, n) => _bldDamage(uid, n),
+    bldHeal: (uid, n) => _bldHeal(uid, n),
+    /* v3.12：血条显隐 / 特效调试快照 */
+    hpDbg: () => {
+      const now = clockNow();
+      const info = (o, key) => ({ [key]: o[key], hp: o.hp, maxHp: o.maxHp, showT: o._hpShowT == null ? null : o._hpShowT, fx: o._hpFx ? { kind: o._hpFx.kind, t0: o._hpFx.t0, delta: o._hpFx.delta } : null });
+      return {
+        now, showSec: HP_SHOW_SEC, hitLife: HP_HIT_LIFE, healLife: HP_HEAL_LIFE,
+        units: UNITS.map((u) => Object.assign(info(u, 'uid'), { sel: SEL_SET.has(u.uid), primary: u.uid === UNIT_SEL, visible: SEL_SET.has(u.uid) || ((u._hpShowT != null) && (now - u._hpShowT) >= 0 && (now - u._hpShowT) <= HP_SHOW_SEC), bar: [46, 2] })),
+        buildings: BUILDINGS.filter((b) => b.airT == null).map((b) => Object.assign(info(b, 'uid'), { type: b.type, selected: b.uid === bldSelectedUid, visible: b.uid === bldSelectedUid || ((b._hpShowT != null) && (now - b._hpShowT) >= 0 && (now - b._hpShowT) <= HP_SHOW_SEC) })),
+        selCount: SEL_SET.size, marquee: MARQ ? { ...MARQ } : null,
+      };
+    },
     layerCount: () => uMesh.count,
     atlasReady: () => uReady,
     glows: () => UNITS.map((u) => (u._glow == null ? 0 : Math.round(u._glow * 1000) / 1000)),
@@ -563,7 +829,7 @@ def apply_v310(s: str) -> str:
     # 2) DESC.vehicle（v3.9.1 文本）→ 合并文案
     pat = re.compile(r"^      vehicle: \{ t: '载具 · VEHICLE', b: '[^\n]*\' \},$", re.M)
     mm = pat.findall(s); assert len(mm) == 1, ("vehicle-desc", len(mm))
-    s = pat.sub("      vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：选中完好的 3D 打印厂按 T 逐层打印（82 帧）；7 台已设计载具：点单位卡下单，由 3D 打印厂逐层打印后从前坪出场。不可直接购买；折叠集装箱在「建筑」页签。' },", s)
+    s = pat.sub("      vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：选中完好的 3D 打印厂按 T 逐层打印（82 帧）；8 台已设计载具：点单位卡下单，由 3D 打印厂逐层打印后从前坪出场。不可直接购买；折叠集装箱在「建筑」页签。' },", s)
 
     # v3.9.1 的 v39StartPrint：坦克打印作业进行中时拒绝再开运输车
     rep("    if (b.state !== 'intact' || b.airT != null || b.unfoldT != null) return false;\n    if (b.printT != null) return false;",
@@ -574,8 +840,8 @@ def apply_v310(s: str) -> str:
 
     n9 = s.count("UNITS v3.9.1")
     assert n9 >= 3, n9
-    s = s.replace("UNITS v3.9.1", "UNITS v3.11.1")
+    s = s.replace("UNITS v3.9.1", "UNITS v3.12.0")
     rep("    version: '3.9.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,",
-        "    version: '3.11.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
-    rep("    U.version = '3.9.1';", "    U.version = '3.11.1';", "v310-u-version")
+        "    version: '3.12.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
+    rep("    U.version = '3.9.1';", "    U.version = '3.12.0';", "v310-u-version")
     return s

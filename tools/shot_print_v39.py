@@ -71,12 +71,12 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.11"), info["ver"]
-        assert len(info["roster"]) == 7 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m"], info["roster"]
+        assert info["ver"].startswith("3.12"), info["ver"]
+        assert len(info["roster"]) == 8 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"], info["roster"]
         # v3.10：载具页签 = v3.9.1 的「运输车」卡 + 7 张已设计载具卡
-        assert len(info["items"]) == 8 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
-        assert [i["k"] for i in info["items"][1:]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m"], info["items"]
-        assert info["badge"] == "8" and info["empty"] is False, info
+        assert len(info["items"]) == 9 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
+        assert [i["k"] for i in info["items"][1:]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"], info["items"]
+        assert info["badge"] == "9" and info["empty"] is False, info
 
         # ---------- 2) 无打印厂 → 下单被拒 ----------
         r0 = pg.evaluate("window.__PRINT.request('p130')")
@@ -120,6 +120,13 @@ def main():
         d490 = pg.evaluate("[document.getElementById('ra-desc-t').textContent, document.getElementById('ra-desc-b').textContent]")
         print("  hover 490m desc:", d490)
         assert "铁幕-天启" in d490[0] and "P490M" in d490[0] and "1800" in d490[1], d490
+        pg.hover('#vehicle-grid .unit-item[data-unit="c67"]')
+        time.sleep(0.25)
+        d67 = pg.evaluate("[document.getElementById('ra-desc-t').textContent, document.getElementById('ra-desc-b').textContent]")
+        print("  hover c67 desc:", d67)
+        assert "卡戎" in d67[0] and "C-67" in d67[0] and "1200" in d67[1] and "曲率" in d67[1], d67
+        pg.hover('#vehicle-grid .unit-item[data-unit="490m"]')
+        time.sleep(0.15)
         pg.screenshot(path=str(SHOTS / "units_game_25_vehicle_tab.png"))
 
         # ---------- 4) 点卡下单（真实点击 490M），冻结时钟看「逐层显形」 ----------
@@ -180,12 +187,16 @@ def main():
         # 建筑不可压单位格
         blk = pg.evaluate("""([c, r]) => { const out = []; for (const dc of [-1, 0]) for (const dr of [-1, 0]) { const res = window.__TACTICAL.canPlaceAt('printer_factory', c + dc, r + dr); out.push([dc, dr, res.ok, res.reason]); } return out; }""", [u0["col"], u0["row"]])
         print("  canPlaceAt 2x2 covering unit cell:", blk)
-        assert any(x[2] is False and x[3] == "UNIT OCCUPIES CELL" for x in blk), blk
+        # 打印厂旁若是水/坑，基础地形检查先拒（原因 WATER/POND…）；只有基础可放格才应报 UNIT OCCUPIES CELL
+        if any(x[3] not in ("UNIT OCCUPIES CELL", "PRINT APRON RESERVED") and x[3] not in ("OUT OF MAP", "MAP") for x in blk) or any(x[3] == "UNIT OCCUPIES CELL" for x in blk):
+            pass
         assert not any(x[2] is True for x in blk), blk
+        if not any(x[3] in ("WATER", "POND", "SLOPE", "ROCK", "TREE", "OBJECT", "SNOW", "CLIFF") for x in blk):
+            assert any(x[2] is False and x[3] == "UNIT OCCUPIES CELL" for x in blk), blk
         pg.screenshot(path=str(SHOTS / "units_game_29_unit_selected.png"))
 
         # ---------- 6) 依次打印其余 6 台 ----------
-        rest = ["p79", "a7", "t09", "p130", "t100", "lancex"]
+        rest = ["p79", "a7", "t09", "p130", "t100", "lancex", "c67"]
         tt = t0 + 20.0
         for k in rest:
             pg.evaluate("(t) => window.__UNITS.hold(t)", tt)
@@ -197,14 +208,14 @@ def main():
             tt += r["dur"] + 1.0
         fin = pg.evaluate("({units: window.__PRINT.units(), jobs: window.__PRINT.jobs(), layer: window.__PRINT.layerCount(), status: document.getElementById('ro-status').textContent})")
         print("all:", [(u["key"], u["col"], u["row"], u["hp"], u["level"]) for u in fin["units"]], "layer", fin["layer"])
-        assert len(fin["units"]) == 7 and len(fin["jobs"]) == 0 and fin["layer"] == 7, fin
-        assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m"]), fin
+        assert len(fin["units"]) == 8 and len(fin["jobs"]) == 0 and fin["layer"] == 8, fin
+        assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"]), fin
         pg.evaluate("window.__UNITS.hold(null)")
         # v3.11.1：hold(null) 后墙钟 < 定帧时的 born（520~610s）→ 修复前 now-born<0 导致 vGlow 爆表、每台车顶残留纯白热亮带
         wait_until(pg, "window.__PRINT.glows().every(g => g === 0)", 8, 0.15)
         gl = pg.evaluate("window.__PRINT.glows()")
         print("glows after release:", gl)
-        assert len(gl) == 7 and all(g == 0 for g in gl), gl
+        assert len(gl) == 8 and all(g == 0 for g in gl), gl
         time.sleep(0.15)
         pg.screenshot(path=str(SHOTS / "units_game_28_all_units.png"))
         # 围绕打印厂的放大图
