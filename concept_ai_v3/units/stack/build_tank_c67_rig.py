@@ -18,10 +18,11 @@
   · 亮色系：主装甲亮灰蓝 CD_B(132,152,170) / CD_BL(160,178,194)，炭黑只做数码迷彩块与格栅；
     阵营色克制：仅灯带（琥珀 / 冷蓝 / 紫蓝）、细白编号「C-67」与三叉渡舟徽（paint_side）。
 
-零件（18）：hull · gun(y, −6..+12°) · pod(z, ±180°) · ring(x, ±360°) ·
+零件（18）：hull · gun(y, −8..+10°，改型：偏左短反步兵机枪) · pod(z, ±180°) · ring(x, ±360°) ·
   buffer_t / buffer_b / buffer_l / buffer_r · track_l / track_r ·
   sprocket_front_l / sprocket_rear_l / sprocket_front_r / sprocket_rear_r (y, ±180°) · anchor_fl / fr / rl / rr
-车头朝 +x，y=CY(49.5) 镜像。画布 200×100×78（车体 174 + 细长炮管伸出至 x≈235，长宽比 ≈ 2:1 ≈ 10 m : 5 m）。
+车头朝 +x，几何按旧坐标 y=CY(49.5)/L=100 编写，导出时统一经 widen() 沿 y 最近邻加宽到 L_OUT=112
+（体素中心映射，关于中线严格对称；所有 pivot 用 PY() 换算）。画布 200×112×78：车体 174×112 ≈ 10 m : 5.7 m。
 """
 import math
 import sys
@@ -40,8 +41,53 @@ from tank_helpers import (  # noqa: E402
 )
 
 OUT = HERE.parent / "rigs" / "tank_c67_rig"
-W, L, H = 240, 100, 78
+W, L, H = 200, 100, 78          # 几何坐标系（旧宽度 100）
+L_OUT = 112                     # 导出宽度：车体加宽 12%（100 → 112）
+_KW = L_OUT / float(L)
 CY = 49.5
+
+
+def PY(y):
+    """旧 y 坐标 → 加宽后导出坐标（体素中心映射；对称轴 CY=49.5 → 55.5）。"""
+    return (y + 0.5) * _KW - 0.5
+
+
+def widen(v):
+    """沿 y 最近邻加宽到 L_OUT（k=1.12 只复制行、不插值：无空洞，且关于中线对称）。"""
+    v2 = VoxelVolume(v.W, L_OUT, v.H)
+    for yn in range(L_OUT):
+        yo = min(v.L - 1, int((yn + 0.5) / _KW))
+        v2.occ[:, yn, :] = v.occ[:, yo, :]
+        v2.rgb[:, yn, :] = v.rgb[:, yo, :]
+        v2.emi[:, yn, :] = v.emi[:, yo, :]
+        v2.mat[:, yn, :] = v.mat[:, yo, :]
+    return v2
+
+
+def chamfer_plan(v, x0, x1, y0, y1, R):
+    """把体素体积的四个竖直棱角按平面圆角半径 R 砍掉（圆角柱面：dx²+dy² > R² 的角区体素清除）。"""
+    H, L, W = v.occ.shape
+    xs = np.arange(W, dtype=np.float32)
+    ys = np.arange(L, dtype=np.float32)
+    dx = np.maximum(np.maximum(x0 + R - xs, xs - (x1 - R)), 0.0)
+    dy = np.maximum(np.maximum(y0 + R - ys, ys - (y1 - R)), 0.0)
+    cut = ((dx[None, :] ** 2 + dy[:, None] ** 2) > (R * R + 0.5)) & (dx[None, :] > 0) & (dy[:, None] > 0)
+    m = cut[None, :, :] & v.occ
+    v.occ[m] = False
+    v.emi[m] = False
+    v.mat[m] = MAT_MATTE
+
+
+BRASS = (206, 176, 88)          # 机枪弹链黄铜
+TARP = (94, 106, 100)           # 帆布 / 防水布卷
+TARP_D = (64, 76, 72)           # 帆布暗折 / 捆带
+WOOD = (116, 96, 70)            # 木箱 / 圆木
+WOOD_L = (140, 120, 92)         # 木头受光面
+WOOD_D = (80, 66, 48)           # 木板缝 / 年轮暗
+JERRY = (88, 100, 84)           # 帆布油桶（橄榄）
+JERRY_D = (62, 72, 60)
+GUNM = (58, 64, 74)             # 机枪机匣深枪钢
+GUNM_L = (88, 96, 108)
 
 # ---------------- 亮色系「灰蓝 / 炭黑」数码迷彩家族（比苏联铝蓝略冷、更干净） ----------------
 CD_B = (132, 152, 170)       # 亮灰蓝主装甲
@@ -129,9 +175,11 @@ def main():
     # A1. 车腹托带舱（两履带之间）
     h.box(14, 158, 32, 67, 8, 19, CD_DD, material=MAT_MATTE)
     h.rrect_prism(10, 162, 30, 69, 10, 21, 5.0, CD_D, taper_bottom=2.0, material=MAT_SATIN)
+    # 车腹外圈托板：随车身大圆角收边（封住圆角下方空腔，不再露黑洞）
+    h.rrect_prism(8, 166, 6, 91, 11, 17, 10.0, CD_D, taper_bottom=2.0, material=MAT_SATIN)
 
     # A2. 宽体高大方正主壳体（x 6..172, y 2..97, z 18..46）
-    h.rrect_prism(6, 172, 2, 97, 18, 46, 15.0, CD_B, taper_bottom=2.2, taper_top=1.6, material=MAT_SATIN)
+    h.rrect_prism(6, 172, 2, 97, 18, 46, 22.0, CD_B, taper_bottom=3.4, taper_top=3.0, material=MAT_SATIN)
     # 侧面上缘折边亮线（z 45）
     for side_y in (2, 97):
         for x in range(8, 171):
@@ -141,8 +189,8 @@ def main():
                 h.rgb[18, side_y, x] = CD_D
 
     # A3. 车首：下首板（小倾角）+ 首上大倾角箭簇（z 30..46 逐层后收）
-    h.rrect_prism(160, 173, 8, 91, 17, 29, 10.0, CD_D, taper_bottom=2.4, material=MAT_SATIN)
-    h.rrect_prism(160, 172, 10, 89, 5, 18, 12.0, CD_D, taper_bottom=4.0, material=MAT_SATIN)   # 前下首补板（最低段，封住前视缺口）
+    h.rrect_prism(160, 173, 8, 91, 17, 29, 16.0, CD_D, taper_bottom=2.8, material=MAT_SATIN)
+    h.rrect_prism(160, 172, 10, 89, 5, 18, 15.0, CD_D, taper_bottom=4.0, material=MAT_SATIN)   # 前下首补板（最低段，封住前视缺口）
     for yy_ in range(14, 86, 8):                                       # 前下首竖向加强肋 + 亮棱
         h.box(172, 172, yy_, yy_ + 1, 6, 17, CD_B, material=MAT_SATIN)
     h.box(166, 172, 48, 51, 6, 18, CD_BL, material=MAT_SATIN)          # 前下首中央牵引/吊装梁
@@ -167,26 +215,19 @@ def main():
                 if len(xs) and z >= 30:
                     h.rgb[z, xs[-1], x] = CHAR if (x + z) % 2 else CHAR_L
 
-    # A4. 车首中央「矩形开口」：嵌入电磁炮槽（暗腔 + 装甲领圈 + 顶部压檐）
-    for zz_ in range(30, 38):                                   # 真·凹槽：清掉槽内车体 voxel（炮根填进去不重叠）
-        for yy_ in range(int(CY) - 6, int(CY) + 7):
-            for xx_ in range(150, 175):
-                h.occ[zz_, yy_, xx_] = False; h.emi[zz_, yy_, xx_] = False
-    h.box(150, 150, int(CY) - 6, int(CY) + 6, 30, 37, DARK, material=MAT_MATTE)        # 槽底暗腔背板
-    for sgn in (-1, 1):                                         # 两侧领圈壁（贴在槽壁外侧）
-        ya, yb = (int(CY) - 9, int(CY) - 7) if sgn < 0 else (int(CY) + 7, int(CY) + 9)
-        h.box(148, 173, ya, yb, 29, 41, CD_D, material=MAT_SATIN)
-        for yy_ in range(ya, yb + 1):
-            if h.occ[40, yy_, 172]:
-                h.rgb[40, yy_, 172] = STEEL_L
-        h.box(173, 173, ya, yb, 30, 40, STEEL_L, material=MAT_CHROME)
-    h.box(148, 174, int(CY) - 9, int(CY) + 9, 38, 41, CD_BL, material=MAT_SATIN)      # 顶部压檐（遮住炮根）
-    h.box(174, 174, int(CY) - 9, int(CY) + 9, 38, 41, STEEL_L, material=MAT_CHROME)   # 檐口亮缘
-    # 下方小挡唇（与首下相连）
-    h.box(172, 175, int(CY) - 8, int(CY) + 8, 28, 29, CD_D, material=MAT_SATIN)       # 下挡唇
+    # A4. 车首甲板左侧：反步兵机枪基座（去掉电磁炮槽与炮管后，首上恢复完整大倾角；
+    #     仅留一个小圆形枪座坑 + 四角加强螺栓，机枪本体为独立零件 gun）
+    MGX, MGY = 150.0, CY - 17.0                                  # (150, 32.5) → 中线偏左 17 体素
+    mgy = int(MGY)
+    h.rrect_prism(144, 156, MGY - 6.5, MGY + 6.5, 46, 47, 4.0, CD_DD, material=MAT_MATTE)   # 座圈坑（暗）
+    h.box(144, 145, mgy - 6, mgy + 7, 47, 47, STEEL_D, material=MAT_SATIN)                  # 坑前后缘钢边
+    h.box(155, 156, mgy - 6, mgy + 7, 47, 47, STEEL_D, material=MAT_SATIN)
+    for (xx_, yy_) in ((142, 25), (142, 40), (158, 25), (158, 40)):                         # 四角加强螺栓
+        h.box(xx_ - 1, xx_ + 1, yy_ - 1, yy_ + 1, 46, 47, CD_D, material=MAT_SATIN)
+        h.rgb[47, yy_, xx_] = STEEL_L
 
     # A5. 车尾：隆起场环围壳（x 2..46, y 12..87, z 46..58）+ 围壳顶液冷散热百叶
-    h.rrect_prism(2, 46, 12, 87, 46, 58, 11.0, CD_B, taper_top=2.2, material=MAT_SATIN)
+    h.rrect_prism(2, 46, 12, 87, 46, 58, 15.0, CD_B, taper_top=4.0, material=MAT_SATIN)
     # 围壳正面过渡台阶（与甲板接缝）
     h.box(44, 46, 16, 83, 47, 50, CD_D, material=MAT_SATIN)
     for x in range(8, 43):                                     # 百叶：厚片 CD_D + 冷蓝辉光缝
@@ -363,8 +404,160 @@ def main():
     paint_front(h, int(CY) - 22, 36, FERRY_MASK, WHITE_PAINT, mat=MAT_MATTE)
     paint_front(h, int(CY) + 14, 36, FERRY_MASK, WHITE_PAINT, mat=MAT_MATTE)
 
+    # A12. 战斗要塞「乱七八糟」外挂杂件（甲板 / 侧裙上沿 / 围壳两侧）
+    #      帆布卷·铁锹撬棍·工具箱·备用负重轮·圆木·木箱·油桶·电缆盘·弹药箱·备用履带板·软管电缆
+    #      （全部在 finish 前添加，吃同一套 AO / 明暗 / 倒角档位）
+    # —— 左舷甲板（y 10..30）
+    # ① 帆布 / 防水布卷（沿 x 横放）+ 三道捆扎带 + 下垂一角
+    h.cyl_x(17.0, 51.0, 4.2, 48, 72, TARP, material=MAT_MATTE)
+    for xb in (52, 60, 68):
+        h.cyl_x(17.0, 51.0, 4.7, xb, xb, TARP_D, material=MAT_MATTE)
+    h.box(54, 64, 21, 24, 46, 47, TARP_D, material=MAT_MATTE)
+    h.box(55, 63, 21, 23, 47, 48, TARP, material=MAT_MATTE)
+    # ② 工具箱 + 叠放小弹药箱（x 98..110, y 12..24）
+    h.box(98, 110, 12, 24, 46, 51, CD_D, material=MAT_SATIN)
+    h.box(98, 110, 12, 24, 51, 52, CD_BL, material=MAT_SATIN)
+    for xl in (100, 104, 108):
+        h.box(xl, xl, 12, 12, 50, 52, STEEL_L, material=MAT_CHROME)
+        h.box(xl, xl, 24, 24, 50, 52, STEEL_D, material=MAT_SATIN)
+    for xh in (101, 107):
+        h.box(xh, xh + 1, 15, 21, 52, 53, STEEL_D, material=MAT_CHROME)
+    h.box(101, 107, 14, 20, 52, 55, CD_DD, material=MAT_SATIN)
+    h.box(101, 107, 14, 20, 55, 56, CD_D, material=MAT_SATIN)
+    h.box(102, 106, 16, 18, 56, 56, CD_BL, material=MAT_SATIN)
+    # ③ 备用负重轮（平放：橡胶轮缘 + 亮钢轮毂 + 轴孔 + 6 颗螺栓）
+    h.cyl_z(122, 18.0, 6.0, 46, 48, RUBBER, material=MAT_MATTE)
+    h.cyl_z(122, 18.0, 4.8, 46, 49, RUBBER_HI, material=MAT_MATTE)
+    h.cyl_z(122, 18.0, 3.6, 46, 50, STEEL_D, material=MAT_SATIN)
+    h.cyl_z(122, 18.0, 2.0, 46, 51, STEEL, material=MAT_CHROME)
+    h.cyl_z(122, 18.0, 0.9, 46, 52, DARK, material=MAT_MATTE)
+    for a6 in range(0, 360, 60):
+        bx = int(round(122 + 2.9 * math.cos(math.radians(a6))))
+        by = int(round(18.0 + 2.9 * math.sin(math.radians(a6))))
+        if 0 <= by < L:
+            h.rgb[50, by, bx] = STEEL_L
+    # ④ 铁锹 + 撬棍（绑在帆布卷旁）
+    h.box(48, 64, 27, 28, 46, 47, WOOD, material=MAT_MATTE)
+    h.box(64, 68, 26, 29, 46, 47, STEEL_D, material=MAT_CHROME)
+    h.box(48, 66, 29, 29, 46, 46, STEEL_D, material=MAT_CHROME)
+    h.box(66, 67, 28, 30, 46, 47, STEEL_D, material=MAT_CHROME)
+    # ⑤ 帆布油桶（单只，左舷后段）
+    h.box(70, 76, 22, 28, 46, 51, JERRY, material=MAT_SATIN)
+    h.box(70, 76, 22, 28, 51, 51, JERRY_D, material=MAT_SATIN)
+    h.box(70, 76, 25, 25, 46, 50, JERRY_D, material=MAT_MATTE)
+    h.box(72, 74, 24, 26, 52, 52, CD_D, material=MAT_SATIN)
+    h.box(71, 75, 24, 24, 52, 53, STEEL_D, material=MAT_SATIN)
+
+    # —— 右舷甲板（y 70..92）
+    # ⑥ 圆木（沿侧裙上沿横放 x 44..70）+ 三道钢带 + 端面亮木芯
+    h.cyl_x(87.0, 50.0, 3.2, 44, 70, WOOD, material=MAT_MATTE)
+    for xb in (48, 56, 64):
+        h.cyl_x(87.0, 50.0, 3.6, xb, xb, STEEL_D, material=MAT_SATIN)
+    for xe in (44, 70):
+        h.cyl_x(87.0, 50.0, 1.9, xe, xe, WOOD_L, material=MAT_MATTE)
+        h.cyl_x(87.0, 50.0, 0.7, xe, xe, WOOD_D, material=MAT_MATTE)
+    # ⑦ 木箱两件（x 50..66, y 74..84；角铁包角 + 木板缝）
+    h.box(50, 58, 74, 84, 46, 52, WOOD, material=MAT_MATTE)
+    h.box(50, 58, 74, 84, 52, 52, WOOD_L, material=MAT_MATTE)
+    for yp in range(76, 84, 2):
+        for xx_ in range(51, 58):
+            if h.occ[52, yp, xx_]:
+                h.rgb[52, yp, xx_] = WOOD_D
+    for (xx_, yy_) in ((50, 74), (58, 74), (50, 84), (58, 84)):
+        h.box(xx_, xx_, yy_, yy_, 46, 52, STEEL_D, material=MAT_SATIN)
+    for xx_ in range(51, 58, 2):
+        for zz_ in range(47, 52, 2):
+            h.rgb[zz_, 74, xx_] = WOOD_D
+    h.box(59, 66, 76, 84, 46, 50, WOOD_L, material=MAT_MATTE)
+    h.box(59, 66, 76, 84, 50, 50, WOOD, material=MAT_MATTE)
+    for yp in range(77, 84, 2):
+        for xx_ in range(60, 66):
+            if h.occ[50, yp, xx_]:
+                h.rgb[50, yp, xx_] = WOOD_D
+    h.box(59, 59, 76, 84, 46, 50, STEEL_D, material=MAT_SATIN)
+    # ⑧ 帆布油桶 ×2（x 70..79, y 74..80）+ 固定横带
+    for xj in (70, 75):
+        h.box(xj, xj + 4, 74, 80, 46, 52, JERRY, material=MAT_SATIN)
+        h.box(xj, xj + 4, 74, 80, 52, 52, JERRY_D, material=MAT_SATIN)
+        h.box(xj, xj + 4, 77, 77, 46, 51, JERRY_D, material=MAT_MATTE)
+        h.box(xj + 1, xj + 3, 76, 78, 53, 53, CD_D, material=MAT_SATIN)
+        h.box(xj + 2, xj + 2, 75, 75, 53, 54, STEEL_D, material=MAT_SATIN)
+    h.box(70, 79, 82, 83, 46, 50, STEEL_D, material=MAT_SATIN)
+    # ⑨ 电缆盘（x 102..110, y≈80）+ 放出来的一段粗缆
+    h.cyl_x(80.0, 50.5, 4.6, 102, 110, CHAR, material=MAT_MATTE)
+    h.cyl_x(80.0, 50.5, 5.6, 102, 103, CD_D, material=MAT_SATIN)
+    h.cyl_x(80.0, 50.5, 5.6, 109, 110, CD_D, material=MAT_SATIN)
+    h.cyl_x(80.0, 50.5, 1.4, 102, 110, STEEL_D, material=MAT_CHROME)
+    for xb in (105, 107):
+        h.cyl_x(80.0, 50.5, 4.9, xb, xb, SLATE, material=MAT_MATTE)
+    h.box(104, 108, 73, 75, 46, 47, CD_DD, material=MAT_SATIN)
+    h.tube((111.0, 80.0, 47.5), (118.0, 74.5, 47.0), 0.8, CHAR, material=MAT_MATTE)
+    # ⑩ 叠放弹药箱（x 118..130, y 78..88）+ 琥珀弹药标识条
+    h.box(118, 130, 78, 88, 46, 50, CD_D, material=MAT_SATIN)
+    h.box(118, 130, 78, 88, 50, 51, CD_BL, material=MAT_SATIN)
+    for xl in (120, 124, 128):
+        h.box(xl, xl, 78, 78, 49, 51, STEEL_L, material=MAT_CHROME)
+    h.box(119, 122, 82, 82, 51, 51, AMBER, material=MAT_GLASS)
+    h.box(119, 122, 84, 84, 51, 51, AMBER, material=MAT_GLASS)
+    h.box(123, 128, 80, 86, 51, 54, CD_DD, material=MAT_SATIN)
+    h.box(123, 128, 80, 86, 54, 54, CD_D, material=MAT_SATIN)
+    h.box(125, 126, 82, 84, 55, 55, STEEL_L, material=MAT_CHROME)
+    # ⑪ 备用履带板（右舷前甲板 3 片叠放：炭黑链板 + 亮棱 + 胶垫点）
+    for i in range(3):
+        xb0 = 156 - i * 3
+        h.box(xb0 - 2, xb0, 66, 77, 46, 47 + (i % 2), LINK, material=MAT_MATTE)
+        h.box(xb0 - 2, xb0, 66, 66, 46, 48, STEEL_D, material=MAT_SATIN)
+        for yh in range(68, 77, 2):
+            h.rgb[47, yh, xb0 - 1] = RUBBER_HI
+            h.rgb[47, yh, xb0 - 2] = RUBBER_HI
+
+    # —— 侧裙上沿（z 44..48；左舷 y 0..4 / 右舷 y 96..99）
+    # ⑫ 左舷：圆木 + 长条随车储物箱 + 铁锹 + 撬棍
+    h.cyl_x(2.0, 46.6, 2.6, 28, 56, WOOD, material=MAT_MATTE)
+    for xb in (34, 42, 50):
+        h.cyl_x(2.0, 46.6, 3.0, xb, xb, STEEL_D, material=MAT_SATIN)
+    h.box(60, 84, 0, 3, 44, 48, CD_D, material=MAT_SATIN)
+    h.box(60, 84, 0, 3, 48, 48, CD_BL, material=MAT_SATIN)
+    for xl in (62, 71, 80):
+        h.box(xl, xl, 0, 0, 47, 48, STEEL_L, material=MAT_CHROME)
+    for xh in (64, 74, 82):
+        h.box(xh, xh + 1, 1, 2, 49, 49, STEEL_D, material=MAT_CHROME)
+    h.box(90, 104, 1, 2, 44, 45, WOOD, material=MAT_MATTE)
+    h.box(104, 108, 0, 3, 44, 46, STEEL_D, material=MAT_CHROME)
+    h.box(90, 106, 4, 4, 44, 44, STEEL_D, material=MAT_CHROME)
+    h.box(106, 107, 3, 5, 44, 45, STEEL_D, material=MAT_CHROME)
+    # ⑬ 右舷：油桶架 ×2 + 侧挂备用履带板 ×4 + 拖曳钢缆（盘绕件）
+    for xj in (30, 36):
+        h.box(xj, xj + 4, 96, 99, 44, 51, JERRY, material=MAT_SATIN)
+        h.box(xj, xj + 4, 96, 99, 51, 51, JERRY_D, material=MAT_SATIN)
+        h.box(xj, xj + 4, 97, 97, 44, 50, JERRY_D, material=MAT_MATTE)
+        h.box(xj + 1, xj + 3, 98, 98, 52, 52, CD_D, material=MAT_SATIN)
+    h.box(29, 41, 97, 99, 47, 49, STEEL_D, material=MAT_SATIN)
+    for i in range(4):
+        xs0 = 50 + i * 7
+        h.box(xs0, xs0 + 5, 97, 99, 44, 48, LINK, material=MAT_MATTE)
+        h.box(xs0, xs0 + 5, 99, 99, 44, 44, STEEL_D, material=MAT_SATIN)
+        h.box(xs0, xs0 + 5, 99, 99, 48, 48, RUBBER_HI, material=MAT_MATTE)
+        h.rgb[46, 99, xs0 + 2] = DARK
+        h.rgb[46, 99, xs0 + 3] = DARK
+    # ⑭ 围壳两侧：软管 / 电缆（从围壳顶垂到甲板）+ 尾部小杂物
+    h.tube((8.0, 14.0, 58.0), (30.0, 8.0, 48.5), 0.9, CHAR, material=MAT_MATTE)
+    h.tube((10.0, 86.0, 59.0), (40.0, 92.0, 49.5), 0.8, STEEL_D, material=MAT_SATIN)
+    h.tube((36.0, 60.0, 59.5), (52.0, 70.0, 48.0), 0.8, CHAR_L, material=MAT_MATTE)
+    h.box(34, 42, 56, 62, 59, 61, JERRY_D, material=MAT_SATIN)                 # 围壳顶小油壶
+    h.box(35, 41, 57, 61, 61, 61, CD_D, material=MAT_SATIN)
+    h.box(37, 39, 58, 60, 62, 62, STEEL_D, material=MAT_CHROME)
+
+    # A13. 砍棱：侧裙上下外缘倒角（最外一层上下缘各退 1 体素）+ 整体四角平面圆角 R=24
+    for zz_, yy_, yi_ in ((43, 0, 1), (4, 0, 1), (43, 99, 98), (4, 99, 98)):
+        for xx_ in range(1, 176):
+            if h.occ[zz_, yy_, xx_] and h.occ[zz_, yi_, xx_]:
+                h.occ[zz_, yy_, xx_] = False
+                h.emi[zz_, yy_, xx_] = False
+    chamfer_plan(h, 6, 174, 1, 98, 24)
+
     finish(h)
-    parts.append(export_part(h, OUT, "hull", pivot=(90.0, CY, 0.0), axis=None))
+    parts.append(export_part(widen(h), OUT, "hull", pivot=(90.0, PY(CY), 0.0), axis=None))
 
     # =====================================================================
     # B. 履带 ×2（宽履带，只露底缘）+ 主动/诱导轮 ×4
@@ -374,74 +567,77 @@ def main():
     for nm, (y0, y1) in tracks.items():
         tv = track_vol(W, L, H, y0, y1, x0=TRK_X0, x1=TRK_X1, zc=TRK_ZC, r_out=TRK_RO, r_in=TRK_RI,
                        wheels=WHEELS, wheel_r=5.0, colors=TCOL)
-        parts.append(export_part(tv, OUT, nm, pivot=(85.0, (y0 + y1) / 2.0, TRK_ZC), axis=None))
+        parts.append(export_part(widen(tv), OUT, nm, pivot=(85.0, PY((y0 + y1) / 2.0), TRK_ZC), axis=None))
     spk = {
         "sprocket_front_l": (154.0, 11, 18), "sprocket_rear_l": (16.0, 11, 18),
         "sprocket_front_r": (154.0, 81, 88), "sprocket_rear_r": (16.0, 81, 88),
     }
     for nm, (cx, y0, y1) in spk.items():
         sv = sprocket_vol(W, L, H, cx, y0, y1, cz=TRK_ZC, r_tip=6.2, r_root=4.9, colors=TCOL, n_teeth=8)
-        parts.append(export_part(sv, OUT, nm, pivot=(cx, (y0 + y1) / 2.0, TRK_ZC), axis="y", limits=(-180.0, 180.0)))
+        parts.append(export_part(widen(sv), OUT, nm, pivot=(cx, PY((y0 + y1) / 2.0), TRK_ZC), axis="y", limits=(-180.0, 180.0)))
 
     # =====================================================================
-    # C. 嵌入式电磁炮 gun（无炮塔；绕首部耳轴 (148, CY, 34) 小俯仰 −6..+12°）
+    # C. 偏左短反步兵机枪 gun（遥控武器站；绕座圈耳轴 (150, CY-17, 48) 小俯仰 −8..+10°）
+    #    机匣 11 体素 + 枪管很短（全长仅 18 体素 ≈ 1.1 m / 车长 10 m），无长炮管、无炮塔
     # =====================================================================
     g = VoxelVolume(W, L, H)
-    yi = int(CY)
-    # 炮尾摇架（藏在首上暗槽里）
-    g.rrect_prism(150, 154, CY - 6.0, CY + 6.0, 30, 37, 2.4, CD_D, taper_top=1.0, material=MAT_SATIN)
-    g.box(150, 152, int(CY) - 3, int(CY) + 3, 31, 36, STEEL_D, material=MAT_SATIN)
-    g.cyl_y(148.0, 34.0, 2.2, yi - 9, yi - 7, STEEL_D, material=MAT_SATIN)
-    g.cyl_y(148.0, 34.0, 2.2, yi + 7, yi + 9, STEEL_D, material=MAT_SATIN)
-    # 炮根护套（与车体融合的方形炮衣）
-    g.rrect_prism(152, 161, CY - 5.0, CY + 5.0, 30, 37, 2.0, CD_D, taper_top=0.8, material=MAT_SATIN)
-    for s2 in (-1, 1):
-        g.box(153, 160, yi + s2 * 5, yi + s2 * 5, 31, 36, CD_B, material=MAT_SATIN)
-        for xc in (152, 156):
-            g.rgb[35, yi + s2 * 5, xc] = STEEL_L
-            g.rgb[32, yi + s2 * 5, xc] = STEEL_L
-    # 细长炮管（x 158..178；矩形双轨：上下两片磁屏蔽梁 + 侧向铜导轨 + 中央导槽辉光）
-    X0, X1 = 160, 230
-    for (zlo, zhi, zface) in ((30, 32, 30), (35, 37, 37)):
-        g.box(X0, X1, yi - 3, yi + 3, zlo, zhi, CD_D, material=MAT_SATIN)
-        g.box(X0, X1, yi - 3, yi - 3, zlo, zhi, CD_B, material=MAT_SATIN)
-        g.box(X0, X1, yi + 3, yi + 3, zlo, zhi, CD_B, material=MAT_SATIN)
-    g.box(X0, X1, yi - 3, yi - 3, 33, 34, STEEL_L, material=MAT_CHROME)     # 侧导轨亮面
-    g.box(X0, X1, yi + 3, yi + 3, 33, 34, STEEL_L, material=MAT_CHROME)
-    g.box(X0, X1, yi - 2, yi + 2, 33, 34, DARK, material=MAT_MATTE)         # 中央导槽暗腔
-    for xc in range(X0, X1 + 1):                                            # 导轨辉光（分段青点）
-        if (xc // 3) % 3 != 2:
-            g.box(xc, xc, yi - 1, yi + 1, 34, 34, CYAN, emissive=True, material=MAT_MATTE)
-    # 分段冷却套（每 4 一格加粗环）+ 磁屏蔽箍（炭黑）
-    for xr in (163, 168, 173, 178, 183, 188, 193, 198, 203, 208, 213, 218, 223):
-        g.box(xr, xr + 1, yi - 4, yi + 4, 29, 38, STEEL_D, material=MAT_SATIN)
-        g.rgb[38, yi - 4, xr] = STEEL_L
-        g.rgb[38, yi + 4, xr] = STEEL_L
-        g.rgb[38, yi - 4, xr + 1] = STEEL_L
-        g.rgb[38, yi + 4, xr + 1] = STEEL_L
-        g.box(xr + 1, xr + 1, yi - 3, yi + 3, 33, 34, LINK, material=MAT_MATTE)   # 冷却套中缝
-    for xr in (165, 171, 176, 181, 186, 191, 196, 201, 206, 211, 216, 221, 226):
-        g.box(xr, xr, yi - 3, yi + 3, 29, 29, CHAR, material=MAT_SATIN)
-        g.box(xr, xr, yi - 3, yi + 3, 38, 38, CHAR_L, material=MAT_SATIN)
-    # 炮口消焰 / 制退框架（x 178..183，细长小框）
-    BX0, BX1 = 230, 235
-    g.box(BX0, BX1, yi - 4, yi - 3, 30, 37, CD_D, material=MAT_SATIN)
-    g.box(BX0, BX1, yi + 3, yi + 4, 30, 37, CD_D, material=MAT_SATIN)
-    g.box(BX0, BX1, yi - 4, yi + 4, 29, 30, CD_D, material=MAT_SATIN)
-    g.box(BX0, BX1, yi - 4, yi + 4, 37, 38, CD_D, material=MAT_SATIN)
-    g.box(BX1, BX1, yi - 4, yi - 3, 31, 36, STEEL_L, material=MAT_CHROME)
-    g.box(BX1, BX1, yi + 3, yi + 4, 31, 36, STEEL_L, material=MAT_CHROME)
-    g.box(BX1, BX1, yi - 4, yi + 4, 29, 30, STEEL_L, material=MAT_CHROME)
-    g.box(BX1, BX1, yi - 4, yi + 4, 37, 38, STEEL_L, material=MAT_CHROME)
-    for xr in range(BX0, BX1 + 1, 2):                                       # 框架上散热竖槽
-        g.rgb[38, yi, xr] = DARK
-        g.rgb[37, yi - 4, xr] = DARK
-        g.rgb[37, yi + 4, xr] = DARK
-    g.box(BX1, BX1, yi - 1, yi + 1, 33, 35, DARK, material=MAT_MATTE)       # 炮口内膛黑孔
-    g.box(BX1 + 0, BX1, yi - 2, yi + 2, 32, 36, CD_DD, material=MAT_SATIN)
-    g.box(BX1, BX1, yi - 1, yi + 1, 33, 35, DARK, material=MAT_MATTE)
+    YL, YH = 30, 35                                              # 机匣 y 30..35（中线 32.5 = CY-17，偏左）
+    # 回转座（落进 hull 座圈坑）
+    g.rrect_prism(145, 155, 29, 36, 47, 48, 2.6, CD_D, taper_top=0.8, material=MAT_SATIN)   # 底座环
+    g.cyl_z(MGX, MGY, 2.4, 48, 49, STEEL_D, material=MAT_SATIN)                            # 回转轴
+    g.cyl_z(MGX, MGY, 2.8, 49, 50, CD_B, material=MAT_SATIN)
+    # 摇架耳轴（两侧）
+    g.box(148, 152, YL - 1, YL - 1, 50, 52, STEEL_D, material=MAT_SATIN)
+    g.box(148, 152, YH + 1, YH + 1, 50, 52, STEEL_D, material=MAT_SATIN)
+    # 机匣（短粗方形，深枪钢）：x 146..157, y 30..35, z 50..53
+    g.box(146, 157, YL, YH, 50, 53, GUNM, material=MAT_SATIN)
+    g.box(147, 156, YL + 1, YH - 1, 54, 54, GUNM_L, material=MAT_SATIN)                    # 顶盖（略抬 1 级）
+    g.box(146, 157, YL, YH, 53, 53, GUNM_L, material=MAT_SATIN)
+    g.box(157, 157, YL + 1, YH - 1, 51, 52, GUNM_L, material=MAT_SATIN)                    # 前端箍
+    for xs_ in range(148, 156, 2):                                                        # 机匣两侧散热竖槽
+        for zz_ in (51, 52):
+            g.rgb[zz_, YL, xs_] = DARK
+            g.rgb[zz_, YH, xs_] = DARK
+    # 外挂弹箱（机匣左侧，靠车体外沿）+ 黄铜弹链
+    g.box(147, 153, 24, 29, 49, 55, CD_D, material=MAT_SATIN)                              # 弹箱
+    g.box(147, 153, 24, 29, 55, 55, CD_BL, material=MAT_SATIN)                             # 箱盖
+    g.box(147, 153, 24, 24, 50, 51, CD_DD, material=MAT_SATIN)                             # 侧面凹腰
+    g.box(146, 147, 26, 27, 55, 55, AMBER, material=MAT_GLASS)                             # 余弹指示灯（琥珀）
+    g.emi[55, 26, 147] = True
+    for xb in range(148, 154):                                                            # 弹链（从箱顶跨进机匣左侧）
+        g.rgb[55, 29, xb] = BRASS
+        g.rgb[54, 30, xb] = BRASS
+    # 光电观瞄盒（机匣右侧，遥控武器站）：小方形 + 青色镜片
+    g.box(149, 155, 36, 40, 52, 57, CD_D, material=MAT_SATIN)
+    g.box(150, 154, 37, 39, 57, 57, CD_BL, material=MAT_SATIN)
+    g.box(155, 155, 37, 39, 54, 56, GLASS, material=MAT_GLASS)
+    g.box(155, 155, 38, 38, 55, 55, CYAN, emissive=True, material=MAT_GLASS)
+    # 小枪盾（只护机匣正面：x 157..158, y 25..35, z 49..56；右侧让出观瞄盒正前方视界）
+    g.rrect_prism(157, 158, 25, 35, 49, 56, 2.6, CD_B, taper_top=3.0, material=MAT_SATIN)
+    for yy_ in range(25, 36):
+        if g.occ[56, yy_, 158]:
+            g.rgb[56, yy_, 158] = CD_BL                                             # 盾顶折边亮线
+        if g.occ[49, yy_, 158]:
+            g.rgb[49, yy_, 158] = CD_D                                              # 盾下缘暗折边
+    for yy_ in range(27, 34, 3):                                                    # 盾上散热百叶短槽
+        g.rgb[52, yy_, 158] = DARK
+    g.rgb[55, 27, 158] = CYAN; g.emi[55, 27, 158] = True; g.mat[55, 27, 158] = MAT_GLASS   # 盾上警示小灯
+    # 短枪管（很短：x 158..167 共 10 体素，2×2 口径，中轴 z 51..52 / y 32..33）
+    g.box(158, 166, 32, 33, 51, 52, CHAR, material=MAT_SATIN)                              # 枪管
+    for xb in range(158, 167):
+        g.rgb[52, 32, xb] = GUNM_L                                                         # 管顶高光
+    g.box(159, 162, 31, 34, 50, 53, CD_D, material=MAT_SATIN)                              # 气冷散热套（短）
+    g.box(162, 162, 31, 34, 50, 53, CD_DD, material=MAT_SATIN)                             # 散热套后环槽
+    g.box(163, 163, 31, 34, 50, 53, CD_BL, material=MAT_SATIN)                             # 散热套前亮环
+    # 枪口制退/消焰器（x 165..167，粗 4×4，侧向开槽 + 黑膛孔）
+    g.box(165, 167, 31, 34, 50, 53, STEEL_D, material=MAT_SATIN)
+    g.rgb[53, 31, 165] = STEEL_L; g.rgb[53, 34, 165] = STEEL_L
+    g.rgb[50, 31, 167] = STEEL_L; g.rgb[50, 34, 167] = STEEL_L
+    for xr in (165, 167):
+        g.rgb[51, 31, xr] = DARK; g.rgb[52, 34, xr] = DARK                                 # 侧向泄气槽
+    g.box(167, 167, 32, 33, 51, 52, DARK, material=MAT_MATTE)                              # 枪口黑孔
     finish(g, wt=1.13, cs=0.80, ao=0.15, za=0.95)
-    parts.append(export_part(g, OUT, "gun", pivot=(151.0, CY, 34.0), axis="y", limits=(-6.0, 12.0)))
+    parts.append(export_part(widen(g), OUT, "gun", pivot=(MGX, PY(MGY), 48.0), axis="y", limits=(-8.0, 10.0)))
 
     # =====================================================================
     # D. 可回转任务舱 pod（扁平、行军收平；绕 z 轴 (116, CY, 46) 回转 ±180°）
@@ -482,7 +678,7 @@ def main():
         for x in range(106, 116, 2):
             p.rgb[54, yy_, x] = CD_L
     finish(p, wt=1.14, cs=0.82, ao=0.14, za=0.95)
-    parts.append(export_part(p, OUT, "pod", pivot=(116.0, CY, 46.0), axis="z", limits=(-180.0, 180.0)))
+    parts.append(export_part(widen(p), OUT, "pod", pivot=(116.0, PY(CY), 46.0), axis="z", limits=(-180.0, 180.0)))
 
     # =====================================================================
     # E. 车尾曲率场环 ring（嵌在围壳内；绕 x 轴 (3.5, CY, 30) 旋转）
@@ -539,7 +735,7 @@ def main():
         aa = np.abs(((deg - a0 + 180) % 360) - 180)
         m = (xx == 1) & (rho >= 23.2) & (rho <= 24.6) & (aa < 2.6)
         r.rgb[m] = AMBER; r.emi[m] = True; r.mat[m] = MAT_GLASS
-    parts.append(export_part(r, OUT, "ring", pivot=(3.5, CY, 30.0), axis="x", limits=(-360.0, 360.0)))
+    parts.append(export_part(widen(r), OUT, "ring", pivot=(3.5, PY(CY), 30.0), axis="x", limits=(-360.0, 360.0)))
 
     # =====================================================================
     # F. 牺牲式缓冲壳 ×4（buffer_t / b / l / r；薄装甲瓦 11.25° 分块）
@@ -572,7 +768,7 @@ def main():
                 if 0 <= yy_ < L and 0 <= zz_ < H and b.occ[zz_, yy_, 1]:
                     if nm == ("buffer_t" if 45 <= aa < 135 else "buffer_b" if -135 <= aa < -45 else "buffer_r" if -45 <= aa < 45 else "buffer_l"):
                         b.rgb[zz_, yy_, 1] = STEEL_L
-        parts.append(export_part(b, OUT, nm, pivot=(1.0, CY, 30.0), axis=None))
+        parts.append(export_part(widen(b), OUT, nm, pivot=(1.0, PY(CY), 30.0), axis=None))
 
     # =====================================================================
     # G. 四角液压锚桩 ×4（anchor_fl / fr / rl / rr；跃迁前落地锁地）
@@ -593,10 +789,11 @@ def main():
         a.box(xc - 2, xc + 2, min(yc, yc + sgn * 4), max(yc, yc + sgn * 4), 13, 15, STEEL_D, material=MAT_SATIN)
         # 顶端琥珀状态灯
         a.box(xc - 1, xc + 1, yc - 1, yc + 1, 18, 18, AMBER, material=MAT_GLASS); a.emi[18, yc, xc] = True
+        chamfer_plan(a, 6, 174, 1, 98, 12)       # 脚盘随车身圆角略削角（小半径保留脚盘）
         finish(a, ao=0.14)
-        parts.append(export_part(a, OUT, nm, pivot=(float(xc), float(yc), 18.0), axis="z", limits=(-180.0, 180.0)))
+        parts.append(export_part(widen(a), OUT, nm, pivot=(float(xc), PY(float(yc)), 18.0), axis="z", limits=(-180.0, 180.0)))
 
-    rig = write_rig_manifest(OUT, parts, (W, L, H))
+    rig = write_rig_manifest(OUT, parts, (W, L_OUT, H))
     print("tank C-67 rig:", rig, "parts:", len(parts))
     tot = 0
     for p in parts:
