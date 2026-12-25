@@ -71,6 +71,8 @@ def point_on_building(pg, uid):
         const s = window.__BUILDINGS.screenOf(b);
         for (let fy = 0.30; fy <= 0.86; fy += 0.04) for (let fx = 0.34; fx <= 0.66; fx += 0.04) {
             const x = s.x + s.w * fx, y = s.y + s.h * fy;
+            if (x < 6 || y < 6 || x > window.innerWidth - 6 || y > window.innerHeight - 6) continue;   // v3.11：跳过视口外 / 被 HUD 盖住的点
+            const el = document.elementFromPoint(x, y); if (!el || el.tagName !== 'CANVAS' || !el.parentElement || el.parentElement.id !== 'viewport') continue;
             const h = window.__TACTICAL.pickBuildingAt(x, y);
             if (h && h.uid === uid) return [x, y];
         }
