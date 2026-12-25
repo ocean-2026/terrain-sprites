@@ -67,7 +67,8 @@ SPECS = {
     "printer": dict(
         rig="printer_factory_rig", cx=47.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
         title="3D LASER PRINTING FACTORY", sub="FOLDED BUNDLE → 3D LASER PRINTING FACTORY",
-        game=dict(S=256.0 / (96.0 * math.sqrt(2.0)), w=256),
+        # v3.11：打印厂改为 3×3 格（w = 128*3 = 384；S 同比例放大 1.5×：底菱形 96√2 vox × S = 384 px）
+        game=dict(S=384.0 / (96.0 * math.sqrt(2.0)), w=384),
         slots={
             "L1_base":    (30, 54, 3, 0.0, 0.0, 0.0),
             "L2_frame":   (26, 46, 5, 0.0, 0.0, 3.0),
@@ -567,7 +568,7 @@ def game_fit(target):
     g = tg["game"]
     cx, cy = tg["cx"], tg["cy"]
     S = g["S"]
-    cell = 4 if g["w"] == 512 else 2
+    cell = g["w"] // 128
     half_w = g["w"] * 0.5
     half_h = 32 * cell
     ld = UR.load_rig(RIGS / tg["rig"] / "rig.json")

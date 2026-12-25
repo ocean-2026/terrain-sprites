@@ -129,7 +129,7 @@ def main():
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.10"), info["ver"]
+        assert info["ver"].startswith("3.11"), info["ver"]
         assert window_print_ok(pg), "window.__PRINT missing" 
         # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
         pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
