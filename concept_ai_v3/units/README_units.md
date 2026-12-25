@@ -1091,6 +1091,7 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 ### 27.3 自检
 
 - `tools/shot_print_v39.py`（v3.10 线，`ver` 断言 → 3.11）：`desktop OK, no console errors` / `mobile OK`；`shot_units_game.py`（v3.1–v3.9.1 全量回归，含 3×3 打印厂的落位、`printer_container --D--> printer_factory` 展开、按 T 逐层打印运输车 82 帧、`BUILDINGS 9 · 113 CELLS`）：`desktop OK, no console errors` / `mobile OK`。
+- 自检加固：`point_on_building()` 跳过视口外 / 被 HUD 盖住的点（要求 `elementFromPoint` 是 `#viewport` 内 canvas），选中打印厂前先 `center_on(uid)`（打印厂 3×3 后精灵更大，随机落点贴边时点击会被 HUD 吞掉）。
 - 截图同上覆写：`units_game_25_vehicle_tab.png`、`_26b_print_mid_zoom.png`、`_27b_print_done_zoom.png`、`_28b_all_units_zoom.png`、`_29_unit_selected.png`、`_25_printer_selected.png`、`_27_printing_mid.png`、`_29_transport_built.png` 等。
 - 复现：
   ```bash

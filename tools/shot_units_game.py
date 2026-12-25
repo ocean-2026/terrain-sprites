@@ -71,6 +71,8 @@ def point_on_building(pg, uid):
         const s = window.__BUILDINGS.screenOf(b);
         for (let fy = 0.30; fy <= 0.86; fy += 0.04) for (let fx = 0.34; fx <= 0.66; fx += 0.04) {
             const x = s.x + s.w * fx, y = s.y + s.h * fy;
+            if (x < 6 || y < 6 || x > window.innerWidth - 6 || y > window.innerHeight - 6) continue;   // v3.11：跳过视口外 / 被 HUD 盖住的点
+            const el = document.elementFromPoint(x, y); if (!el || el.tagName !== 'CANVAS' || !el.parentElement || el.parentElement.id !== 'viewport') continue;
             const h = window.__TACTICAL.pickBuildingAt(x, y);
             if (h && h.uid === uid) return [x, y];
         }
@@ -463,7 +465,12 @@ def main():
             pf = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'printer_factory')")
         assert pf and pf[-1]["hp"] == 1200, pf
         pf = pf[-1]
-        cc = point_on_building(pg, pf["uid"]); assert cc, "printer not clickable"
+        center_on(pg, pf["uid"])                                       # v3.11：打印厂 3×3 更大，随机落点可能贴边 → 先居中再点
+        cc = point_on_building(pg, pf["uid"])
+        if not cc:
+            pg.evaluate("window.__TACTICAL.setZoom && window.__TACTICAL.setZoom(9)"); time.sleep(0.5)
+            cc = point_on_building(pg, pf["uid"])
+        assert cc, "printer not clickable"
         pg.mouse.click(cc[0], cc[1]); time.sleep(0.4)
         selp = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, status: document.getElementById('ro-status').textContent, pbtn: document.getElementById('print-btn').style.display, pbtnTxt: document.getElementById('print-btn').textContent})")
         print("printer selected:", selp)
