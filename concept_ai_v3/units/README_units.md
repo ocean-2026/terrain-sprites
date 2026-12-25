@@ -1143,14 +1143,14 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **自检**：`tools/shot_print_v39.py` 在出厂截图前先 `hold(null)` 并断言 `glows().every(g => g === 0)`；7 台全出后 `hold(null)` 同样断言 7 个 glow 全 0。结果：`glows after settle: [0]`、`glows after release: [0,0,0,0,0,0,0]`、`desktop OK, no console errors` / `mobile OK`（版本 `UNITS v3.11.1` / `3.11.1` / `__PRINT.version 1.0.2`）。
 - 新版 `units_game_28b_all_units_zoom.png`：7 台车顶干净（仅 p79 保留设计内的白色导弹弹体）。
 
-## 29. C-67「卡戎」曲率突击坦克（欧洲 · 无炮塔要塞）`tank_c67_rig` — 首版（2026-12-25）
+## 30. C-67「卡戎」曲率突击坦克（欧洲 · 无炮塔要塞）`tank_c67_rig` — 首版（2026-12-25）
 
 - **定位**：无炮塔·高车体·全包裹侧裙·战斗要塞式曲率突击坦克（灰蓝/炭黑低对比数码迷彩）。高约 3 m、宽约 5 m、长约 10 m；画布 `W=240, L=100, H=78, CY=49.5`（车体 x 6..174，细长炮管伸出到 x≈235；长:宽 ≈ 2:1）。
 - **18 个部件**：`hull`（宽体主壳 x6..172 + 首上大倾角箭簇 + 车首中央凹槽 + 尾部隆起围壳/液冷百叶（冷蓝发光缝）/热迹格栅/两侧定向等离子泄放口 + 4×AMBER 退泡禁区灯 + 左右各 12 段全包侧裙：检修盖·吊装环·青传感器窗·近防拦截口·黄黑示宽条 + 甲板拼缝/模块盖板/炭黑迷彩/防滑脊/前照灯/相控阵/光电窗/卫星碟/鞭天线 + 「C-67」喷字(`text_mask`)+ 渡舟三叉徽 `FERRY_MASK`）、`track_l/r`（全包侧裙下只露底缘）、4×`sprocket_*`、`gun`（车首中央嵌入式电磁炮：炮根护套 + 矩形双轨细长炮管 x160..230，中央导槽 CYAN 分段辉光 + 13 道分段冷却套 + 炭黑磁屏蔽箍 + 炮口制退框 x230..235；pivot (151, CY, 34) 轴 y 俯仰 −6..+12°）、`pod`（可回转扁平任务舱 x101..131：GLASS 光学窗 + CYAN 扫描缝 + 激光测距塔 + 卫星鞭 + APS + 相控阵；pivot (116, CY, 46) 轴 z ±180°）、`ring`（车尾曲率场环：轮毂 + 4 辐条 + 16 段暗蓝线圈（偶段 RING_E 发光）+ 22.5° 分段外装甲环 + 4×AMBER 锁扣；pivot (3.5, CY, 30) 轴 x ±360°）、`buffer_t/b/l/r`（4 象限 11.25° 牺牲式缓冲壳薄瓦环壳，静态）、`anchor_fl/fr/rl/rr`（四角液压锚桩：裙下外露缸柱/法兰/活塞/十字脚盘/斜撑/AMBER 灯；pivot z）。
 - **产物**：`rigs/tank_c67_rig/`（rig.json + 每件 slices/normals/emissive/materials + atlas_slices.png(10150×441) + rig_check.png + 自包含 `tank_c67_viewer.html`，已打 `900/maxSpan` 取景补丁、发布为在线 app）；`anim/tank_c67_anim.gif/.mp4/_web.mp4/_sheet.png`（96 帧 12 fps 转台：pod 42° 正弦回转、gun −8..+4° 俯仰、ring 连续旋转、sprocket 步进；九宫格标签已精简防重叠）；`sprites/tank_c67_sprite.png`（600×889）；游戏精灵 `unit_c67.png`（151×103，anchor (75,70)，solid x−70..60 y−65..28 ≈ 1 格）。
 - **自检**：`stack/tools/articulate.py rigs/tank_c67_rig/rig.json --check --atlas --preview …` → 2 条无害 warn（hull/pod thin_part）+ 2 条 rest_overlap（track 与 sprocket，可接受）。viewer 由 Playwright 截图 `shots/tank_c67_viewer_{hero,posed,exploded}.png`（Turntable / Animate hinges / Explode 77%）。
 
-## 30. v3.12：血条显隐 + 受击·回血特效 + 细血条 + 左键框选 + 鼠标操作方案（2026-12-25）
+## 31. v3.12：血条显隐 + 受击·回血特效 + 细血条 + 左键框选 + 鼠标操作方案（2026-12-25）
 
 - **C-67 接入**：`__PRINT.roster()` 8 台（追加 `c67`：hp 1200、打印 9 s、载具页签 9 张卡 = 运输车 + 8 台）；`render_unit_game_sprites.py` ROSTER 追加 `c67`，`unit_atlas.png` 2048×111（8 台）。
 - **血条显隐规则（建筑 + 单位一致）**：平时**隐藏**；`bldSelectedUid` / 选中集合常显直至取消选中；HP 变化（受击/回血）时 `watchHp()` 记录 `_hpShowT` 并把血条**短暂显示 2.4 s**（`HP_SHOW_SEC`）。时钟回拨（`__UNITS.hold` 释放）时 `age<0` 视为已过期，不会卡显。
