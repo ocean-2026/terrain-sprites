@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v3.11 补丁：全单位上打印线（叠在 v3.10 的 7 车打印机制上；v3.11 只改素材尺度：打印厂 3×3 · 载具 1 格） —— 至今为止设计的 7 台载具全部由 3D 打印厂（printer_factory）逐层打印。
+"""v3.11.1 补丁：全单位上打印线（叠在 v3.10 的 7 车打印机制上；v3.11 只改素材尺度：打印厂 3×3 · 载具 1 格） —— 至今为止设计的 7 台载具全部由 3D 打印厂（printer_factory）逐层打印。
 
 在 build_units_game.py 中 apply_v39(s)（v3.9.1：打印厂逐层打印运输车）之后调用 apply_v310(s)。
 改动点（全部断言唯一命中）：
@@ -10,7 +10,7 @@
      载具页签 = 运输车卡（v3.9.1）+ 7 张坦克单位卡；v39StartPrint 在坦克打印中时拒绝接单；
      v39IsUnit 仍只认 transport（集装箱归建筑），7 台坦克是独立单位层（__PRINT）
   3) 主脚本末尾追加 initV39Units()：车辆卡列表 / 下单 / 打印中逐层显形 / 完成出厂 / 选中与血条 / 建筑避让 / __PRINT API
-  4) 版本号 → v3.11 / 3.11.0
+  4) 版本号 → v3.11.1 / 3.11.1（v3.11.1 修复：vGlow 未夹紧 + 时钟回退时出生时刻未重定基 → 载具顶边残留纯白「热亮带」）
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ UG = ROOT / "build" / "units_game"
 
 V39_JS = r"""
 /* =====================================================================
- *  v3.11：全单位上打印线（叠加在 v3.9.1 运输车打印线之上；素材尺度：打印厂 3×3、载具 ≈1 格） —— 7 台已设计载具全部由 3D 打印厂逐层打印
+ *  v3.11.1：全单位上打印线（叠加在 v3.9.1 运输车打印线之上；素材尺度：打印厂 3×3、载具 ≈1 格） —— 7 台已设计载具全部由 3D 打印厂逐层打印
  *   - 右栏「载具」页签：7 张单位卡（cameo 取自 unit_atlas；悬停/点击 → 说明框）
  *   - 点卡下单 → 蓝方空闲 printer_factory 接单；在「打印厂前坪预留格」按真实精灵高度自下而上逐层显形（热亮前沿）
  *   - 打印完成 → 原地成为可选中单位（HP 条 / 选中框 / 占格；建筑不可压单位格）
@@ -91,14 +91,15 @@ V39_JS = r"""
       vec4 c = texture2D(uAtlas, px / uAtlasPx);
       if (c.a < 0.5) discard;
       vec3 col = c.rgb * vShade;
-      if (vGlow > 0.001) {
+      float vg = clamp(vGlow, 0.0, 1.0);                 /* v3.11.1：防御性夹紧，热亮只允许在 [0,1] 内 */
+      if (vg > 0.001) {
         float band = 4.5 / max(vRect.w, 1.0);              /* 前沿热亮带 ~4.5px */
         float d = vReveal - vUv.y;
         float hot = smoothstep(band, 0.0, d);
         float scan = 0.80 + 0.20 * step(0.5, fract(vUv.x * vRect.w * 0.22));
         vec3 hotc = vec3(0.50, 0.93, 1.0) * scan;
-        col = mix(col, hotc, clamp(hot * vGlow, 0.0, 1.0) * 0.92);
-        col += vec3(0.04, 0.10, 0.13) * vGlow * smoothstep(band * 4.5, 0.0, d);
+        col = mix(col, hotc, clamp(hot * vg, 0.0, 1.0) * 0.92);
+        col += vec3(0.04, 0.10, 0.13) * vg * smoothstep(band * 4.5, 0.0, d);
       }
       gl_FragColor = vec4(col, c.a);
     }
@@ -247,14 +248,18 @@ V39_JS = r"""
     _m4.setPosition(_uPos.x, _uPos.y, _uPos.z);
     uMesh.setMatrixAt(slot, _m4);
     uRectArr[slot * 4] = rect[0]; uRectArr[slot * 4 + 1] = rect[1]; uRectArr[slot * 4 + 2] = W; uRectArr[slot * 4 + 3] = H;
-    uRevealArr[slot] = reveal; uShadeArr[slot] = fogShade(c, r); uGlowArr[slot] = glow;
+    uRevealArr[slot] = reveal; uShadeArr[slot] = fogShade(c, r); uGlowArr[slot] = clamp01(glow);   /* v3.11.1：vGlow 夹在 [0,1]，溢出会把精灵顶边加成纯白 */
   }
   function syncUnitLayer() {
     let slot = 0;
     const now = clockNow();
     for (const u of UNITS) {
       if (slot >= UCAP) break;
-      const glow = Math.max(0, 1 - (now - u.born) / 0.5);
+      /* v3.11.1：时钟回退（__UNITS.hold 定帧后 hold(null) 回到更小的墙钟 / 切图重放）→ 把出生时刻重定基到当前时刻，
+         否则 now - born < 0 会让出厂「热亮前沿」glow 永久 ≥1（甚至爆表成纯白帽顶） */
+      if (now < u.born) u.born = now;
+      const glow = clamp01(1 - (now - u.born) / 0.5);
+      u._glow = glow;
       putInstance(slot++, u.key, u.col, u.row, u.level, 1, 1, glow);
     }
     for (const b of BUILDINGS) {
@@ -508,7 +513,7 @@ V39_JS = r"""
       const now = clockNow();
       let live = false;
       for (const b of BUILDINGS) if (b.printJob) { live = true; break; }
-      if (!live) for (const u of UNITS) if (now - u.born < 0.6) { live = true; break; }
+      if (!live) for (const u of UNITS) if (now - u.born < 0.6 || now < u.born || (u._glow || 0) > 0) { live = true; break; }   /* v3.11.1：低帧率下也要把出厂热亮衰减跑完（sync 按时间算 glow，一帧即可归零） */
       if (live || _dirty) { _dirty = false; syncUnitLayer(); }
     } catch (e) { console.error(e); }
     _anim39(t);
@@ -519,9 +524,9 @@ V39_JS = r"""
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.0';
+  if (window.__UNITS) window.__UNITS.version = '3.11.1';
   window.__PRINT = {
-    version: '1.0.1',
+    version: '1.0.2',
     busy: (uid) => { const b = BUILDINGS.find((q) => q.uid === uid); return !!(b && b.printJob); },
     roster: () => ROSTER.map((u) => ({ key: u.key, short: u.short, name: u.name, en: u.en, cls: u.cls, time: u.time, hp: u.hp })),
     request: (key) => requestPrint(key),
@@ -535,6 +540,7 @@ V39_JS = r"""
     select: (uid) => { UNIT_SEL = uid == null ? null : uid; return UNIT_SEL; },
     layerCount: () => uMesh.count,
     atlasReady: () => uReady,
+    glows: () => UNITS.map((u) => (u._glow == null ? 0 : Math.round(u._glow * 1000) / 1000)),
   };
 })();
 """
@@ -568,8 +574,8 @@ def apply_v310(s: str) -> str:
 
     n9 = s.count("UNITS v3.9.1")
     assert n9 >= 3, n9
-    s = s.replace("UNITS v3.9.1", "UNITS v3.11")
+    s = s.replace("UNITS v3.9.1", "UNITS v3.11.1")
     rep("    version: '3.9.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,",
-        "    version: '3.11.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
-    rep("    U.version = '3.9.1';", "    U.version = '3.11.0';", "v310-u-version")
+        "    version: '3.11.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,", "v310-api-version")
+    rep("    U.version = '3.9.1';", "    U.version = '3.11.1';", "v310-u-version")
     return s

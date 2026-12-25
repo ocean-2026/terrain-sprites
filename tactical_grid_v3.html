@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-<title>TACTICAL GRID // UNITS v3.11 · FOLD-OUT + AIRDROP</title>
+<title>TACTICAL GRID // UNITS v3.11.1 · FOLD-OUT + AIRDROP</title>
 <style>
   :root {
     --topbar-h: 44px;
@@ -733,7 +733,7 @@
     <div class="brand">
       <span class="glyph">◈</span>
       <span class="brand-name">TACTICAL GRID</span>
-      <span class="brand-sub">// SECTOR-7G · UNITS v3.11 · FOLD-OUT + AIRDROP</span>
+      <span class="brand-sub">// SECTOR-7G · UNITS v3.11.1 · FOLD-OUT + AIRDROP</span>
     </div>
     <div class="top-readouts">
       <div class="ro"><span class="ro-k">ZOOM</span><span class="ro-v" id="ro-zoom">11.75×</span></div>
@@ -802,7 +802,7 @@
     <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1 · 30/45°</span></div>
     <div class="kv"><span class="k">BLD ATLAS</span><span class="v">3896×2535 · 66 SPR</span></div>
     <div class="kv"><span class="k">ANIM</span><span class="v" id="ro-anim">2 SEQ · 80 FR</span></div>
-    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.11 · light</span></div>
+    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.11.1 · light</span></div>
 
     <div class="panel-title"><span class="tick"></span>TARGET</div>
     <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
@@ -4283,11 +4283,11 @@ initBuildings();
 
   /* ---------------- 9) 状态文案 / STYLE 读数 ---------------- */
   const V3_LEVEL = (BLD_META.smooth && BLD_META.smooth.level) || 'light';
-  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.11 · ${BLD_META.types.length} TYPES` : `UNITS v3.11 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
+  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.11.1 · ${BLD_META.types.length} TYPES` : `UNITS v3.11.1 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
   function v3ApplyStatus() {
     setStatus(v3OnlineText());
     const el = document.getElementById('ro-style');
-    if (el) el.textContent = 'UNITS v3.11 · ' + V3_LEVEL;
+    if (el) el.textContent = 'UNITS v3.11.1 · ' + V3_LEVEL;
     const ae = document.getElementById('ro-anim');
     if (ae) ae.textContent = animTexReady ? `${ANIM_SEQ_TOTAL} SEQ · ${ANIM_FRAME_TOTAL} FR · LIVE` : 'LOADING…';
   }
@@ -4334,7 +4334,7 @@ initBuildings();
   const V3_API = { version: BLD_META.version, roster: BLD_META.roster, anim: ANIM_API, preset: V3_PRESET, short: V3_SHORT, placed: v3Placed, texReady: () => animTexReady };
   const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };
   const UNITS_API = {
-    version: '3.11.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    version: '3.11.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
     seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
     containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
     buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),
@@ -4932,7 +4932,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   /* ---------------- 3) API ---------------- */
   const U = window.__UNITS;
   if (U) {
-    U.version = '3.11.0';
+    U.version = '3.11.1';
     U.unitTypes = ['transport'];
     U.containerTypes = ['yard_container', 'printer_container', 'fusion_container', 'ring_container', 'antimatter_container'];
     U.units = () => BUILDINGS.filter((b) => v39IsUnit(b.type)).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, printing: b.printT != null, madeBy: b._madeBy || null }));
@@ -4947,7 +4947,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
 
 
 /* =====================================================================
- *  v3.11：全单位上打印线（叠加在 v3.9.1 运输车打印线之上；素材尺度：打印厂 3×3、载具 ≈1 格） —— 7 台已设计载具全部由 3D 打印厂逐层打印
+ *  v3.11.1：全单位上打印线（叠加在 v3.9.1 运输车打印线之上；素材尺度：打印厂 3×3、载具 ≈1 格） —— 7 台已设计载具全部由 3D 打印厂逐层打印
  *   - 右栏「载具」页签：7 张单位卡（cameo 取自 unit_atlas；悬停/点击 → 说明框）
  *   - 点卡下单 → 蓝方空闲 printer_factory 接单；在「打印厂前坪预留格」按真实精灵高度自下而上逐层显形（热亮前沿）
  *   - 打印完成 → 原地成为可选中单位（HP 条 / 选中框 / 占格；建筑不可压单位格）
@@ -5015,14 +5015,15 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       vec4 c = texture2D(uAtlas, px / uAtlasPx);
       if (c.a < 0.5) discard;
       vec3 col = c.rgb * vShade;
-      if (vGlow > 0.001) {
+      float vg = clamp(vGlow, 0.0, 1.0);                 /* v3.11.1：防御性夹紧，热亮只允许在 [0,1] 内 */
+      if (vg > 0.001) {
         float band = 4.5 / max(vRect.w, 1.0);              /* 前沿热亮带 ~4.5px */
         float d = vReveal - vUv.y;
         float hot = smoothstep(band, 0.0, d);
         float scan = 0.80 + 0.20 * step(0.5, fract(vUv.x * vRect.w * 0.22));
         vec3 hotc = vec3(0.50, 0.93, 1.0) * scan;
-        col = mix(col, hotc, clamp(hot * vGlow, 0.0, 1.0) * 0.92);
-        col += vec3(0.04, 0.10, 0.13) * vGlow * smoothstep(band * 4.5, 0.0, d);
+        col = mix(col, hotc, clamp(hot * vg, 0.0, 1.0) * 0.92);
+        col += vec3(0.04, 0.10, 0.13) * vg * smoothstep(band * 4.5, 0.0, d);
       }
       gl_FragColor = vec4(col, c.a);
     }
@@ -5171,14 +5172,18 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     _m4.setPosition(_uPos.x, _uPos.y, _uPos.z);
     uMesh.setMatrixAt(slot, _m4);
     uRectArr[slot * 4] = rect[0]; uRectArr[slot * 4 + 1] = rect[1]; uRectArr[slot * 4 + 2] = W; uRectArr[slot * 4 + 3] = H;
-    uRevealArr[slot] = reveal; uShadeArr[slot] = fogShade(c, r); uGlowArr[slot] = glow;
+    uRevealArr[slot] = reveal; uShadeArr[slot] = fogShade(c, r); uGlowArr[slot] = clamp01(glow);   /* v3.11.1：vGlow 夹在 [0,1]，溢出会把精灵顶边加成纯白 */
   }
   function syncUnitLayer() {
     let slot = 0;
     const now = clockNow();
     for (const u of UNITS) {
       if (slot >= UCAP) break;
-      const glow = Math.max(0, 1 - (now - u.born) / 0.5);
+      /* v3.11.1：时钟回退（__UNITS.hold 定帧后 hold(null) 回到更小的墙钟 / 切图重放）→ 把出生时刻重定基到当前时刻，
+         否则 now - born < 0 会让出厂「热亮前沿」glow 永久 ≥1（甚至爆表成纯白帽顶） */
+      if (now < u.born) u.born = now;
+      const glow = clamp01(1 - (now - u.born) / 0.5);
+      u._glow = glow;
       putInstance(slot++, u.key, u.col, u.row, u.level, 1, 1, glow);
     }
     for (const b of BUILDINGS) {
@@ -5432,7 +5437,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       const now = clockNow();
       let live = false;
       for (const b of BUILDINGS) if (b.printJob) { live = true; break; }
-      if (!live) for (const u of UNITS) if (now - u.born < 0.6) { live = true; break; }
+      if (!live) for (const u of UNITS) if (now - u.born < 0.6 || now < u.born || (u._glow || 0) > 0) { live = true; break; }   /* v3.11.1：低帧率下也要把出厂热亮衰减跑完（sync 按时间算 glow，一帧即可归零） */
       if (live || _dirty) { _dirty = false; syncUnitLayer(); }
     } catch (e) { console.error(e); }
     _anim39(t);
@@ -5443,9 +5448,9 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.0';
+  if (window.__UNITS) window.__UNITS.version = '3.11.1';
   window.__PRINT = {
-    version: '1.0.1',
+    version: '1.0.2',
     busy: (uid) => { const b = BUILDINGS.find((q) => q.uid === uid); return !!(b && b.printJob); },
     roster: () => ROSTER.map((u) => ({ key: u.key, short: u.short, name: u.name, en: u.en, cls: u.cls, time: u.time, hp: u.hp })),
     request: (key) => requestPrint(key),
@@ -5459,6 +5464,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     select: (uid) => { UNIT_SEL = uid == null ? null : uid; return UNIT_SEL; },
     layerCount: () => uMesh.count,
     atlasReady: () => uReady,
+    glows: () => UNITS.map((u) => (u._glow == null ? 0 : Math.round(u._glow * 1000) / 1000)),
   };
 })();
 
