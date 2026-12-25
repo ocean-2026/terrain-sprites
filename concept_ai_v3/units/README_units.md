@@ -1142,3 +1142,43 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   4. `__PRINT.glows()` 调试 API（返回各成品单位当前 `_glow`）。
 - **自检**：`tools/shot_print_v39.py` 在出厂截图前先 `hold(null)` 并断言 `glows().every(g => g === 0)`；7 台全出后 `hold(null)` 同样断言 7 个 glow 全 0。结果：`glows after settle: [0]`、`glows after release: [0,0,0,0,0,0,0]`、`desktop OK, no console errors` / `mobile OK`（版本 `UNITS v3.11.1` / `3.11.1` / `__PRINT.version 1.0.2`）。
 - 新版 `units_game_28b_all_units_zoom.png`：7 台车顶干净（仅 p79 保留设计内的白色导弹弹体）。
+
+## 30. v3.12.0（2026-12-25）：战争迷雾 1/4 格子格化 + 平滑边界 / 「建筑莫名受伤」根因修复 / 载具页签下单文案澄清
+
+补丁：`tools/units_v312_patch.py::apply_v312`（挂在 `tools/build_units_game.py` 的 `apply_v311` 之后，第 25 步）；版本号 `3.11.1 → 3.12.0`（`__UNITS.version` / `version:` / 标题 `UNITS v3.12.0`）。
+
+### 30.1 战争迷雾 1/4 格细化（A 部分）
+- **子格状态机**：`FOG_SUB = 4`，子格网格 `1024×768`（`SUB_N = 786432`，每整格 4×4）。`sub: Uint8Array(SUB_N)` 三态（0 未探索 / 1 已探索记忆 / 2 可见）+ `vis: Uint8Array(SUB_N)`。蓝方建筑视野半径 `FOG_R[type] × 4` 子格圆盘（红方建筑仍不提供视野），`vis?2:min(sub,1)` 记忆规则与 v3.6 相同（离开视野只降到 1，不回清）。
+- **平滑送达**（不再是整格硬方块）：`paintTex()` 把 `sub` 映射为 `FOG_SHADE=[0.045,0.40,1.0]` 的 8bit 亮度 → 可分离 `[1,2,1]/4` 模糊一遍 → 写入 `1024×768 RGBA DataTexture`（`LinearFilter` / `ClampToEdge` / `flipY=false`）。地形 + 物件共用的 `shaderMat` 的 VERT 多传世界坐标 `vFogW = (modelMatrix*instanceMatrix*vec4(position,1)).xyz`；FRAG 用 `g = vFogW.xz - vFogW.y*uFogSkew`（`uFogSkew = dir.xz/dir.y`，从 `camera.getWorldDirection` 取）反投影回地面坐标采样雾纹理：`fs = texture2D(uFogTex, fuv).r; sh = mix(vShade, fs, uFogOn)`。即：1/4 格子格 + [1,2,1] 模糊 + 双线性插值三层叠加，圆盘边缘是渐变。
+- **小地图同步**：`mmFog` 升为 1024×768 子格 ImageData（可见透明 / 已探索 α150 / 未探索 α255）→ 平滑缩到 512×384 `mmFogLo` → `drawMinimap` 包装里 `imageSmoothingEnabled=true` 叠画。
+- **兼容层**：`__FOG.state` 仍是 49152 整格汇总（任一子格 2→2；否则任一 1→1；否则 0），旧断言/血条/拾取/`fogVisible` 不改即可用；新增 `__FOG.sub / SUB / SUB_W / SUB_H / SUB_N / subShadeAt / smooth / tex / texData / on() / reset()`。`__FOG_SHADE__ / __FOG_OBJ_REFRESH__ / __V36_ON_UPGRADE__` 签名不变（建筑/动画/伞/单位层仍 per-instance aShade，取建筑中心子格）。
+- **重置**：`startGame` / `newMap` / `importMapJson` 三处的 `FOG.state.fill(0)` 改为 `FOG.reset()`（清 sub/state/vis + 重画纹理与小地图）。
+- **自检实测**（`shot_units_game.py` 的 `SUB_JS / sub_fog()`）：
+  - 落地：`cnt=[783240,0,3192]`（整格 state 224 可见 → 子格 3192，约 14×）；`mixed=48`（同一整格内 4×4 子格「部分可见」的格数）；`mid=448`（雾纹理中非三档纯值 11/102/255 的插值像素数）；`magFilter=1006(LinearFilter)`、`on=1`。
+  - 展开建造场：子格可见 `3192 → 5004`、`mixed=68`、`mid=568`。断言：`cnt[0]>700000`、`cnt[2] > 整格×4`、`mixed>8`、`mid>100`。
+  - 新图 4P：子格已重置（`cnt[1]==0`、`mixed>0`）。迷雾记忆（放置/拆除打印厂箱）：`sub1` 可见增加 >100 子格；拆除后子格可见回到原值、新增已探索子格记忆 = 新看到的子格数。能源建筑：`sf3.cnt[2] > 整格×4`。
+  - 新截图：`shots/units_game_02b_fog_subcell_boundary.png`（平滑圆形雾边）、`units_game_04_minimap_fog.png`（小地图）。
+
+### 30.2 「建筑莫名受伤」根因与修复（B 部分）
+- **结论：代码里没有任何 tick / 计时 / 自毁扣血**。HP 只由 `state` 经 v3.6 的 `initBldHp/syncHp` 重算：`b.state === 'damaged' ? round(0.4·maxHp) : maxHp`。`state` 变 damaged 的入口只有三处：`x/X` 键（`setBuildingState`，仅当前选中那一座）、顶栏 `#ac-state` 与右栏 `#btn-state`（`setAllState`，**全部建筑**）、fusion 调试 API（无 UI 入口）。
+- **「莫名掉血」= state 被切 damaged 后的两条传播缺陷（已修）**：
+  1. **受损折叠箱展开 → 新建筑一落地就是 damaged / 40% 血**（v3Tick 展开完成块沿用容器原 `b.state`，`__V36_ON_UPGRADE__ → initBldHp` 按 damaged 给 40%）。实测修复前：`ring_container 200/500 → confinement_ring 360/900`、`fusion_container 400/1000 → fusion_plant 880/2200`。**修复**：展开完成时 `b.state = 'intact'` 再走升级钩 → 新建筑恒满血（900/900、1200/1200）。
+  2. **`placeBuilding` 默认 `state || bldGlobalState`**；全局 STATE 按钮置 `bldGlobalState='damaged'` 后它粘住，点击放置路径又显式传 `bldGlobalState` → 之后新建的建筑也带伤、集装箱展开也继承 damaged。**修复**：`placeBuilding` 默认 `'intact'`、点击放置传 `'intact'`；`bldGlobalState` 只服务于「全场切换当前建筑」。
+  3. 附带：`restoreBase`/换图复位后顶栏 `#ac-state` 文案仍停在 `STATE · DAMAGED`（右栏 `#btn-state` 本来会复位）→ 在 v36 的 `restoreBase` 里同时复位两个按钮文案。
+- **自检回归**（`shot_units_game.py` 第 12 节，实测输出）：
+  - `12a clean flow intact/full: 9 bad: []` —— 干净流程全程所有建筑必须 `intact` 且 `hp==maxHp`（若存在 tick 误扣会挂）。
+  - `12b after x on printer: [('printer_factory', 480, 1200)] others bad: []` —— x 键只切选中那一座，再按 x 复原满血。
+  - `12c damaged container: 200/500 → unfolded from damaged: confinement_ring intact 900/900` —— 修复① 回归。
+  - `12d` 真实点顶栏 `#ac-state` → `STATE · DAMAGED`，全场 40%；此时 `placeBuilding('printer_container')` 无 state 参数 → `intact 600/600`；展开 → `printer_factory intact 1200/1200`；再点一次 → `STATE · INTACT`，全场复原满血。截图 `shots/units_game_34_v312_state_switch.png`。
+
+### 30.3 载具页签下单 / 3×3 打印厂打印排查（C 部分）
+- **结论：链路完好**。`#vehicle-grid` 8 张卡（运输车 `unit-item[data-type=transport]` 只出说明；7 张 `tank-item[data-unit=…]` 逐张绑定 `click → requestPrint(key)`）。v3.11 `buildCards()` 只重建 `#build-grid`，`decorateVehicleCards()` 只改图标/价格不移监听。实测：无打印厂点 7 张坦克卡 → `NO PRINTER`、`jobs=0`、`buildMode=null`；展开建造场 + 放 3×3 打印厂 → 逐台真实点击 → 7 台全部打印出厂（`shot_print_v39.py` EXIT_P=0）；`restoreBase/newMap` 后 8 张卡与事件仍在。
+- **真正的问题：文案把「建造场能不能造车」说不清**（用户以为建造场是造车的地方）→ 修订：
+  1. `NO PRINTER · 载具只能由 3D 打印厂制造：先在「建筑」页签生产「打印厂箱」，落地后选中按 D 展开为打印厂；建造场不生产载具`
+  2. 建筑页签默认说明（3 处）追加：`载具（运输车 / 坦克）只能由 3D 打印厂制造，建造场不生产载具。`
+  3. 建造场箱卡悬停说明追加：`建造场仅生产集装箱 / 落位，不制造载具（载具 = 3D 打印厂）。`
+- **自检回归**：`shot_units_game.py` 载具页签段 —— 无打印厂时逐张真实点击 7 张坦克卡：`jobs==0 && units==0 && buildMode is None` 且状态栏含「打印厂箱」「建造场不生产载具」；建筑页签默认说明含该句。`shot_print_v39.py` 第 2 段同样点 `p130` 断言拒绝文案。
+
+### 30.4 自检结果（v3.12.0）
+- `python3 tools/shot_units_game.py` → `desktop OK, no console errors` / `mobile OK` / `EXIT=0`（含 30.1 / 30.2 / 30.3 新增断言）。
+- `python3 tools/shot_print_v39.py` → `EXIT_P=0`、`glows after release: [0,0,0,0,0,0,0]`。

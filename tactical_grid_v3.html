@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-<title>TACTICAL GRID // UNITS v3.11.1 · FOLD-OUT + AIRDROP</title>
+<title>TACTICAL GRID // UNITS v3.12.0 · FOLD-OUT + AIRDROP</title>
 <style>
   :root {
     --topbar-h: 44px;
@@ -781,7 +781,7 @@
     <div class="brand">
       <span class="glyph">◈</span>
       <span class="brand-name">TACTICAL GRID</span>
-      <span class="brand-sub">// SECTOR-7G · UNITS v3.11.1 · FOLD-OUT + AIRDROP</span>
+      <span class="brand-sub">// SECTOR-7G · UNITS v3.12.0 · FOLD-OUT + AIRDROP</span>
     </div>
     <div class="top-readouts">
       <div class="ro"><span class="ro-k">ZOOM</span><span class="ro-v" id="ro-zoom">11.75×</span></div>
@@ -836,7 +836,7 @@
     </div>
     <div class="ra-desc" id="ra-desc">
       <div class="d-t"><span id="ra-desc-t">建筑 · BUILD</span><span id="build-mode-tag"></span></div>
-      <div class="d-b" id="ra-desc-b">建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。</div>
+      <div class="d-b" id="ra-desc-b">建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。载具（运输车 / 坦克）只能由 3D 打印厂制造，建造场不生产载具。</div>
     </div>
     <div class="bld-stats">
       <div class="kv"><span class="k">BUILDINGS</span><span class="v" id="ro-buildings">--</span></div>
@@ -850,7 +850,7 @@
     <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1 · 30/45°</span></div>
     <div class="kv"><span class="k">BLD ATLAS</span><span class="v">4012×2043 · 66 SPR</span></div>
     <div class="kv"><span class="k">ANIM</span><span class="v" id="ro-anim">2 SEQ · 80 FR</span></div>
-    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.11.1 · light</span></div>
+    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.12.0 · light</span></div>
 
     <div class="panel-title"><span class="tick"></span>TARGET</div>
     <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
@@ -1866,24 +1866,36 @@ const VERT = /* glsl */`
   varying vec2 vUv;
   varying vec2 vCell;
   varying float vShade;
+  varying vec3 vFogW;
   void main() {
     vUv = uv;
     vCell = aCell;
     vShade = aShade;
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+    vec4 fw = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    vFogW = fw.xyz;
+    gl_Position = projectionMatrix * viewMatrix * fw;
   }
 `;
 const FRAG = /* glsl */`
   uniform sampler2D uAtlas;
   uniform vec2 uGrid;
+  uniform sampler2D uFogTex;
+  uniform vec4 uFogMap;
+  uniform vec2 uFogSkew;
+  uniform float uFogOn;
   varying vec2 vUv;
   varying vec2 vCell;
   varying float vShade;
+  varying vec3 vFogW;
   void main() {
     vec2 cuv = vec2((vCell.x + vUv.x) / uGrid.x, (vCell.y + 1.0 - vUv.y) / uGrid.y);
     vec4 c = texture2D(uAtlas, cuv);
     if (c.a < 0.5) discard;
-    gl_FragColor = vec4(c.rgb * vShade, c.a);
+    vec2 g = vFogW.xz - vFogW.y * uFogSkew;
+    vec2 fuv = clamp((g + vec2(uFogMap.z, uFogMap.w)) / vec2(uFogMap.x, uFogMap.y), 0.0, 1.0);
+    float fs = texture2D(uFogTex, fuv).r;
+    float sh = mix(vShade, fs, uFogOn);
+    gl_FragColor = vec4(c.rgb * sh, c.a);
   }
 `;
 
@@ -2954,7 +2966,7 @@ function placeBuilding(type, col, row, state, accent) {
   const b = {
     uid: ++BLD_uid, type, name: t.name, nameZh: t.nameZh, category: t.category,
     size: [t.size[0], t.size[1]], col, row, level: res.level,
-    state: state || bldGlobalState, accent: accent || 'blue',
+    state: state || 'intact', accent: accent || 'blue',   /* v3.12：新建默认完好，不再继承全局 STATE（bldGlobalState 只用于全场切换） */
   };
   BUILDINGS.push(b);
   if (typeof window.__UNITS_ON_PLACE__ === 'function') window.__UNITS_ON_PLACE__(b);
@@ -3413,7 +3425,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
       return;
     }
     const t = bldBuildMode.type;
-    const b = placeBuilding(t, bldHoverTile.c, bldHoverTile.r, bldGlobalState, 'blue');
+    const b = placeBuilding(t, bldHoverTile.c, bldHoverTile.r, 'intact', 'blue');   /* v3.12：点击放置恒为完好 */
     if (b) {
       if (e.pointerType === 'touch') { cancelBuildMode(); updateBuildingStats(); return; }
       const g = refreshBldGhost(bldHoverTile);
@@ -4150,6 +4162,7 @@ initBuildings();
       const t2 = BLD_TYPES[u.unfoldTo] || {};
       b.type = u.unfoldTo; b.name = t2.name || b.name; b.nameZh = t2.nameZh || b.nameZh;
       b.category = t2.category || b.category;
+      b.state = 'intact';                                /* v3.12：折叠箱展开 = 全新建筑（满血），不继承箱体的 damaged / 40% 血 */
       delete b.unfoldT; delete b._touch;
       if (typeof window.__V36_ON_UPGRADE__ === 'function') window.__V36_ON_UPGRADE__(b);
       b._unfolded = (b._unfolded || 0) + 1;
@@ -4331,11 +4344,11 @@ initBuildings();
 
   /* ---------------- 9) 状态文案 / STYLE 读数 ---------------- */
   const V3_LEVEL = (BLD_META.smooth && BLD_META.smooth.level) || 'light';
-  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.11.1 · ${BLD_META.types.length} TYPES` : `UNITS v3.11.1 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
+  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.12.0 · ${BLD_META.types.length} TYPES` : `UNITS v3.12.0 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
   function v3ApplyStatus() {
     setStatus(v3OnlineText());
     const el = document.getElementById('ro-style');
-    if (el) el.textContent = 'UNITS v3.11.1 · ' + V3_LEVEL;
+    if (el) el.textContent = 'UNITS v3.12.0 · ' + V3_LEVEL;
     const ae = document.getElementById('ro-anim');
     if (ae) ae.textContent = animTexReady ? `${ANIM_SEQ_TOTAL} SEQ · ${ANIM_FRAME_TOTAL} FR · LIVE` : 'LOADING…';
   }
@@ -4382,7 +4395,7 @@ initBuildings();
   const V3_API = { version: BLD_META.version, roster: BLD_META.roster, anim: ANIM_API, preset: V3_PRESET, short: V3_SHORT, placed: v3Placed, texReady: () => animTexReady };
   const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };
   const UNITS_API = {
-    version: '3.11.1', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    version: '3.12.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
     seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
     containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
     buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),
@@ -4409,7 +4422,7 @@ initBuildings();
     const tabs = document.getElementById('ra-tabs'), body = document.getElementById('ra-body');
     if (!tabs || !body) return;
     const DESC = {
-      build: { t: '建筑 · BUILD', b: '建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。' },
+      build: { t: '建筑 · BUILD', b: '建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。载具（运输车 / 坦克）只能由 3D 打印厂制造，建造场不生产载具。' },
       defense: { t: '防御 · DEFENSE', b: '防御栏位为空（EMPTY）：暂无防御设施。' },
       vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：选中完好的 3D 打印厂按 T 逐层打印（82 帧）；7 台已设计载具：点单位卡下单，由 3D 打印厂逐层打印后从前坪出场。不可直接购买；折叠集装箱在「建筑」页签。' },
     };
@@ -4472,33 +4485,91 @@ initBuildings();
     Math.min(MAP_ROWS - 1, Math.max(0, Math.floor(b.row + b.size[1] / 2))),
   ];
 
-  /* ---------------- 1) 战争迷雾：状态机 ---------------- */
-  const mmFog = document.createElement('canvas'); mmFog.width = MAP_COLS; mmFog.height = MAP_ROWS;
+  /* ---------------- 1) 战争迷雾：1/4 格子格状态机 + 平滑纹理（v3.12） ---------------- */
+  const FOG_SUB = 4;                                   /* 每格 4×4 子格 → 1024×768 */
+  const SUB_W = MAP_COLS * FOG_SUB, SUB_H = MAP_ROWS * FOG_SUB, SUB_N = SUB_W * SUB_H;
+  const mmFog = document.createElement('canvas'); mmFog.width = SUB_W; mmFog.height = SUB_H;
   const mmFogCtx = mmFog.getContext('2d');
+  const mmFogLo = document.createElement('canvas'); mmFogLo.width = SUB_W >> 1; mmFogLo.height = SUB_H >> 1;
+  const mmFogLoCtx = mmFogLo.getContext('2d');
+  const fogShadeByte = new Uint8Array(SUB_N);
+  const fogBlurTmp = new Uint8Array(SUB_N);
+  const fogTexData = new Uint8Array(SUB_N * 4);
+  const fogTex = new THREE.DataTexture(fogTexData, SUB_W, SUB_H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  fogTex.magFilter = THREE.LinearFilter; fogTex.minFilter = THREE.LinearFilter; fogTex.generateMipmaps = false;
+  fogTex.flipY = false; fogTex.wrapS = THREE.ClampToEdgeWrapping; fogTex.wrapT = THREE.ClampToEdgeWrapping;
+  fogTex.needsUpdate = true;
+  shaderMat.uniforms.uFogTex = { value: fogTex };
+  shaderMat.uniforms.uFogMap = { value: new THREE.Vector4(MAP_COLS, MAP_ROWS, HALF_W, HALF_D) };
+  (function () { const d = new THREE.Vector3(); camera.getWorldDirection(d); const dy = d.y || -1; shaderMat.uniforms.uFogSkew = { value: new THREE.Vector2(d.x / dy, d.z / dy) }; })();
+  shaderMat.uniforms.uFogOn = { value: 0 };
   const FOG = {
     ready: false,
-    state: new Uint8Array(TILE_COUNT),               /* 0 未探索 / 1 已探索（记忆压暗） / 2 可见 */
-    vis: new Int32Array(TILE_COUNT),
-    shadeAt(c, r) { return (c < 0 || r < 0 || c >= MAP_COLS || r >= MAP_ROWS) ? FOG_SHADE[0] : FOG_SHADE[this.state[r * MAP_COLS + c]]; },
+    SUB: FOG_SUB, SUB_W: SUB_W, SUB_H: SUB_H, SUB_N: SUB_N, smooth: true, tex: fogTex,
+    state: new Uint8Array(TILE_COUNT),               /* 兼容：整格汇总 0 未探索 / 1 已探索（记忆压暗） / 2 可见 */
+    sub: new Uint8Array(SUB_N),                      /* 子格：0 未探索 / 1 已探索（记忆压暗） / 2 可见 */
+    vis: new Uint8Array(SUB_N),
+    reset() { this.sub.fill(0); this.state.fill(0); this.vis.fill(0); this.paintTex(); this.paintMinimap(); this.refreshObj(); },
+    shadeAtCell(cx, cy) {
+      const sx = Math.min(SUB_W - 1, Math.max(0, Math.floor(cx * FOG_SUB)));
+      const sy = Math.min(SUB_H - 1, Math.max(0, Math.floor(cy * FOG_SUB)));
+      return FOG_SHADE[this.sub[sy * SUB_W + sx]];
+    },
+    shadeAt(c, r) { return (c < 0 || r < 0 || c >= MAP_COLS || r >= MAP_ROWS) ? FOG_SHADE[0] : this.shadeAtCell(c + 0.5, r + 0.5); },
     refreshObj() {
       if (!objMesh || !objShadeArr || !objShadeAttr) return;
-      const objs = MAP.objects, st = this.state;
-      for (let k = 0; k < objs.length; k++) { const o = objs[k]; objShadeArr[k] = FOG_SHADE[st[o.row * MAP_COLS + o.col]]; }
+      const objs = MAP.objects;
+      for (let k = 0; k < objs.length; k++) { const o = objs[k]; objShadeArr[k] = this.shadeAtCell(o.col + 0.5, o.row + 0.5); }
       objShadeAttr.needsUpdate = true;
     },
+    paintTex() {
+      const sub = this.sub, sb = fogShadeByte, tmp = fogBlurTmp, td = fogTexData;
+      for (let i = 0; i < SUB_N; i++) sb[i] = Math.round(FOG_SHADE[sub[i]] * 255);
+      /* 可分离 [1,2,1]/4 平滑一遍 → 1/4 格边界再柔化（着色器里还有双线性） */
+      for (let y = 0; y < SUB_H; y++) {
+        const row = y * SUB_W;
+        for (let x = 0; x < SUB_W; x++) {
+          const i = row + x;
+          tmp[i] = (sb[x > 0 ? i - 1 : i] + 2 * sb[i] + sb[x < SUB_W - 1 ? i + 1 : i] + 2) >> 2;
+        }
+      }
+      for (let y = 0; y < SUB_H; y++) {
+        const row = y * SUB_W, ru = (y > 0 ? y - 1 : y) * SUB_W, rd = (y < SUB_H - 1 ? y + 1 : y) * SUB_W;
+        for (let x = 0; x < SUB_W; x++) {
+          const i = row + x, v = (tmp[ru + x] + 2 * tmp[i] + tmp[rd + x] + 2) >> 2, j = i * 4;
+          td[j] = v; td[j + 1] = v; td[j + 2] = v; td[j + 3] = 255;
+        }
+      }
+      fogTex.needsUpdate = true;
+      shaderMat.uniforms.uFogOn.value = 1;
+    },
     paintMinimap() {
-      const img = mmFogCtx.createImageData(MAP_COLS, MAP_ROWS), d = img.data, st = this.state;
-      for (let i = 0; i < TILE_COUNT; i++) {
-        const v = st[i];
+      const img = mmFogCtx.createImageData(SUB_W, SUB_H), d = img.data, sub = this.sub;
+      for (let i = 0; i < SUB_N; i++) {
+        const v = sub[i];
         if (v === 2) continue;                        /* 可见：透明（露出小地图底色） */
         d[i * 4] = 2; d[i * 4 + 1] = 8; d[i * 4 + 2] = 14;
         d[i * 4 + 3] = v === 0 ? 255 : 150;
       }
       mmFogCtx.putImageData(img, 0, 0);
+      mmFogLoCtx.clearRect(0, 0, mmFogLo.width, mmFogLo.height);
+      mmFogLoCtx.imageSmoothingEnabled = true; mmFogLoCtx.imageSmoothingQuality = 'high';
+      mmFogLoCtx.drawImage(mmFog, 0, 0, mmFogLo.width, mmFogLo.height);
     },
     apply() {
-      const st = this.state;
-      for (let i = 0; i < TILE_COUNT; i++) tileShadeArr[i] = FOG_SHADE[st[i]];
+      this.paintTex();                                /* 子格 → 平滑迷雾纹理 */
+      const st = this.state, sub = this.sub;          /* 兼容：整格汇总（任一子格 2→2；否则任一 1→1；否则 0） */
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          let v = 0; const base = (r * FOG_SUB) * SUB_W + c * FOG_SUB;
+          for (let sy = 0; sy < FOG_SUB && v < 2; sy++) {
+            const rb = base + sy * SUB_W;
+            for (let sx = 0; sx < FOG_SUB; sx++) { const q = sub[rb + sx]; if (q === 2) { v = 2; break; } if (q === 1) v = 1; }
+          }
+          st[r * MAP_COLS + c] = v;
+        }
+      }
+      for (let i = 0; i < TILE_COUNT; i++) tileShadeArr[i] = FOG_SHADE[st[i]];   /* 旧 aShade 兜底（uFogOn=0 时用） */
       tileShadeAttr.needsUpdate = true;
       this.refreshObj();
       this.paintMinimap();
@@ -4507,30 +4578,31 @@ initBuildings();
     recompute() {
       if (!this.ready) return false;
       const vis = this.vis; vis.fill(0);
+      const S = FOG_SUB;
       for (const b of BUILDINGS) {
         if (b.accent === 'red') continue;             /* 仅玩家（蓝方）设施提供视野 */
-        const R = FOG_R[b.type] || 6, hw = b.size[0] / 2, hh = b.size[1] / 2;
-        const cx = b.col + hw, cy = b.row + hh, R2 = R * R;
-        const x0 = Math.max(0, Math.floor(cx - hw - R)), x1 = Math.min(MAP_COLS - 1, Math.ceil(cx + hw + R));
-        const y0 = Math.max(0, Math.floor(cy - hh - R)), y1 = Math.min(MAP_ROWS - 1, Math.ceil(cy + hh + R));
-        for (let r = y0; r <= y1; r++) {
-          const dy = Math.max(0, Math.abs(r + 0.5 - cy) - hh);
-          for (let c = x0; c <= x1; c++) {
-            const dx = Math.max(0, Math.abs(c + 0.5 - cx) - hw);
-            if (dx * dx + dy * dy <= R2) vis[r * MAP_COLS + c] = 1;
+        const R = (FOG_R[b.type] || 6) * S, hw = b.size[0] * S / 2, hh = b.size[1] * S / 2;
+        const cx = (b.col + b.size[0] / 2) * S, cy = (b.row + b.size[1] / 2) * S, R2 = R * R;
+        const x0 = Math.max(0, Math.floor(cx - hw - R)), x1 = Math.min(SUB_W - 1, Math.ceil(cx + hw + R));
+        const y0 = Math.max(0, Math.floor(cy - hh - R)), y1 = Math.min(SUB_H - 1, Math.ceil(cy + hh + R));
+        for (let y = y0; y <= y1; y++) {
+          const dy = Math.max(0, Math.abs(y + 0.5 - cy) - hh);
+          for (let x = x0; x <= x1; x++) {
+            const dx = Math.max(0, Math.abs(x + 0.5 - cx) - hw);
+            if (dx * dx + dy * dy <= R2) vis[y * SUB_W + x] = 1;
           }
         }
       }
-      let dirty = false;
-      for (let i = 0; i < TILE_COUNT; i++) {
-        const v = vis[i] ? 2 : Math.min(this.state[i], 1);
-        if (v !== this.state[i]) { this.state[i] = v; dirty = true; }
+      let dirty = false; const sub = this.sub;
+      for (let i = 0; i < SUB_N; i++) {
+        const v = vis[i] ? 2 : Math.min(sub[i], 1);
+        if (v !== sub[i]) { sub[i] = v; dirty = true; }
       }
       if (dirty) this.apply();
       return dirty;
     },
   };
-  window.__FOG_SHADE__ = (b) => { if (!FOG.ready) return 1; const cr = cellOf(b); return FOG_SHADE[FOG.state[cr[1] * MAP_COLS + cr[0]]]; };
+  window.__FOG_SHADE__ = (b) => { if (!FOG.ready) return 1; const cr = cellOf(b); return FOG.shadeAtCell(cr[0] + 0.5, cr[1] + 0.5); };
   window.__FOG_OBJ_REFRESH__ = () => FOG.refreshObj();
   window.__V36_ON_UPGRADE__ = (b) => { initBldHp(b); FOG.recompute(); };
 
@@ -4539,7 +4611,8 @@ initBuildings();
   drawMinimap = function () {
     _prevDrawMinimap36();
     if (!FOG.ready || !mmPx || !mmCtx) return;
-    mmCtx.drawImage(mmFog, mmOx, mmOy, MAP_COLS * mmPx, MAP_ROWS * mmPx);
+    mmCtx.imageSmoothingEnabled = true;
+    mmCtx.drawImage(mmFogLo, mmOx, mmOy, MAP_COLS * mmPx, MAP_ROWS * mmPx);
   };
 
   /* ---------------- 2) 血条 overlay（建筑粗 / 集装箱细；迷雾中隐藏） ---------------- */
@@ -4725,7 +4798,7 @@ initBuildings();
     _clearRaw();
     if (bldBuildMode) cancelBuildMode();
     if (bldDemolishMode) setDemolishMode(false, true);
-    FOG.ready = true; FOG.state.fill(0);
+    FOG.ready = true; FOG.reset();
     let spawns = o.spawns;
     if (!spawns || !spawns.length) spawns = findSpawns(PLAYERS).map((p) => ({ col: p[0], row: p[1] }));
     spawns = spawns.map((sp) => (Array.isArray(sp) ? { col: sp[0] | 0, row: sp[1] | 0 } : { col: sp.col | 0, row: sp.row | 0 }))
@@ -4759,7 +4832,7 @@ initBuildings();
     window.__MAP_SEED__ = seed; MAP_SEED = seed;
     generateMap();
     refreshAfterTerrain();
-    FOG.ready = false; FOG.state.fill(0);
+    FOG.ready = false; FOG.reset();
     const placed = startGame({ seed, players: o.players || PLAYERS, spawns: o.spawns });
     if (!o.silent) setStatus(`NEW MAP · SEED ${seed} · ${placed.length}P SPAWN`);
     return { seed, spawns: MAP.spawns, placed: placed.length };
@@ -4801,7 +4874,7 @@ initBuildings();
       }
       MAP_SEED = (j.seed | 0) || 0; window.__MAP_SEED__ = MAP_SEED;
       refreshAfterTerrain();
-      FOG.ready = false; FOG.state.fill(0);
+      FOG.ready = false; FOG.reset();
       const placed = startGame({ seed: MAP_SEED, players, spawns: sp0 });
       return { kind: 'terrain', name: j.name || '', seed: MAP_SEED, spawns: MAP.spawns, placed: placed.length };
     }
@@ -4859,7 +4932,7 @@ initBuildings();
   });
 
   /* ---------------- 7) API / 重置入口 ---------------- */
-  window.__FOG = { state: FOG.state, ready: () => FOG.ready, recompute: () => FOG.recompute(), shadeAt: (c, r) => FOG.shadeAt(c, r), SHADE: FOG_SHADE };
+  window.__FOG = { state: FOG.state, sub: FOG.sub, SUB: FOG_SUB, SUB_W: SUB_W, SUB_H: SUB_H, SUB_N: SUB_N, smooth: true, tex: fogTex, texData: fogTexData, on: () => shaderMat.uniforms.uFogOn.value, reset: () => FOG.reset(), subShadeAt: (sx, sy) => (sx < 0 || sy < 0 || sx >= SUB_W || sy >= SUB_H) ? FOG_SHADE[0] : FOG_SHADE[FOG.sub[sy * SUB_W + sx]], ready: () => FOG.ready, recompute: () => FOG.recompute(), shadeAt: (c, r) => FOG.shadeAt(c, r), SHADE: FOG_SHADE };
   window.__MAPGEN = {
     newMap, startGame, importMapJson, exportMapJson, findSpawns, tryUnfold,
     get players() { return PLAYERS; }, set players(v) { PLAYERS = Math.max(1, Math.min(8, v | 0)); },
@@ -4868,7 +4941,7 @@ initBuildings();
   Object.assign(window.__TACTICAL, { FOG: window.__FOG, MAPGEN: window.__MAPGEN });
 
   const _startGame36 = startGame;
-  restoreBase = function () { const p = _startGame36({ players: PLAYERS }); focusBase(); return p.length; };
+  restoreBase = function () { const p = _startGame36({ players: PLAYERS }); focusBase(); const _a312 = document.getElementById('ac-state'); if (_a312) _a312.textContent = 'STATE · INTACT'; const _b312 = document.getElementById('btn-state'); if (_b312) _b312.textContent = 'STATE · INTACT'; return p.length; };
   if (window.__BUILDINGS) { window.__BUILDINGS.restoreBase = restoreBase; window.__BUILDINGS.resetBase = restoreBase; window.__BUILDINGS.focusBase = focusBase; }
   if (window.__TACTICAL) { window.__TACTICAL.restoreBase = restoreBase; window.__TACTICAL.focusBase = focusBase; }
   /* 包装后的 place/remove/state/clear 必须回写到已导出的 API 对象（它们捕获的是包装前的引用，否则外部调用会绕过 HP/迷雾） */
@@ -4980,7 +5053,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   /* ---------------- 3) API ---------------- */
   const U = window.__UNITS;
   if (U) {
-    U.version = '3.11.1';
+    U.version = '3.12.0';
     U.unitTypes = ['transport'];
     U.containerTypes = ['yard_container', 'printer_container', 'fusion_container', 'ring_container', 'antimatter_container'];
     U.units = () => BUILDINGS.filter((b) => v39IsUnit(b.type)).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, printing: b.printT != null, madeBy: b._madeBy || null }));
@@ -5162,7 +5235,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     const u = BY_KEY[key];
     if (!u) return { ok: false, reason: 'UNKNOWN UNIT' };
     const ps = printers();
-    if (!ps.length) { setStatus('NO PRINTER · 需要先建造 3D 打印厂（建筑 → 打印工厂）'); return { ok: false, reason: 'NO PRINTER' }; }
+    if (!ps.length) { setStatus('NO PRINTER · 载具只能由 3D 打印厂制造：先在「建筑」页签生产「打印厂箱」，落地后选中按 D 展开为打印厂；建造场不生产载具'); return { ok: false, reason: 'NO PRINTER' }; }
     const idle = ps.find((b) => !b.printJob && b.printT == null);   /* v3.10：打印厂在打运输车（printT）时也算忙 */
     if (!idle) { setStatus('PRINTER BUSY · 打印厂正忙：等当前单位打印完成'); return { ok: false, reason: 'BUSY' }; }
     const cell = findSpawnCell(idle, null);
@@ -5496,7 +5569,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.1';
+  if (window.__UNITS) window.__UNITS.version = '3.12.0';
   window.__PRINT = {
     version: '1.0.2',
     busy: (uid) => { const b = BUILDINGS.find((q) => q.uid === uid); return !!(b && b.printJob); },
@@ -5538,7 +5611,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   const Q = { queue: [], job: null, wait: null };
   const nowSec = () => (window.__UNITS && typeof window.__UNITS.holdClock === 'function') ? window.__UNITS.holdClock() : performance.now() / 1000;
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const DB_DEFAULT = '建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。';
+  const DB_DEFAULT = '建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。载具（运输车 / 坦克）只能由 3D 打印厂制造，建造场不生产载具。';
 
   function setRaDesc(t, b) {
     const dT = document.getElementById('ra-desc-t'), dB = document.getElementById('ra-desc-b');
@@ -5548,7 +5621,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   function showProdDesc(p) {
     const t = BLD_TYPES[p.c], bt = BLD_TYPES[p.b]; if (!t || !bt) return;
     setRaDesc(`${p.zh} · ${t.name}`,
-      `生产 ${p.time.toFixed(0)}s（红警式计时：可排队，再点一次取消）→ 完工自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。落地后选中按 D 展开为 ${bt.nameZh}（${bt.size[0]}×${bt.size[1]}）。价格：待实装。`);
+      `生产 ${p.time.toFixed(0)}s（红警式计时：可排队，再点一次取消）→ 完工自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。落地后选中按 D 展开为 ${bt.nameZh}（${bt.size[0]}×${bt.size[1]}）。价格：待实装。` + (p.c === 'yard_container' ? ' 建造场仅生产集装箱 / 落位，不制造载具（载具 = 3D 打印厂）。' : ''));
   }
   function resetBuildDesc() { if (curTab() === 'build') setRaDesc('建筑 · BUILD', DB_DEFAULT); }
 
@@ -5756,7 +5829,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   buildCards();
   decorateVehicleCards();
 
-  if (window.__UNITS) window.__UNITS.version = '3.11.1';
+  if (window.__UNITS) window.__UNITS.version = '3.12.0';
   window.__BUILD = {
     version: '1.0.0',
     priceTxt: PRICE_TXT,

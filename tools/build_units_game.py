@@ -747,6 +747,10 @@ def main():
     from units_v311_patch import apply_v311
     s = apply_v311(s)
 
+    # ---------- 25) v3.12：战争迷雾 1/4 格细化（1024×768 子格 + 平滑边界 + 小地图同步）----------
+    from units_v312_patch import apply_v312
+    s = apply_v312(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

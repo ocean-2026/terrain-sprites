@@ -71,7 +71,7 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.11"), info["ver"]
+        assert info["ver"].startswith("3.12"), info["ver"]
         assert len(info["roster"]) == 7 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m"], info["roster"]
         # v3.10：载具页签 = v3.9.1 的「运输车」卡 + 7 张已设计载具卡
         assert len(info["items"]) == 8 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
@@ -82,6 +82,13 @@ def main():
         r0 = pg.evaluate("window.__PRINT.request('p130')")
         print("no printer:", r0)
         assert r0 and r0["ok"] is False and r0["reason"] == "NO PRINTER", r0
+        # v3.12（载具页签下单排查回归）：无打印厂时真实点击坦克卡 → 不接单 / 不进放置模式，状态栏给出「打印厂箱 → D 展开」指引 + 建造场不造车
+        pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.25)
+        pg.click('#vehicle-grid .build-item[data-unit="p130"]'); time.sleep(0.2)
+        r0s = pg.evaluate("({jobs: window.__PRINT.jobs().length, u: window.__UNITS.units().length, m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
+        print("no printer click:", r0s["jobs"], r0s["u"], r0s["m"], r0s["st"][:90])
+        assert r0s["jobs"] == 0 and r0s["u"] == 0 and r0s["m"] is None, r0s
+        assert "打印厂箱" in r0s["st"] and "建造场不生产载具" in r0s["st"], r0s["st"]
 
         # 开局：落地 → 展开蓝方建造场箱（API 展开）
         wait_until(pg, "window.__UNITS.buildings().length > 0 && window.__UNITS.buildings().every(x => !x.air)")

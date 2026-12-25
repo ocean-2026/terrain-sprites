@@ -38,6 +38,38 @@ READY = "window.__TACTICAL && window.__UNITS && window.__ANIM && window.__ANIM.r
 
 FOG_JS = """(() => { const s = window.__FOG.state; let u = 0, e = 0, v = 0; for (let i = 0; i < s.length; i++) { if (s[i] === 0) u++; else if (s[i] === 1) e++; else v++; } return [u, e, v]; })()"""
 
+# v3.12：迷雾子格（1/4 格 = 1024×768）自检 —— 既是「子格计数」，也是「非整格 + 平滑边界」的证据
+SUB_JS = """(() => {
+  const F = window.__FOG, s = F.sub, t = F.texData, W = F.SUB_W, H = F.SUB_H, N = F.SUB_N;
+  if (!F.sub || W !== 1024 || H !== 768 || N !== 786432 || s.length !== N) return { bad: 'shape', W, H, N, len: s ? s.length : -1 };
+  let u = 0, e = 0, v = 0;
+  for (let i = 0; i < N; i++) { const q = s[i]; if (q === 0) u++; else if (q === 1) e++; else v++; }
+  /* 同一整格里 4×4 子格「既有可见又有未探索」→ 证明粒度细于整格 */
+  let mixed = 0;
+  for (let r = 0; r < 192; r++) for (let c = 0; c < 256; c++) {
+    let hv = false, hu = false; const b = c * 4;
+    for (let sy = 0; sy < 4 && !(hv && hu); sy++) { const rb = (r * 4 + sy) * 1024 + b; for (let sx = 0; sx < 4; sx++) { const q = s[rb + sx]; if (q === 2) hv = true; else if (q === 0) hu = true; } }
+    if (hv && hu) mixed++;
+  }
+  /* 纹理像素不是三档纯值（0.045→11 / 0.40→102 / 1.0→255，±4 容差）的个数：平滑核 + 双线性插值产生的过渡亮度像素数 */
+  let mid = 0, mn = 255, mx = 0;
+  for (let i = 0; i < t.length; i += 4) {
+    const a = t[i]; if (a < mn) mn = a; if (a > mx) mx = a;
+    if (Math.abs(a - 11) > 4 && Math.abs(a - 102) > 4 && Math.abs(a - 255) > 4) mid++;
+  }
+  return { sub: F.SUB, W, H, N, len: s.length, cnt: [u, e, v], mixed, on: F.on(), smooth: F.smooth,
+           tex: !!F.tex, mf: F.tex ? F.tex.magFilter : -1, mid, mn, mx };
+})()"""
+
+
+def sub_fog(pg):
+    """读取子格迷雾快照并做 v3.12 结构断言（1024×768 / 线性过滤 / 平滑已启用）。"""
+    r = pg.evaluate(SUB_JS)
+    assert r.get("bad") != "shape", r
+    assert r["sub"] == 4 and r["W"] == 1024 and r["H"] == 768 and r["N"] == 786432 and r["len"] == 786432, r
+    assert r["smooth"] is True and r["tex"] is True and r["mf"] == 1006, r      # THREE.LinearFilter
+    return r
+
 
 def wait_until(pg, expr, timeout=20.0, step=0.25):
     t0 = time.time()
@@ -173,7 +205,7 @@ def main():
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.11"), info["ver"]
+        assert info["ver"].startswith("3.12"), info["ver"]
         assert window_print_ok(pg), "window.__PRINT missing" 
         # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
         pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
@@ -184,7 +216,18 @@ def main():
         vd2 = pg.evaluate("({desc: window.__RA.desc(), m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
         print("vehicle item clicked:", json.dumps(vd2, ensure_ascii=False))
         assert "运输车" in vd2["desc"]["t"] and vd2["m"] is None and "BLUEPRINT" not in vd2["st"], vd2
+        # v3.12（载具页签下单排查回归）：无打印厂时点 7 张坦克卡 → 一律不接单 / 不进放置模式，状态栏明确指引「打印厂箱 → D 展开」+ 建造场不造车
+        tks = []
+        for k in ["p130", "t100", "lancex", "a7", "p79", "t09", "490m"]:
+            pg.click('#vehicle-grid .build-item[data-unit="%s"]' % k); time.sleep(0.12)
+            tk = pg.evaluate("({jobs: window.__PRINT.jobs().length, u: window.__UNITS.units().length, m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
+            tks.append((k, tk["jobs"], tk["u"], tk["m"], tk["st"][:24]))
+            assert tk["jobs"] == 0 and tk["u"] == 0 and tk["m"] is None, (k, tk)
+            assert "打印厂箱" in tk["st"] and "建造场不生产载具" in tk["st"], (k, tk["st"])
+        print("no-printer tank clicks (7):", tks[0], "...", tks[-1])
         pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.25)
+        bd0 = pg.evaluate("window.__RA.desc()")
+        assert "建造场不生产载具" in bd0["b"] and "3D 打印厂" in bd0["b"], bd0   # 建筑页签默认说明写清载具归属
         assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
         assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
@@ -203,6 +246,15 @@ def main():
         print("landed:", json.dumps(st, ensure_ascii=False))
         assert len(st["b"]) == 2 and all(x["type"] == "yard_container" and not x["unfolding"] for x in st["b"]), st["b"]
         assert st["fog"][0] > 45000 and st["fog"][1] == 0 and 60 < st["fog"][2] < 500, st["fog"]   # 未探索 / 已探索(0) / 可见
+        # v3.12：迷雾 1/4 格子格 —— 子格计数 ~16× 整格；同一整格内出现「部分可见」的混合格；纹理含中间亮度（平滑）
+        sf = sub_fog(pg)
+        print("landed fog sub:", json.dumps({k: sf[k] for k in ("cnt", "mixed", "mid", "mn", "mx", "on", "mf")}, ensure_ascii=False))
+        assert sf["on"] == 1, sf
+        assert sf["cnt"][0] > 700000 and sf["cnt"][1] == 0 and sf["cnt"][2] > st["fog"][2] * 4, (sf["cnt"], st["fog"])
+        assert sf["cnt"][2] < 500 * 16, sf["cnt"]
+        assert sf["mixed"] > 8, sf["mixed"]                     # 圆盘边缘的整格被 1/4 子格切开 → 不再是硬方块
+        assert sf["mid"] > 100, (sf["mid"], sf["mn"], sf["mx"])  # 0.045/0.40/1.0 之外存在插值中间值
+        assert sf["mn"] >= 8 and sf["mx"] >= 250, (sf["mn"], sf["mx"])
         # v3.9.1：折叠集装箱是建筑 → 开局 2 座建筑（共 32 格）/ 0 辆车
         stats0 = pg.evaluate("({b: document.getElementById('ro-buildings').textContent, u: document.getElementById('ro-units').textContent, un: window.__UNITS.units().length})")
         print("landed stats:", stats0)
@@ -237,6 +289,11 @@ def main():
         yard = [x for x in u2["b"] if x["type"] == "construction_yard"][0]
         assert yard["hp"] == 2000 and yard["maxHp"] == 2000 and yard["unfolded"] == 1, yard
         assert u2["fog"][2] > st["fog"][2] + 60, (u2["fog"], st["fog"])            # 建造场视野更大 → 可见区扩大
+        sf2 = sub_fog(pg)
+        print("after unfold fog sub:", json.dumps({k: sf2[k] for k in ("cnt", "mixed", "mid")}, ensure_ascii=False))
+        assert sf2["cnt"][2] > sf["cnt"][2] + 60 * 8, (sf2["cnt"], sf["cnt"])        # 子格口径：可见区随建造场圆盘扩大
+        assert sf2["mixed"] > 0 and sf2["mid"] > 100, (sf2["mixed"], sf2["mid"])
+        pg.screenshot(path=str(SHOTS / "units_game_02b_fog_subcell_boundary.png"))   # v3.12：迷雾边界平滑（1/4 格 + 插值）证据图
         pg.screenshot(path=str(SHOTS / "units_game_08_yard_built.png"))
         ypos = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 80, s.cy - s.h * 0.5 - 6, 160, 56]; }""", yard["uid"])
         zoom_crop(SHOTS / "units_game_08_yard_built.png", ypos, str(SHOTS / "units_game_09_hpbar_building_zoom.png"))
@@ -304,15 +361,22 @@ def main():
             } return best; }""", [yard["col"], yard["row"]])
         print("memory container site:", pc_site)
         mem = pg.evaluate("""([c, r]) => { const T = window.__TACTICAL;
+            const sbc = () => { const s = window.__FOG.sub; let e = 0, v = 0; for (const x of s) { if (x === 1) e++; else if (x === 2) v++; } return [e, v]; };
+            const sub0 = sbc();
             const b = T.placeBuilding('printer_container', c, r, 'intact', 'blue');
             if (!b) return null;
             const s1 = (() => { const s = window.__FOG.state; let e = 0, v = 0; for (const x of s) { if (x === 1) e++; else if (x === 2) v++; } return [e, v]; })();
+            const sub1 = sbc();
             T.removeBuilding(b.uid);
             const s2 = (() => { const s = window.__FOG.state; let e = 0, v = 0; for (const x of s) { if (x === 1) e++; else if (x === 2) v++; } return [e, v]; })();
-            return { s1, s2 };
+            const sub2 = sbc();
+            return { s1, s2, sub0, sub1, sub2 };
         }""", [pc_site[0], pc_site[1]])
         print("fog memory (before/after remove):", mem)
         assert mem and mem["s1"][1] > 0 and mem["s2"][0] >= 20 and mem["s2"][1] < mem["s1"][1], mem
+        # v3.12：子格口径的「已探索记忆」—— 放置放宽视野 / 拆除后可见回落到原值、新增已探索子格记忆（1/4 格精度）
+        assert mem["sub1"][1] > mem["sub0"][1] + 100 and mem["sub1"][0] == mem["sub0"][0], mem
+        assert mem["sub2"][1] == mem["sub0"][1] and mem["sub2"][0] >= mem["sub0"][0] + 100 and mem["sub2"][0] == mem["sub1"][1] - mem["sub0"][1] + mem["sub0"][0], mem
         time.sleep(0.6)
         pg.screenshot(path=str(SHOTS / "units_game_13_fog_explored_memory.png"))
 
@@ -331,6 +395,11 @@ def main():
         assert len(nm["spawns"]) == 4 and sorted(x["a"] for x in nm["b"]) == ["blue", "red", "red", "red"], nm["b"]
         assert all(x["t"] == "yard_container" for x in nm["b"]), nm["b"]
         assert nm["fog"][0] > 45000 and nm["fog"][1] == 0 and 60 < nm["fog"][2] < 500, nm["fog"]
+        # v3.12：换图后子格迷雾已重置并重算（无上一张图的残留视野）
+        sfn = sub_fog(pg)
+        print("new map fog sub:", json.dumps({k: sfn[k] for k in ("cnt", "mixed", "mid")}, ensure_ascii=False))
+        assert sfn["cnt"][0] > 700000 and sfn["cnt"][1] == 0 and sfn["cnt"][2] > nm["fog"][2] * 4 and sfn["mixed"] > 0, (sfn["cnt"], sfn["mixed"], nm["fog"])
+        assert sfn["on"] == 1 and sfn["mid"] > 100, (sfn["on"], sfn["mid"])
         assert abs(nm["scr"]["x"] - 710) < 260 and abs(nm["scr"]["y"] - 415) < 220, nm["scr"]   # 相机聚焦玩家出生点
         wait_landed(pg)
         time.sleep(0.6)
@@ -474,6 +543,9 @@ def main():
         f1 = pg.evaluate("(() => { const s = window.__FOG.state; let v = 0; for (const x of s) if (x === 2) v++; return v; })()")
         print("energy fog visible:", f0, "->", f1)
         assert f1 > f0 + 30, (f0, f1)                     # 三座能源建筑提供视野 → 可见区扩大
+        sf3 = sub_fog(pg)                                 # v3.12：子格口径 —— 能源建筑视野圆盘同样细到 1/4 格
+        print("energy fog sub:", json.dumps({k: sf3[k] for k in ("cnt", "mixed", "mid")}, ensure_ascii=False))
+        assert sf3["cnt"][2] > f1 * 4 and sf3["mixed"] > 0 and sf3["mid"] > 100, (sf3, f1)
         pg.screenshot(path=str(SHOTS / "units_game_19_energy_three.png"))
         # 反物质发电站特写（2× 放大裁切）+ 能源建筑受损态（x 切换 → 40% 血条）
         ap = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
@@ -666,6 +738,68 @@ def main():
         tr2 = pg.evaluate("window.__UNITS.buildings().filter(x => x.type === 'transport').map(x => [x.col, x.row, x.hp])")
         print("two trucks:", tr2)
         assert len(tr2) == 2 and tr2[0][:2] != tr2[1][:2], tr2
+
+        # ---------- 12) v3.12 回归：「建筑莫名受伤」根因 ----------
+        # 根因：代码里没有任何 tick/计时扣血，HP 只由 state 经 initBldHp/syncHp 重算（damaged → 0.4·maxHp）；
+        #   「莫名掉血」= state 被切 damaged 后的两条传播缺陷（① 受损折叠箱展开 → 新建筑继承 damaged/40%；② placeBuilding
+        #   默认 state||bldGlobalState，全场 STATE 切 DAMAGED 后新建建筑也带伤）。v3.12 已修，下面逐条锁死。
+        # 12a) 干净流程全程：所有建筑必须 intact 且满血（若存在 tick 误扣 / 展开归零，这里会挂）
+        sn0 = pg.evaluate("window.__UNITS.buildings().map(b => ({u: b.uid, t: b.type, s: b.state, hp: b.hp, mx: b.maxHp}))")
+        bad0 = [b for b in sn0 if b["s"] != "intact" or b["hp"] != b["mx"]]
+        print("12a clean flow intact/full:", len(sn0), "bad:", bad0)
+        assert len(sn0) >= 4 and not bad0, bad0
+        # 12b) x 键只切选中那一座：点选打印厂 → x → 仅它 damaged(40%)，其它建筑不受影响 → 再 x 复原满血
+        cc2 = point_on_building(pg, pf["uid"]); assert cc2, "printer not clickable (12b)"
+        pg.mouse.click(cc2[0], cc2[1]); time.sleep(0.35)
+        assert pg.evaluate("window.__BUILDINGS.selectedUid") == pf["uid"], "printer not selected (12b)"
+        pg.keyboard.press("x"); time.sleep(0.45)
+        sn1 = pg.evaluate("window.__UNITS.buildings().map(b => ({u: b.uid, t: b.type, s: b.state, hp: b.hp, mx: b.maxHp}))")
+        dm1 = [b for b in sn1 if b["s"] == "damaged"]
+        print("12b after x on printer:", [(b["t"], b["hp"], b["mx"]) for b in dm1], "others bad:", [b for b in sn1 if b["u"] != pf["uid"] and (b["s"] != "intact" or b["hp"] != b["mx"])])
+        assert len(dm1) == 1 and dm1[0]["u"] == pf["uid"] and dm1[0]["hp"] == 480 and dm1[0]["mx"] == 1200, dm1
+        assert all(b["s"] == "intact" and b["hp"] == b["mx"] for b in sn1 if b["u"] != pf["uid"]), sn1
+        pg.keyboard.press("x"); time.sleep(0.45)
+        sn2 = pg.evaluate("window.__UNITS.buildings().map(b => ({u: b.uid, s: b.state, hp: b.hp, mx: b.maxHp}))")
+        assert all(b["s"] == "intact" and b["hp"] == b["mx"] for b in sn2), sn2
+        # 12c) 受损集装箱展开 → 新建筑必须 intact 满血（修复①：展开完成复位 state='intact'；修复前继承箱体 damaged → 40% 血）
+        yb2 = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'construction_yard' && x.accent === 'blue')")
+        spt = pg.evaluate("""([yc, yr]) => { const T = window.__TACTICAL; for (let d = 3; d <= 14; d++) for (let r = yr - d; r <= yr + d; r++) for (let c = yc - d; c <= yc + d; c++) { if (T.canPlaceAt('ring_container', c, r).ok) return [c, r]; } return null; }""", [yb2["col"], yb2["row"]])
+        assert spt, "no spot for ring_container (12c)"
+        rc0 = pg.evaluate("""([c, r]) => { const T = window.__TACTICAL; const b = T.placeBuilding('ring_container', c, r, 'intact', 'blue'); if (!b) return null;
+            T.setBuildingState(b.uid, 'damaged'); const q = T.buildings.find(x => x.uid === b.uid); return { uid: b.uid, state: q.state, hp: q.hp, mx: q.maxHp }; }""", spt)
+        print("12c damaged container:", rc0)
+        assert rc0 and rc0["state"] == "damaged" and rc0["hp"] == 200 and rc0["mx"] == 500, rc0
+        pg.evaluate("(u) => { window.__v312rc = u; window.__UNITS.unfoldNow(u); }", rc0["uid"])
+        wait_until(pg, "(() => { const b = window.__UNITS.buildings().find(x => x.uid === window.__v312rc); return b && b.type === 'confinement_ring'; })()", 20, 0.2)
+        time.sleep(0.4)
+        rc1 = pg.evaluate("(() => { const b = window.__UNITS.buildings().find(x => x.uid === window.__v312rc); return { type: b.type, state: b.state, hp: b.hp, mx: b.maxHp }; })()")
+        print("12c unfolded from damaged:", rc1)
+        assert rc1["type"] == "confinement_ring" and rc1["state"] == "intact" and rc1["hp"] == 900 and rc1["mx"] == 900, rc1
+        # 12d) 全局 STATE 切换（真实点顶栏 #ac-state → DAMAGED）：全场 40%；此时新落位/展开的建筑仍必须 intact 满血（修复②：不再继承 bldGlobalState）
+        pg.evaluate("document.getElementById('ac-state').click()"); time.sleep(0.4)
+        g0 = pg.evaluate("({lab: document.getElementById('ac-state').textContent, b: window.__UNITS.buildings().map(x => [x.state, x.hp, x.maxHp])})")
+        print("12d global STATE:", g0["lab"], g0["b"][:3], "...")
+        assert "DAMAGED" in g0["lab"] and all(s == "damaged" and hp == round(mx * 0.4) for s, hp, mx in g0["b"]), g0
+        spt2 = pg.evaluate("""([yc, yr]) => { const T = window.__TACTICAL; for (let d = 3; d <= 14; d++) for (let r = yr + d; r >= yr - d; r--) for (let c = yc - d; c <= yc + d; c++) { if (T.canPlaceAt('printer_container', c, r).ok) return [c, r]; } return null; }""", [yb2["col"], yb2["row"]])
+        assert spt2, "no spot for printer_container (12d)"
+        nc = pg.evaluate("""([c, r]) => { const T = window.__TACTICAL; const b = T.placeBuilding('printer_container', c, r); if (!b) return null; const q = T.buildings.find(x => x.uid === b.uid); return { uid: b.uid, state: q.state, hp: q.hp, mx: q.maxHp }; }""", spt2)
+        print("12d new container while global DAMAGED:", nc)
+        assert nc and nc["state"] == "intact" and nc["hp"] == 600 and nc["mx"] == 600, nc
+        pg.evaluate("(u) => { window.__v312pc = u; window.__UNITS.unfoldNow(u); }", nc["uid"])
+        wait_until(pg, "(() => { const b = window.__UNITS.buildings().find(x => x.uid === window.__v312pc); return b && b.type === 'printer_factory'; })()", 20, 0.2)
+        time.sleep(0.4)
+        pf2 = pg.evaluate("(() => { const b = window.__UNITS.buildings().find(x => x.uid === window.__v312pc); return { type: b.type, state: b.state, hp: b.hp, mx: b.maxHp }; })()")
+        print("12d unfolded while global DAMAGED:", pf2)
+        assert pf2["type"] == "printer_factory" and pf2["state"] == "intact" and pf2["hp"] == 1200 and pf2["mx"] == 1200, pf2
+        pg.screenshot(path=str(SHOTS / "units_game_34_v312_state_switch.png"))
+        # 再点一次 → 恢复 INTACT：全场复原满血；清掉 12c/12d 的测试建筑
+        pg.evaluate("document.getElementById('ac-state').click()"); time.sleep(0.45)
+        g1 = pg.evaluate("({lab: document.getElementById('ac-state').textContent, b: window.__UNITS.buildings().map(x => [x.type, x.state, x.hp, x.maxHp])})")
+        print("12d restored:", g1["lab"], "bad:", [x for x in g1["b"] if x[1] != "intact" or x[2] != x[3]])
+        assert "INTACT" in g1["lab"] and all(s == "intact" and hp == mx for _, s, hp, mx in g1["b"]), g1
+        for u in (rc0["uid"], nc["uid"]):
+            pg.evaluate("(u) => window.__TACTICAL.removeBuilding(u)", u)
+        time.sleep(0.3)
 
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:6]))
