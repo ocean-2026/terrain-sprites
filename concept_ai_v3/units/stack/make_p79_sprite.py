@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""产品 130「红色雷暴」坦克独立透明底精灵（RGBA）→ ../sprites/tank_p79_sprite.png。"""
+"""产品 79「雪暴」独立透明底精灵（RGBA，平躺状态）→ ../sprites/tank_p79_sprite.png。"""
 import sys
 from pathlib import Path
 import unit_render as U
@@ -14,11 +14,11 @@ O.mkdir(exist_ok=True)
 
 def main():
     tank = U.load_rig(R / "tank_p79_rig" / "rig.json")
-    angles = {"launcher": 9.0}
+    angles = {"launcher": 0.0}
     for i in range(1, 6):
         angles["wheel_l%d" % i] = 18.0
         angles["wheel_r%d" % i] = 18.0
-    buf, _ = U.render_scene([{"loaded": tank, "angles": angles, "pos": (0, 0, 0)}], -34, 26, 6.6, pad=22, emi_gain=1.2)
+    buf, _ = U.render_scene([{"loaded": tank, "angles": angles, "pos": (0, 0, 0)}], -34, 26, 5.8, pad=22, emi_gain=1.2)
     Image.fromarray(buf, "RGBA").save(O / "tank_p79_sprite.png")
     print("tank sprite", buf.shape, (O / "tank_p79_sprite.png").stat().st_size)
 
