@@ -112,7 +112,7 @@ def point_on_building(pg, uid):
 
 
 def window_print_ok(pg):
-    return pg.evaluate("!!(window.__PRINT && window.__PRINT.roster().length === 8 && window.__PRINT.atlasReady())")
+    return pg.evaluate("!!(window.__PRINT && window.__PRINT.roster().length === 9 && window.__PRINT.atlasReady())")
 
 
 def center_on(pg, uid, wait=0.3):
