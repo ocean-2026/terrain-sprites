@@ -1008,3 +1008,56 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **API**：`__UNITS.unitTypes = ['transport']`、新增 `containerTypes`（5 个折叠箱）、`buildings()` 每项带 `unit`（仅运输车 true）/`container`（折叠箱 true）；版本 `3.9.1`，标题 `UNITS v3.9.1`。
 - **自检**：`shot_units_game.py` 断言同步（buildButtons 10 项顺序、vehicleButtons=['transport']、载具页签点击不进入蓝图、开局 `2 · 32 CELLS` + `0 车`、集装箱选中 `BUILDING · …`、运输车 `VEHICLE · 运输车`、`1 车`）；另给 `point_on_building` 前加 `center_on(uid)`（把镜头平移到目标建筑）以消除随机出生点导致建筑落在视口外时真实点击落空。重跑 `EXIT=0`（desktop OK / mobile OK）。
 - **在线**：app_17mkpkqm3fx（release `7723177147195559183`，status finished，10.98 MB）。
+
+## 26. v3.10 全单位上打印线：7 台已设计载具进 3D 打印厂（与 v3.9.1 运输车打印线并存）（2026-12-25）
+
+> 需求：「我们至今为止设计的所有单位都应在 3D 打印厂中制造」。与并行推进的 v3.9 / v3.9.1（去格子高亮、集装箱归建筑、打印厂按 T 逐层打印**运输车** 82 帧动画）合并为 **v3.10**：载具页签 = 运输车卡（v3.9.1 保留）+ 7 张已设计载具卡（本线）；后者点卡下单 → 蓝方 `printer_factory` 逐层打印（自下而上扫描显形）→ 在打印厂外第 2 圈「前坪」出厂 → 成为可选中、带血条的单位。
+>
+> 合并协调：`v39StartPrint`（运输车）在 `__PRINT.busy(uid)` 为真时拒绝接单；坦克下单时 `printers()`/`requestPrint` 把 `b.printT != null`（正在打运输车）视为 BUSY；运输车落位 `v39FindTruckSpot` 走 `bldCanPlaceAt('transport', …)` → 自动遵守坦克的 `UNIT OCCUPIES CELL` / `PRINT APRON RESERVED` 占格；坦克卡按钮设 `_raBound = true`，不交给 v3.9.1 面向 `BLD_TYPES` 的统一悬停绑定；`v39IsUnit` 仍只认 transport，7 台坦克是独立单位层 `__PRINT`（`__UNITS.version = 3.10.0`，标题 `UNITS v3.10`）。
+
+### 26.1 单位 roster（`build/units_game/unit_meta.json` v1.0.0）
+
+| key | 短名 | 全名 | 类别 | 打印耗时 | HP | 精灵 w×h（anchor） |
+| --- | --- | --- | --- | --- | --- | --- |
+| `p130` | 红色雷暴 | 产品 130「红色雷暴」 | 聚变电磁突击坦克 · 苏联 | 7 s | 950 | 220×144（110,95） |
+| `t100` | 100 式 | 100 式主战坦克 | 量产型聚变电磁主战坦克 · 东亚 | 6 s | 850 | 210×140（105,95） |
+| `lancex` | 长矛-X | 长矛-X 隐身电磁狙击坦克 | 隐身电磁狙击坦克 · 精锐 | 7 s | 600 | 214×128（107,82） |
+| `a7` | 阿基米德-7 | 阿基米德-7 聚变激光攻城车 | 聚变激光攻城车 · 欧洲 · 玻璃大炮 | 9 s | 650 | 222×134（111,84） |
+| `p79` | 雪暴 | 产品 79「雪暴」聚变导弹车 | 聚变导弹发射车 · 苏联 · 玻璃大炮 | 8 s | 600 | 207×143（103,103） |
+| `t09` | 铁砧 | 09 式「铁砧」电磁攻城自行炮 | 聚变电磁攻城自行炮 · 东亚 · 玻璃大炮 | 7 s | 700 | 289×149（144,121） |
+| `490m` | 铁幕-天启 | 产品 490M「铁幕-天启」 | 聚变超重型特种坦克 · 苏联 | 11 s | 1800 | 257×182（128,123） |
+
+- 精灵：`concept_ai_v3/units/stack/render_unit_game_sprites.py` —— 对 7 个 `tank_*_rig` 按 **yaw45 / pitch30 / outline / S=1.32 px/vox**（`PAD=6`）作等距渲染；取景窗改为 **由整型 w/h 反推 fit 并留 0.001 余量**（否则 `ceil(w−0)≈w+1` 会多出 1px，断言 `buf.shape == (h,w)` 直接失败），`ld["center"]` 归零，anchor 取履带接地中心（rig 中心 `cx,cy,0`）。`S=1.8856` 时车宽 2.8–3.2 格会把 2×2 打印厂围死，改 **S=1.32** 后车宽约 1.9–2.3 格。
+- 产出：`concept_ai_v3/units/sprites/game_units/unit_<key>.png` ×7；货架打包 `build/units_game/unit_atlas.png`（2048×190，180,779 B）+ `unit_meta.json`（每台 `atlasRect / anchor / localBBox / topPx`）。
+
+### 26.2 游戏补丁 `tools/units_v310_patch.py::apply_v310`（在 `apply_v39`（v3.9.1）之后调用）
+
+- **注入**：`<script>window.__UNIT_META__ = {...}</script>` 与 `<script>window.__UNIT_ATLAS_URL__ = "data:image/png;base64,..."</script>` 插在 `</head>` 前；版本 → 标题 `UNITS v3.10`、`__UNITS.version = '3.10.0'`；`DESC.vehicle` 文案改为「运输车（选中完好的 3D 打印厂按 T 逐层打印，82 帧）+ 7 台已设计载具（点单位卡下单）：全部由 3D 打印厂制造」；文件末尾追加 IIFE `initV39Units()`。
+- **单位层**：独立 `InstancedMesh`（`UCAP=128`）+ `ShaderMaterial`，逐实例属性 `aRect / aReveal / aShade / aGlow`；片元 `if (vUv.y > vReveal) discard;` 做「自下而上显形」，前沿 4.5px 青色热亮带 + 扫描纹；depth bias = `0.46 + 0.0006*(c+r)`（建筑为 `BLD_BIAS 0.72` 起算，按同样 `c+r` 递增，所以贴邻处单位必画在前排、但被更靠前的建筑正确遮住）。Sprite basis 用 `_m4` + `CAM_R/CAM_U/CAM_N`，与 `placeBldMatrix` 同法。
+- **打印作业**挂在打印机建筑上：`b.printJob = {key, t0, dur, cell}`，`t0 = __UNITS.holdClock()` 时钟（可用 `__UNITS.hold(sec)` 冻结推进，测试靠它逐帧控制），`dur` 取 roster 的 `time`。
+  - `requestPrint(key)`：须有蓝方 `printer_factory` 且 `airT == null && unfoldT == null`、该厂空闲、前坪有空位；否则返回 `NO PRINTER` / `BUSY` / `NO SPACE`。
+  - `findSpawnCell(b)`：`ringCells` 从打印厂外扩第 2 圈（先 front +row、再 right +col、再 left、最后 back，同侧由近及远）扫到第 6 圈；该格须陆地（非 VOID/WATER/slope/cover/pond）、无建筑 / 单位 / 已订作业，且与已有单位、在打作业格切比雪夫距离 ≥ 2 格。
+  - 打印中：单位以 `sc = 0.58 + 0.42*p` 缩放，`reveal = lo + (1-lo)*p`（`lo` 由各精灵 `localBBox[3]` 的最低实体行换算），`glow = 1`；完工后同格转为正式单位（`glow` 0.5s 内衰减到 0），`level` 取该格 `MAP.lvl`。
+- **UI**：`createUnitList()` 在 `#vehicle-grid` 保留 v3.9.1 运输车卡、追加 7 个 `.build-item.unit-item.tank-item`（30×30 `canvas.bi-ic` 画 cameo，`<b>短名</b>` + `<i>打印 Ns · HP N</i>`），`#ra-n-vehicle = 8`（1 运输车 + 7 坦克）；悬停/按下更新说明框；点击卡片下单，正在打印的卡片加 `.active`。
+- **叠加层**：`#viewport` 内新建 z-index 7 的 `pointer-events:none` canvas `#unit-fx-canvas`，每帧画：打印厂顶 `topY-30` 处 76×5 青色进度条 + 「短名 · 3D 打印 NN%」；每单位 52×4 血条；选中单位白色四角括号 + 「◈ 短名 hp/maxHp」标签（受 `__FOG.state` 控制）。
+- **点选**：新增 `pointerdown`：先取 `pickBuildingAt` 与 `pickUnitAt`（按图集 alpha 测试 + 迷雾可见性），比较单位/建筑沿 `CAM_N` 的深度，谁更靠镜头选谁（修过一处：原先无条件让建筑优先，点 490M 时选到了它身后的建造场）；选中单位时清 `bldSelectedUid`，状态栏 `SELECTED · <name> · HP x/y · 打印耗时 Ns · cls`。
+- **占格**：包装 `bldCanPlaceAt`：覆盖单位格 → `UNIT OCCUPIES CELL`，覆盖打印前坪预留格 → `PRINT APRON RESERVED`。
+- **清场**：包装 `clearAllBuildings` / `restoreBase` / `__MAPGEN.startGame / newMap / importMapJson` + `#ac-map` 点击，并同步 `window.__BUILDINGS` 与 `window.__TACTICAL` 上捕获的旧函数引用（原导出对象持有的是包装前的引用）。
+- **主循环**：包装 `animate`：`v39Tick()` → `syncUnitLayer()` → 原 `_anim39(t)` → `drawUnitOverlay()`（try/catch + `console.error`）。
+- **调试 API `window.__PRINT`**：`version('1.0.1')`、`busy(uid)`、`roster()`、`request(key)`、`jobs()`、`units()`、`screenOf(uid)`、`pointOf(uid)`、`spawn(key,col,row)`、`clear()`、`sel()`、`select(uid)`、`layerCount()`、`atlasReady()`。
+
+### 26.3 自检 `tools/shot_print_v39.py`
+
+流程：就绪 → 断言 `ver 3.9` / `roster` 7 台 / 7 张卡 / 徽标 7 → 无打印厂 `request('p130')` 得 `NO PRINTER` → 展开蓝方集装箱并建 `printer_factory` → 点开「载具」页签（desc 含「打印厂」）→ 悬停 490M（标题含「铁幕-天启」「P490M」、正文含 1800）→ `hold(499.5)` 点 490M 卡 → job `key=490m, dur=11`、`.active`、状态含 `PRINT ▶` → 再点得 `BUSY` → 推进到 4.4s：`p≈0.445`、`layer==1`、`units==0`（截图 `_26/_26b`）→ 推进到完工：`units==1`、HP 1800、状态含 `PRINTED ✓`（截图 `_27/_27b`）→ 用 `__PRINT.pointOf(uid)` 真实点击选中（`SELECTED · 产品 490M`，截图 `_29`）→ 用打印厂 2×2 覆盖该单位格的 4 个锚点调 `canPlaceAt`，全部 `UNIT OCCUPIES CELL` → 依次 `hold` 打印 `p79 / a7 / t09 / p130 / t100 / lancex` → `units==7, jobs==0, layer==7`（截图 `_28/_28b`）→ `__MAPGEN.newMap({players:2,silent:true})` 后 `units==0, layer==0, jobs==0` → 全程 console error 0；另有 390×844 移动端截图 `_25b`。
+
+- **合并版自检**：`shot_print_v39.py` 适配 v3.10（`ver` 3.10、载具页签 8 张卡 = 运输车 + 7 坦克、badge 8、悬停运输车卡说明不受影响）；`tools/shot_units_game.py`（v3.1–v3.9.1 全量回归）把 `vehicleButtons` / `nVeh` 断言改为 8 项并加 `__PRINT` 就绪检查。
+- **本次测试修正**：单位格断言原先只查 `canPlaceAt('printer_factory', u.col, u.row)` 一个锚点，随机地图上单位格相邻格是坡地时会先返回 `SLOPE` —— 改为遍历 4 个能覆盖单位格的 2×2 锚点，要求「至少一个 `UNIT OCCUPIES CELL` 且无一可建」。
+- **旧自检回归**：`tools/shot_units_game.py` 版本断言放宽为 `startswith("3.9")`；`point_on_building()` 跳过视口外 / 被 HUD 盖住的点（要求 `elementFromPoint` 是 `#viewport` 内的 canvas），找不到时 `setZoom(9)` 再试（随机地图把反物质发电站放到屏幕边缘时，点击会被 HUD 吞掉）。
+- 结果：`desktop OK, no console errors` / `mobile OK`。
+- 截图（shots/）：`units_game_25_vehicle_tab.png`、`_25b_vehicle_tab_mobile.png`、`_26_print_mid.png`、`_26b_print_mid_zoom.png`、`_27_print_done.png`、`_27b_print_done_zoom.png`、`_28_all_units.png`、`_28b_all_units_zoom.png`、`_29_unit_selected.png`。
+- 复现：
+  ```bash
+  cd concept_ai_v3/units/stack && python3 render_unit_game_sprites.py     # 精灵 + 图集 + unit_meta.json
+  cd /home/user/work/tank && python3 tools/build_units_game.py            # -> tactical_grid_v3.html ~11.24 MB（含单位/建筑/动画图集）
+  cd /home/user/work/tank && python3 tools/shot_print_v39.py              # v3.9 自检 + 截图
+  ```

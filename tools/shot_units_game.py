@@ -77,6 +77,10 @@ def point_on_building(pg, uid):
         return null; }""", uid)
 
 
+def window_print_ok(pg):
+    return pg.evaluate("!!(window.__PRINT && window.__PRINT.roster().length === 7 && window.__PRINT.atlasReady())")
+
+
 def center_on(pg, uid, wait=0.3):
     """把镜头中心平移到某建筑（模拟小地图平移），避免建筑落在视口之外导致真实点击落空"""
     pg.evaluate("""(uid) => { const b = window.__TACTICAL.buildings.find(q => q.uid === uid); if (!b) return;
@@ -109,7 +113,7 @@ def main():
         # ---------- 0) 初始状态：2 出生点空投，开局无 3D 打印厂 ----------
         info = pg.evaluate("""() => ({
             units: window.__UNITS.types, buildButtons: [...document.querySelectorAll('#build-grid .build-item')].map(e => e.dataset.type),
-            vehicleButtons: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => e.dataset.type),
+            vehicleButtons: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => e.dataset.type || ('tank:' + e.dataset.unit)),
             nBuild: document.getElementById('ra-n-build').textContent, nVeh: document.getElementById('ra-n-vehicle').textContent,
             unitsRow: (document.getElementById('ro-units') || {}).textContent, bldRow: (document.getElementById('ro-buildings') || {}).textContent,
             unitTypes: window.__UNITS.unitTypes, printSeq: window.__UNITS.printSeq(),
@@ -118,19 +122,20 @@ def main():
             air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
         print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "vehicleButtons", "nBuild", "nVeh", "unitsRow", "bldRow", "unitTypes", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
-        # v3.9.1：建筑页签 = 5 座建筑 + 5 种折叠集装箱（集装箱是建筑）；载具页签只有运输车
+        # v3.9.1：建筑页签 = 5 座建筑 + 5 种折叠集装箱（集装箱是建筑）；v3.10：载具页签 = 运输车 + 7 台已设计载具
         assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["buildButtons"]
-        assert info["vehicleButtons"] == ["transport"], info["vehicleButtons"]
-        assert info["nBuild"] == "10" and info["nVeh"] == "1", (info["nBuild"], info["nVeh"])
+        assert info["vehicleButtons"] == ["transport", "tank:p130", "tank:t100", "tank:lancex", "tank:a7", "tank:p79", "tank:t09", "tank:490m"], info["vehicleButtons"]
+        assert info["nBuild"] == "10" and info["nVeh"] == "8", (info["nBuild"], info["nVeh"])
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.9"), info["ver"]
+        assert info["ver"].startswith("3.10"), info["ver"]
+        assert window_print_ok(pg), "window.__PRINT missing" 
         # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
         pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
-        vdesc = pg.evaluate("({desc: window.__RA.desc(), items: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => e.dataset.type + '|' + e.textContent)})")
-        print("vehicle tab:", json.dumps(vdesc, ensure_ascii=False))
-        assert len(vdesc["items"]) == 1 and vdesc["items"][0].startswith("transport|运输车") and "打印" in vdesc["desc"]["b"], vdesc
+        vdesc = pg.evaluate("({desc: window.__RA.desc(), items: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => (e.dataset.type || e.dataset.unit) + '|' + e.textContent)})")
+        print("vehicle tab:", json.dumps(vdesc, ensure_ascii=False)[:400])
+        assert len(vdesc["items"]) == 8 and vdesc["items"][0].startswith("transport|运输车") and "打印" in vdesc["desc"]["b"], vdesc
         pg.click('#vehicle-grid .build-item[data-type="transport"]'); time.sleep(0.25)
         vd2 = pg.evaluate("({desc: window.__RA.desc(), m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
         print("vehicle item clicked:", json.dumps(vd2, ensure_ascii=False))

@@ -739,6 +739,10 @@ def main():
     from units_v39_patch import apply_v39
     s = apply_v39(s)
 
+    # ---------- 23) v3.10：7 台已设计载具全部由 3D 打印厂逐层打印（叠加在 v3.9.1 运输车打印线之上） ----------
+    from units_v310_patch import apply_v310
+    s = apply_v310(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 
