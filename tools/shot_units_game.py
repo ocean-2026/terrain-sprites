@@ -13,6 +13,7 @@
      从 BUILD 面板出现 → 落位 → HP/血条上限 → 视野扩大（战争迷雾）→ 截图
   6) v3.8：三只能源「折叠集装箱」（fusion/ring/antimatter_container）→ 落位仍为集装箱不自动展开 → 选中按 D → 展开成对应建筑（HP 1000/500/1100 → 2200/900/2600）
   7) v3.9：去掉「选中格子」（hoverBox 恒隐藏）/ 集装箱归「载具·单位」页签（建筑栏只 5 座建筑；统计 BUILDINGS 不含单位、新增 UNITS 行）
+  8) v3.9.1：修正归类——折叠集装箱 = 建筑（建筑页签 10 项、计入 BUILDINGS），载具页签只列运输车（由打印厂制造，不可购买）
      / 3D 打印厂选中后按 T（或浮动按钮）→ 逐层打印运输车（print 帧序列）→ 完成在旁边空地生成 transport 单位（1×1，HP320）
 产物：shots/units_game_*.png
 """
@@ -76,6 +77,15 @@ def point_on_building(pg, uid):
         return null; }""", uid)
 
 
+def center_on(pg, uid, wait=0.3):
+    """把镜头中心平移到某建筑（模拟小地图平移），避免建筑落在视口之外导致真实点击落空"""
+    pg.evaluate("""(uid) => { const b = window.__TACTICAL.buildings.find(q => q.uid === uid); if (!b) return;
+        const sz = window.__TACTICAL.BUILD_TYPES[b.type].size;
+        window.__TACTICAL.panTarget.set(b.col + sz[0] / 2 - 128, 0, b.row + sz[1] / 2 - 96);
+        window.__TACTICAL.updateCamera(); }""", uid)
+    time.sleep(wait)
+
+
 def zoom_crop(src, box, dst, scale=3):
     im = Image.open(src).convert("RGB")
     x, y, w, h = [int(v) for v in box]
@@ -108,14 +118,24 @@ def main():
             air: window.__UNITS.air().length, ver: window.__UNITS.version,
         })""")
         print("init:", json.dumps({k: info[k] for k in ("units", "buildButtons", "vehicleButtons", "nBuild", "nVeh", "unitsRow", "bldRow", "unitTypes", "spawns", "players", "seed", "air", "ver")}, ensure_ascii=False))
-        # v3.9：建筑页签只 5 座建筑；集装箱（折叠箱）= 单位，在「载具」页签
-        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant"], info["buildButtons"]
-        assert info["vehicleButtons"] == ["yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["vehicleButtons"]
-        assert info["nBuild"] == "5" and info["nVeh"] == "5", (info["nBuild"], info["nVeh"])
+        # v3.9.1：建筑页签 = 5 座建筑 + 5 种折叠集装箱（集装箱是建筑）；载具页签只有运输车
+        assert info["buildButtons"] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant", "yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["buildButtons"]
+        assert info["vehicleButtons"] == ["transport"], info["vehicleButtons"]
+        assert info["nBuild"] == "10" and info["nVeh"] == "1", (info["nBuild"], info["nVeh"])
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
-        assert "transport" in info["unitTypes"] and "yard_container" in info["unitTypes"] and "printer_factory" not in info["unitTypes"], info["unitTypes"]
+        assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
         assert info["ver"].startswith("3.9"), info["ver"]
+        # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
+        pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
+        vdesc = pg.evaluate("({desc: window.__RA.desc(), items: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => e.dataset.type + '|' + e.textContent)})")
+        print("vehicle tab:", json.dumps(vdesc, ensure_ascii=False))
+        assert len(vdesc["items"]) == 1 and vdesc["items"][0].startswith("transport|运输车") and "打印" in vdesc["desc"]["b"], vdesc
+        pg.click('#vehicle-grid .build-item[data-type="transport"]'); time.sleep(0.25)
+        vd2 = pg.evaluate("({desc: window.__RA.desc(), m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
+        print("vehicle item clicked:", json.dumps(vd2, ensure_ascii=False))
+        assert "运输车" in vd2["desc"]["t"] and vd2["m"] is None and "BLUEPRINT" not in vd2["st"], vd2
+        pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.25)
         assert len(info["b"]) == 2 and sorted(x["accent"] for x in info["b"]) == ["blue", "red"], info["b"]
         assert all(x["type"] == "yard_container" for x in info["b"]), info["b"]          # 开局没有 3D 打印厂 / 建造场
 
@@ -134,10 +154,10 @@ def main():
         print("landed:", json.dumps(st, ensure_ascii=False))
         assert len(st["b"]) == 2 and all(x["type"] == "yard_container" and not x["unfolding"] for x in st["b"]), st["b"]
         assert st["fog"][0] > 45000 and st["fog"][1] == 0 and 60 < st["fog"][2] < 500, st["fog"]   # 未探索 / 已探索(0) / 可见
-        # v3.9：集装箱视为单位 → 开局 0 座建筑 / 2 只箱
+        # v3.9.1：折叠集装箱是建筑 → 开局 2 座建筑（共 32 格）/ 0 辆车
         stats0 = pg.evaluate("({b: document.getElementById('ro-buildings').textContent, u: document.getElementById('ro-units').textContent, un: window.__UNITS.units().length})")
         print("landed stats:", stats0)
-        assert stats0["b"].startswith("0 · 0 CELLS") and "2 箱" in stats0["u"] and "0 车" in stats0["u"] and stats0["un"] == 2, stats0
+        assert stats0["b"].startswith("2 · 32 CELLS") and stats0["u"] == "0 车" and stats0["un"] == 0, stats0
         pg.screenshot(path=str(SHOTS / "units_game_02_landed_fog.png"))
         pg.screenshot(path=str(SHOTS / "units_game_04_minimap_fog.png"), clip={"x": 1222, "y": 44, "width": 204, "height": 170})
 
@@ -149,7 +169,7 @@ def main():
         time.sleep(0.4)
         sel = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, btn: document.getElementById('unfold-btn').style.display, status: document.getElementById('ro-status').textContent})")
         print("selected:", sel)
-        assert sel["sel"] == blue["uid"] and sel["btn"] == "block" and "D 展开" in sel["status"] and sel["status"].startswith("UNIT · 集装箱"), sel
+        assert sel["sel"] == blue["uid"] and sel["btn"] == "block" and "D 展开" in sel["status"] and sel["status"].startswith("BUILDING · "), sel
         pg.screenshot(path=str(SHOTS / "units_game_03_selected_container.png"))
         zoom_crop(SHOTS / "units_game_02_landed_fog.png", bar_box_container, str(SHOTS / "units_game_05_hpbar_container_zoom.png"))
 
@@ -342,8 +362,10 @@ def main():
         pg.screenshot(path=str(SHOTS / "units_game_19_energy_three.png"))
         # 反物质发电站特写（3× 放大裁切）+ 能源建筑受损态（x 切换 → 40% 血条）
         ap = pg.evaluate("window.__UNITS.buildings().find(x => x.type === 'antimatter_plant')")
+        center_on(pg, ap["uid"])
+        pg.screenshot(path=str(SHOTS / "units_game_19b_antimatter_center.png"))
         apbox = pg.evaluate("""(uid) => { const B = window.__TACTICAL.buildings.find(q => q.uid === uid); const s = window.__BUILDINGS.screenOf(B); return [s.cx - 150, s.cy - s.h * 0.55, 300, 220]; }""", ap["uid"])
-        zoom_crop(SHOTS / "units_game_19_energy_three.png", apbox, str(SHOTS / "units_game_20_energy_zoom.png"), 2)
+        zoom_crop(SHOTS / "units_game_19b_antimatter_center.png", apbox, str(SHOTS / "units_game_20_energy_zoom.png"), 2)
         cc = point_on_building(pg, ap["uid"]); assert cc, "antimatter plant not clickable"
         pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
         assert pg.evaluate("window.__BUILDINGS.selectedUid") == ap["uid"], "antimatter plant not selected"
@@ -360,9 +382,9 @@ def main():
               ("antimatter_container", "antimatter_plant", 1100, 2600, 4, "反物质")]
         base = pg.evaluate("window.__UNITS.buildings().find(x => x.accent === 'blue')")
         bc, br = base["col"] + 2, base["row"] + 2
-        pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)      # v3.9：集装箱在「载具」页签
+        pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.3)        # v3.9.1：折叠集装箱在「建筑」页签
         for (ct, bt, chp, bhp, cells, zh) in CV:
-            pg.click('#vehicle-grid .build-item[data-type="%s"]' % ct); time.sleep(0.35)
+            pg.click('#build-grid .build-item[data-type="%s"]' % ct); time.sleep(0.35)
             bm = pg.evaluate("({st: document.getElementById('ro-status').textContent, desc: window.__RA.desc()})")
             assert "BLUEPRINT" in bm["st"] and zh in (bm["st"] + json.dumps(bm["desc"], ensure_ascii=False)), (ct, bm)
             spot = pick_spot(pg, ct, bc, br)
@@ -382,6 +404,7 @@ def main():
             if ct == "fusion_container":
                 pg.screenshot(path=str(SHOTS / "units_game_22_energy_containers.png"))
             # 选中（真实点击）→ 按 D → 展开中 → 变建筑
+            center_on(pg, bl[0]["uid"])
             cc = point_on_building(pg, bl[0]["uid"]); assert cc, ("container not clickable", ct)
             pg.mouse.click(cc[0], cc[1]); time.sleep(0.35)
             selc = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, btn: document.getElementById('unfold-btn').style.display})")
@@ -483,13 +506,13 @@ def main():
         assert (tk["col"] >= pf["col"] + 2) or (tk["row"] >= pf["row"] + 2), (tk, pf)          # v3.9：优先停在正面（不被 2×2 画幅遮住）
         stats1 = pg.evaluate("({b: document.getElementById('ro-buildings').textContent, u: document.getElementById('ro-units').textContent})")
         print("stats after print:", stats1)
-        assert ("1 车" in stats1["u"]) and stats1["b"].split(" · ")[0].isdigit(), stats1     # 运输车计入 UNITS，不计入 BUILDINGS
+        assert stats1["u"] == "1 车" and stats1["b"].split(" · ")[0].isdigit(), stats1     # 运输车计入 VEHICLES，不计入 BUILDINGS
         # 选中运输车（真实点击）→ UNIT · 车辆
         tcc = point_on_building(pg, tk["uid"]); assert tcc, "transport not clickable"
         pg.mouse.click(tcc[0], tcc[1]); time.sleep(0.35)
         sel_t = pg.evaluate("({sel: window.__BUILDINGS.selectedUid, status: document.getElementById('ro-status').textContent})")
         print("transport selected:", sel_t)
-        assert sel_t["sel"] == tk["uid"] and sel_t["status"].startswith("UNIT · 车辆"), sel_t
+        assert sel_t["sel"] == tk["uid"] and sel_t["status"].startswith("VEHICLE · 运输车"), sel_t
         pg.screenshot(path=str(SHOTS / "units_game_29_transport_built.png"))
         # 打印厂 + 运输车同框特写（×2）
         tbox = pg.evaluate("""([uid, tuid]) => { const A = window.__TACTICAL.buildings.find(q => q.uid === uid), B = window.__TACTICAL.buildings.find(q => q.uid === tuid);

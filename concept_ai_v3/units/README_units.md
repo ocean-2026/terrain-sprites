@@ -997,3 +997,14 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 
 在线：**app_17mkpkqm3fx**（v3.9，`tactical_grid_v3.html` 10.98 MB）。
 
+
+### 25.7 v3.9.1 归类修正（2026-12-25）：集装箱是建筑，运输车才是载具
+
+用户口径：「集装箱作为建筑，而不是载具，运输车才是」。改动只在 `tools/units_v39_patch.py`（`v39IsUnit(t)` 收紧为 `t === 'transport'`，集装箱走建筑路径）：
+
+- **建筑页签（10 项）**：5 座建筑 + 5 种折叠集装箱（`yard/printer/fusion/ring/antimatter_container`），点选后照旧「落地 → 选中 → D 展开」；建造统计 `BUILDINGS` 重新计入集装箱（开局 2 只建造场箱 = `2 · 32 CELLS`），选中态为 `BUILDING · 建造场·折叠集装箱 · INTACT · RMB 拆除 · D 展开`。
+- **载具页签（1 项）**：只列 `运输车 transport`（`1×1 · 车辆`），点击仅切换说明框、不进入放置模式、不出现 BLUEPRINT；仍只能由 3D 打印厂按 T / 浮动按钮逐层打印下线（选中时状态栏 `VEHICLE · 运输车 · INTACT · RMB 拆除`）。
+- **统计栏**：`UNITS` 行改名 `VEHICLES`，只显示在役运输车数量（`0 车` / `1 车`）。
+- **API**：`__UNITS.unitTypes = ['transport']`、新增 `containerTypes`（5 个折叠箱）、`buildings()` 每项带 `unit`（仅运输车 true）/`container`（折叠箱 true）；版本 `3.9.1`，标题 `UNITS v3.9.1`。
+- **自检**：`shot_units_game.py` 断言同步（buildButtons 10 项顺序、vehicleButtons=['transport']、载具页签点击不进入蓝图、开局 `2 · 32 CELLS` + `0 车`、集装箱选中 `BUILDING · …`、运输车 `VEHICLE · 运输车`、`1 车`）；另给 `point_on_building` 前加 `center_on(uid)`（把镜头平移到目标建筑）以消除随机出生点导致建筑落在视口外时真实点击落空。重跑 `EXIT=0`（desktop OK / mobile OK）。
+- **在线**：app_17mkpkqm3fx（release `7723177147195559183`，status finished，10.98 MB）。

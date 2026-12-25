@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v3.9 补丁：集装箱视为单位 / 去掉格子选中 / 3D 打印厂逐层打印运输车。
+"""v3.9/v3.9.1 补丁：去掉格子选中 / 3D 打印厂逐层打印运输车。
+v3.9.1 修正：折叠集装箱是「建筑」（归「建筑」页签、计入 BUILDINGS），只有运输车才是「载具/单位」（载具页签只列运输车）。
 
 在 build_units_game.py 中 apply_v38 之后调用 apply_v39(s)。自带本地 rep/cut，只操作并返回自己的 s。
 改动点（全部断言唯一命中）：
   1) placeHover → 恒隐藏（去掉青色格子高亮 / 选中格子的功能）
-  2) 右栏：集装箱（5 种折叠箱）从「建筑」页签移到「载具」页签（视为单位，可放置）；统计 BUILDINGS 只数建筑 + 新增 UNITS 行
-  3) 选中提示文案：集装箱 / 运输车显示 UNIT · …；选中打印厂提示 T 打印运输车
+  2) 右栏：建筑页签 = 5 座建筑 + 5 种折叠集装箱（均可在建筑栏点击放置，计入 BUILDINGS）；载具页签只列「运输车」（不可购买，由打印厂制造）；统计新增 VEHICLES 行
+  3) 选中提示文案：折叠集装箱 = BUILDING · … · D 展开；运输车 = VEHICLE · 运输车；选中打印厂提示 T 打印运输车
   4) pickAnim：打印厂 printT 存在时播 print 序列（逐层打印运输车动画帧）
   5) V39_JS：v39StartPrint / v39Tick（打完在旁边空地生成 transport 单位）/ 浮动按钮 print-btn / T 键 / __UNITS 扩展（version 3.9.0）
   6) FOG_R / BLD_HP_MAX / V3_SHORT / 血条宽度 追加 transport
@@ -47,14 +48,14 @@ def apply_v39(s: str) -> str:
     rep('''      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
     </div>''',
         '''      <div class="kv"><span class="k">STATES</span><span class="v" id="ro-bldstates">--</span></div>
-      <div class="kv"><span class="k">UNITS</span><span class="v" id="ro-units">--</span></div>
+      <div class="kv"><span class="k">VEHICLES</span><span class="v" id="ro-units">--</span></div>
     </div>''', 'stats-html')
 
     # 2.2 buildingStats：跳过单位（集装箱 / 运输车）；total 由 intact+damaged 得出
     rep('''  for (const b of BUILDINGS) {
     if (b.state === 'damaged') damaged++; else intact++;''',
         '''  for (const b of BUILDINGS) {
-    if (v39IsUnit(b.type)) continue;            /* v3.9：集装箱 / 运输车是单位，不计入建筑 */
+    if (v39IsUnit(b.type)) continue;            /* v3.9.1：只有运输车是单位（载具），不计入建筑；折叠集装箱是建筑 */
     if (b.state === 'damaged') damaged++; else intact++;''', 'bstats-skip')
     rep("  return { total: BUILDINGS.length, intact, damaged, cells, red, types: Object.keys(byType).length, byType, removedObjects: bldRemovedObjects };",
         "  return { total: intact + damaged, intact, damaged, cells, red, types: Object.keys(byType).length, byType, removedObjects: bldRemovedObjects };",
@@ -64,13 +65,13 @@ def apply_v39(s: str) -> str:
         '''  if (e2) e2.textContent = `${st.intact} INTACT · ${st.damaged} DMG`;
   const e3 = document.getElementById('ro-units');
   if (e3) {
-    let n = 0, box = 0, trk = 0;
-    for (const b of BUILDINGS) { if (!v39IsUnit(b.type)) continue; n++; if (b.type === 'transport') trk++; else box++; }
-    e3.textContent = `${n} · ${box} 箱 · ${trk} 车`;
+    let trk = 0;
+    for (const b of BUILDINGS) { if (b.type === 'transport') trk++; }
+    e3.textContent = `${trk} 车`;
   }
 }''', 'bstats-units')
 
-    # 2.3 createBuildList：集装箱生成到 #vehicle-grid（单位），运输车不进栏
+    # 2.3 createBuildList：5 建筑 + 5 折叠集装箱进 #build-grid（集装箱=建筑）；#vehicle-grid 只列运输车（不可购买）
     cut('''function createBuildList() {
   const grid = document.getElementById('build-grid');
   if (!grid) return;
@@ -83,22 +84,41 @@ def apply_v39(s: str) -> str:
   const ugrid = document.getElementById('vehicle-grid');
   grid.innerHTML = '';
   if (ugrid) { ugrid.innerHTML = ''; ugrid.classList.remove('is-empty'); ugrid.removeAttribute('data-empty'); }
+  /* v3.9.1：5 座建筑 + 5 种折叠集装箱都归「建筑」页签（集装箱是建筑，不是载具） */
   for (const t of BLD_TYPE_LIST) {
-    if (t.type === 'transport') continue;              /* v3.9：运输车由打印厂制造，不进购买栏 */
-    const isU = v39IsContainer(t.type);
+    if (t.type === 'transport') continue;
+    const isC = v39IsContainer(t.type);
     const btn = document.createElement('button');
-    btn.className = 'build-item' + (isU ? ' unit-item' : '');
+    btn.className = 'build-item';
     btn.dataset.type = t.type;
-    btn.title = `${t.nameZh} ${t.name} · ${t.size[0]}×${t.size[1]}` + (isU ? ' · 单位（折叠集装箱）' : '');
+    btn.title = `${t.nameZh} ${t.name} · ${t.size[0]}×${t.size[1]}` + (isC ? ' · 折叠集装箱（按 D 展开）' : '');
     const cv = document.createElement('canvas');
     cv.className = 'bi-ic'; cv.width = 30; cv.height = 30; cv.dataset.sid = t.sprites.intact;
     const tx = document.createElement('span'); tx.className = 'bi-tx';
     const nm = document.createElement('b'); nm.textContent = BLD_SHORT[t.type] || t.nameZh;
-    const sub = document.createElement('i'); sub.textContent = isU ? `${t.size[0]}×${t.size[1]} · 单位` : `${t.size[0]}×${t.size[1]} · ${BLD_CAT_SHORT[t.category] || t.category}`;
+    const sub = document.createElement('i'); sub.textContent = `${t.size[0]}×${t.size[1]} · ${BLD_CAT_SHORT[t.category] || t.category}`;
     tx.append(nm, sub);
     btn.append(cv, tx);
     btn.addEventListener('click', (e) => { e.preventDefault(); if (bldBuildMode && bldBuildMode.type === t.type) cancelBuildMode(); else setBuildMode(t.type); });
-    (isU && ugrid ? ugrid : grid).appendChild(btn);
+    grid.appendChild(btn);
+  }
+  /* 载具页签：只有运输车（单位）——由 3D 打印厂制造，不可直接购买；点击仅看说明 */
+  if (ugrid) {
+    const tv = BLD_TYPES.transport;
+    if (tv) {
+      const btn = document.createElement('button');
+      btn.className = 'build-item unit-item';
+      btn.dataset.type = 'transport';
+      btn.title = '运输车 transport · 1×1 · 载体（由 3D 打印厂逐层打印下线）';
+      const cv = document.createElement('canvas');
+      cv.className = 'bi-ic'; cv.width = 30; cv.height = 30; cv.dataset.sid = tv.sprites.intact;
+      const tx = document.createElement('span'); tx.className = 'bi-tx';
+      const nm = document.createElement('b'); nm.textContent = BLD_SHORT.transport || tv.nameZh;
+      const sub = document.createElement('i'); sub.textContent = '1×1 · 车辆';
+      tx.append(nm, sub);
+      btn.append(cv, tx);
+      ugrid.appendChild(btn);
+    }
   }
   drawBuildIcons();
 }''', 'createBuildList')
@@ -113,11 +133,12 @@ def apply_v39(s: str) -> str:
         'syncBuildPanel-sel')
 
     # =====================================================================
-    # 3) RA 侧栏（红警布局）：载具页签 = 集装箱（单位）；说明框 / 鼠标悬停 / 计数
+    # 3) RA 侧栏（红警布局）：建筑页签 = 5 建筑 + 5 折叠箱；载具页签 = 运输车；说明框 / 鼠标悬停 / 计数
     # =====================================================================
     rep("      vehicle: { t: '载具 · VEHICLE', b: '载具栏位为空（EMPTY）：暂无载具单位。' },",
-        "      vehicle: { t: '载具 · VEHICLE', b: '集装箱（单位）：点击一项后在地图上放置；落地后选中按 D 展开为建筑。运输车由 3D 打印厂逐层打印下线（选中打印厂按 T）。' },",
+        "      vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：由 3D 打印厂逐层打印下线——选中完好的打印厂按 T 或点「⚙ 打印运输车」。不可直接购买；折叠集装箱在「建筑」页签。' },",
         'ra-desc-vehicle')
+    rep("选择一项建筑后点击地图放置；右键 / Esc 取消。", "选择一项建筑（含折叠集装箱）后点击地图放置；右键 / Esc 取消。", 'ra-desc-build', cnt=2)
     rep("      const it = (tab === 'build' && cur) ? BLD_TYPES[cur] : null;",
         "      const it = ((tab === 'build' || tab === 'vehicle') && cur) ? BLD_TYPES[cur] : null;",
         'ra-showDesc')
@@ -147,10 +168,10 @@ def apply_v39(s: str) -> str:
     if (nv) nv.textContent = document.querySelectorAll('#vehicle-grid .build-item').length;''', 'ra-bind')
 
     # =====================================================================
-    # 4) 选中提示：单位 / 建筑区分；选中打印厂提示 T；选中集装箱提示 D
+    # 4) 选中提示：运输车 = VEHICLE；建筑/集装箱 = BUILDING；选中打印厂提示 T；选中集装箱提示 D
     # =====================================================================
     rep('''    setStatus(`SELECTED · ${b.nameZh} · ${b.state.toUpperCase()} · RMB 拆除${(window.__UNITS && window.__UNITS.seq[b.type] && window.__UNITS.seq[b.type].unfold && b.unfoldT == null && b.airT == null) ? ' · D 展开' : ''}`);''',
-        '''    setStatus(`${v39IsUnit(b.type) ? (b.type === 'transport' ? 'UNIT · 车辆' : 'UNIT · 集装箱') : 'BUILDING'} · ${b.nameZh} · ${b.state.toUpperCase()} · RMB 拆除${(window.__UNITS && window.__UNITS.seq[b.type] && window.__UNITS.seq[b.type].unfold && b.unfoldT == null && b.airT == null) ? ' · D 展开' : ''}${(b.type === 'printer_factory' && b.printT == null && b.state === 'intact' && b.airT == null && b.unfoldT == null) ? ' · T 打印运输车' : ''}`);''',
+        '''    setStatus(`${v39IsUnit(b.type) ? 'VEHICLE' : 'BUILDING'} · ${b.nameZh} · ${b.state.toUpperCase()} · RMB 拆除${(window.__UNITS && window.__UNITS.seq[b.type] && window.__UNITS.seq[b.type].unfold && b.unfoldT == null && b.airT == null) ? ' · D 展开' : ''}${(b.type === 'printer_factory' && b.printT == null && b.state === 'intact' && b.airT == null && b.unfoldT == null) ? ' · T 打印运输车' : ''}`);''',
         'selected-status')
 
     # =====================================================================
@@ -190,14 +211,14 @@ def apply_v39(s: str) -> str:
 /* =====================================================================
  *  v3.9（2026-12-25）：
  *    ① 去掉「选中格子」（见 placeHover 改写）
- *    ② 折叠集装箱 = 单位（右栏载具页签；建筑统计不含单位，新增 UNITS 行）
+ *    ② v3.9.1：折叠集装箱 = 建筑（建筑页签 / 计入 BUILDINGS）；只有运输车是载具单位（载具页签，VEHICLES 行）
  *    ③ 3D 激光打印厂可制造运输车：选中打印厂 → 按 T / 点浮动按钮 → 播「逐层打印」帧序列
  *       （ANIM_SEQ.printer_factory.print，82 帧 @18fps，与静态精灵逐像素对齐）→ 打印厂旁空地生成 transport 单位
  * ===================================================================== */
 function v39IsContainer(t) {
   return t === 'yard_container' || t === 'printer_container' || t === 'fusion_container' || t === 'ring_container' || t === 'antimatter_container';
 }
-function v39IsUnit(t) { return t === 'transport' || v39IsContainer(t); }
+function v39IsUnit(t) { return t === 'transport'; }   /* v3.9.1：只有运输车是单位（载具）；集装箱归建筑 */
 function v39Now() { const U = window.__UNITS; return (U && U.holdClock) ? U.holdClock() : performance.now() / 1000; }
 function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.__ANIM.sequences[t]) || null; }
 
@@ -286,10 +307,11 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   /* ---------------- 3) API ---------------- */
   const U = window.__UNITS;
   if (U) {
-    U.version = '3.9.0';
-    U.unitTypes = ['transport', 'yard_container', 'printer_container', 'fusion_container', 'ring_container', 'antimatter_container'];
+    U.version = '3.9.1';
+    U.unitTypes = ['transport'];
+    U.containerTypes = ['yard_container', 'printer_container', 'fusion_container', 'ring_container', 'antimatter_container'];
     U.units = () => BUILDINGS.filter((b) => v39IsUnit(b.type)).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, printing: b.printT != null, madeBy: b._madeBy || null }));
-    U.buildings = () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0, unit: v39IsUnit(b.type), printing: b.printT != null }));
+    U.buildings = () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0, unit: v39IsUnit(b.type), container: v39IsContainer(b.type), printing: b.printT != null }));
     U.printStart = (uid) => v39StartPrint(BUILDINGS.find((q) => q.uid === uid));
     U.printing = () => BUILDINGS.filter((b) => b.printT != null).map((b) => { const P = v39Seq(b.type).print; return { uid: b.uid, col: b.col, row: b.row, left: Math.max(0, P.frames / P.fps - (v39Now() - b.printT)), total: P.frames / P.fps }; });
     U.printSeq = () => { const q = v39Seq('printer_factory'); return (q && q.print) || null; };
@@ -304,6 +326,6 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     rep("})();\n\n</script>\n</body>", "})();\n" + V39_JS + "\n\n</script>\n</body>", 'v39-append')
 
     # 版本号
-    rep("version: '3.8.0'", "version: '3.9.0'", 'version-api')
-    s = s.replace("UNITS v3.8", "UNITS v3.9")
+    rep("version: '3.8.0'", "version: '3.9.1'", 'version-api')
+    s = s.replace("UNITS v3.8", "UNITS v3.9.1")
     return s
