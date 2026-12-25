@@ -1061,3 +1061,27 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   cd /home/user/work/tank && python3 tools/build_units_game.py            # -> tactical_grid_v3.html ~11.24 MB（含单位/建筑/动画图集）
   cd /home/user/work/tank && python3 tools/shot_print_v39.py              # v3.9 自检 + 截图
   ```
+
+## 27. v3.11：只能造集装箱（红警式生产队列 / 建造场旁自动落位 / 等待态）+ 右栏卡片改版 + 聚变电厂 2×2（2026-12-25）
+
+> 用户原话：「现在起，不能直接建造建筑，只能造集装箱，建造建筑集装箱需要时间，就是类似红警的机制。但是建筑的集装箱建造完成之后会自动出现在建造厂周围几个格子的地方（如果周围没有空间放了但是还是有建好了的建筑，则该建筑图标变灰显示“等待”）。右边栏的建筑、载具等图标改为大图标加下方小字名字换行小字价格（目前没做此功能）。请你看看 GitHub。还有，聚变电厂改为 2*2 格」
+
+### 27.1 资产：聚变电厂 4×4 → 2×2
+- `concept_ai_v3/units/stack/fold_unfold.py`：`SPECS["fusion"]["game"] = dict(S=1.39, w=256)`（原 `S=2.78, w=512`），`game_fit('fusion')` → 256×164 / anchor (128,100)；`S` 减半后折叠体变小，`fusion` 的 `slots` （L1_base / L2_vessel / L5_cooling / L4_core / L3_coils / L6_details）整体放大 ~1.35×，折叠体 110×77px（与 ring_container 111×76 同量级，< transport 117×105）。
+- `render_units_game_sprites.py`：`fusion_plant` / `fusion_container` 的 `cells` 4→2、`S=1.39`、tags `4x4`→`2x2`。重渲 → `build/units_game/building_atlas.png` 3904×1939（12 类 / 72 精灵）、`building_meta.json`。
+- `render_unfold_game_frames.py` 重渲 → `unfold_game_atlas.webp` 4096×8509（q82 3875.6KB）、`unfold_game_anim_meta.json`：`fusion` 40 帧 256×164，新 y0=2543（ring 3367 / antimatter 4316 / print 6195）。
+
+### 27.2 游戏补丁 `tools/units_v311_patch.py`（挂在 `tools/build_units_game.py` 的 `apply_v310` 之后）
+- **不能直建建筑**：`createBuildList = buildCards`，`#build-grid` 只出 5 张 `.build-item.prod-item`（`data-type`=集装箱、`data-prod`=目标建筑）：建造场箱 12s / 打印厂箱 8s / 聚变站箱 10s / 约束环箱 6s / 反物质箱 14s。点击 = 下单（不进 `buildMode`）。
+- **生产队列 `Q = {queue, job, wait}`**（`window.__BUILD` 调试 API：`version / priceTxt / radius / prod() / order(c) / hurry(sec) / tick() / clear() / state()`）：
+  - `orderProd(c)`：点正在生产的卡 → 取消；点排队中的卡 → 移出队列；否则 `queue.push(c)` 并在空闲时 `startNext()`。
+  - `startNext()`：无 `job/wait` 且有完好的己方（蓝）`construction_yard` 才开工；没有建造场则状态 `HOLD · 没有完好的建造场…`、队列保留。
+  - `tick()`（每帧由包装后的 `animate` 调用，时钟用 `__UNITS.holdClock()`）：① `Q.wait` 时每帧 `findSpot` → `deliver`（成功清 wait，失败每 120 帧刷 `WAITING · …建造场周围没有空位…`）；② job 到时：`findSpot` 成功 → `deliver`（`placeBuilding` + `rebuildBuildings` + 状态 `DELIVERED · <箱名> 完工 → @ c,r · 选中后按 D 展开为 <建筑>`），失败 → `Q.wait = c`（卡变灰「等待」，**阻塞队列**）；③ 空闲 → `startNext()`；④ 进行中按 10% 步进刷 `PRODUCING · <箱名> · P% · Xs 后完工 → 自动出现在建造场旁`；⑤ 每帧 `syncCards()`；⑥ 换图/重开（`seed|players|spawns.length` 变化）或 `startGame/restoreBase` 被调用时 `resetProd()`。
+  - `findSpot(ctype)`：对己方建造场按圈 `d=1..RMAX`（`RMAX = __BUILD.radius`，clamp 1..8，默认 8）扫 2D 矩形外框（`dr`、`dc` 均从大到小 → 优先正面/屏幕下方，避免被建造场本体遮住），首个 `bldCanPlaceAt(ctype,c,r).ok` 的顶左格即落位点（2×2 箱如约束环箱按圈 1 时整圈放不下，会自动落到圈 2）。
+- **右栏卡片改版（CSS `V311_CSS`）**：`#build-grid` 2 列；`.build-item` 竖排居中（`flex-direction:column`）；`canvas.bi-ic` 56×56；`.bi-tx b` 8.5px 可换行的名字（最多 ~2 行）；`em.bi-pr` 7.5px `$ —`（价格占位，表明「未做」）；`.bi-prog` 3px 琥珀进度条 + `.bi-pct` 百分比（active）；右上角 `.bi-q-t`「排队」；`.prod-wait` 整卡灰背景、图标 `grayscale(1)`、`.bi-wait-t`「等待」；`.prod-active` 琥珀描边 + 内发光。载具页签 `decorateVehicleCards()`：8 张卡（运输车 + 7 坦克）同样 56×56 图标 + 隐藏旧副标题 + `$ —`，坦克图标从 `window.__UNIT_ATLAS_URL__` / `window.__UNIT_META__` 的 `sprites.intact.atlasRect` 重绘。
+- 版本号 `3.10.0` → `3.11.0`（标题 / `version` / `__UNITS.version`），默认说明改为「建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。」
+
+### 27.3 自检 `tools/shot_units_game.py`（按 v3.11 全量改写）+ 结果
+- 新增 helper：`produce(pg, ctype)`（点生产卡 → `__BUILD.hurry(999)` → 等新集装箱自动落位）、`unfold_click(pg, uid, bt)`（真实点击选中 → 断言展开按钮 → D → 断言 unfolding → 等建筑出现）。
+- 断言覆盖：5 张生产卡（名 / `$ —` / 56px 图标 / `data-prod`）、没有任何建筑直建卡、聚变电厂与聚变箱 `size == [2,2]`；打印厂箱与被展开的打印厂都在建造场 1–8 格圈内；聚变/约束环/反物质三只能源集装箱「下单 → 免费加速 → 自动落位（HP 1000/500/1100）→ 2.2s 不自展开 → D → 建筑 HP 2200/900/2600 + size 2×2 / 2×2 / 4×4」；**生产队列**：点卡 → `job`、`buildMode == None` → 再点另一张 → `queue=[antimatter_container]` 且卡带 `prod-queued`「排队」→ 再点取消；**等待态**：`__BUILD.radius=2` + 用 1×1 运输车占满建造场外 7×7 环带 → 约束环箱完工后 `wait == 'ring_container'`、卡 `prod-wait`、`.bi-wait-t == '等待'` 可见、状态 `WAITING · …没有空位`、再排打印厂箱被阻塞（`job == None`）→ 腾出一整块 2×2 角空地（拆除 4 辆运输车）→ 约束环箱自动落在该角（HP 500）→ 队列里的打印厂箱开工。
+- 截图：`units_game_12a_producing.png`、`_12b_producing_sidebar.png`（40% 进度条侧栏特写）、`_22a_producing_energy.png`、`_22_energy_containers.png`、`_31_prod_queue.png`、`_32_prod_wait.png`、`_32b_prod_wait_sidebar.png`、`_33_wait_resolved.png`；其余沿用旧编号重新出图。

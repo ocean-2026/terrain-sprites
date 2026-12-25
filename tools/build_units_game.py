@@ -743,6 +743,10 @@ def main():
     from units_v310_patch import apply_v310
     s = apply_v310(s)
 
+    # ---------- 24) v3.11：红警式集装箱生产队列 + 建造场旁自动落位 + 等待态 + 大图标卡片 ----------
+    from units_v311_patch import apply_v311
+    s = apply_v311(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

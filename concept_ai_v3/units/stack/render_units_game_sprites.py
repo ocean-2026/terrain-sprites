@@ -60,10 +60,10 @@ ASSETS = [
          tags=["production", "vehicle-factory", "2x2", "rig-v1"],
          desc="盟军载具装配厂：拱顶厂房 + 卷帘出车大门 + 顶部行车吊机 + 装配轨道，2×2 格；下线 / 卷出动画见载具装配厂动画页。"),
     # ---- v3.7 全新三座能源建筑（2026-12-24，全新 rig，不复用旧聚变/反物质资产）----
-    dict(type="fusion_plant", kind="rig", rig="fusion_plant_rig", cells=4,
+    dict(type="fusion_plant", kind="rig", rig="fusion_plant_rig", cells=2, S=1.39,
          name="Nuclear Fusion Power Plant", nameZh="核聚变发电站", short="聚变电站", category="power", kindTag="std",
-         tags=["power", "fusion", "4x4", "rig-v3.7"],
-         desc="核聚变发电站（4×4）：环形托架 + D 截面真空室（一侧剖开展示等离子体环带）+ 8 组 D 形超导线圈 + 中央低温恒温柱与检修平台 + 3 组散热翅片塔 + 双曲线冷却塔 + 变压器列 / 铜母线桥 / 低温冷却液罐；裙边与环壳腰部留阵营蓝带（red/placeholder 变体自动换色）。"),
+         tags=["power", "fusion", "2x2", "rig-v3.7"],
+         desc="核聚变发电站（2×2，v3.11 起由 4×4 改为 2×2）：环形托架 + D 截面真空室（一侧剖开展示等离子体环带）+ 8 组 D 形超导线圈 + 中央低温恒温柱与检修平台 + 3 组散热翅片塔 + 双曲线冷却塔 + 变压器列 / 铜母线桥 / 低温冷却液罐；裙边与环壳腰部留阵营蓝带（red/placeholder 变体自动换色）。"),
     dict(type="confinement_ring", kind="rig", rig="confinement_ring_rig", cells=2,
          name="Confinement Ring Device", nameZh="约束环装置", short="约束环", category="power", kindTag="std",
          tags=["power", "confinement", "2x2", "rig-v3.7"],
@@ -88,9 +88,9 @@ ASSETS = [
          desc="「集装箱」只是叫法：实为整座 3D 打印厂各层部件折叠收缩后的紧凑体（30×54×20 vox，比运输车还小）。放置后自动展开："
               "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
     # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 18~21 vox）----
-    dict(type="fusion_container", kind="fold", target="fusion", cells=4, foldOf="fusion_plant",
+    dict(type="fusion_container", kind="fold", target="fusion", cells=2, foldOf="fusion_plant",
          name="Fusion Plant Fold-Out Bundle", nameZh="核聚变站·折叠集装箱", short="聚变站箱", category="power", kindTag="container",
-         tags=["container", "fold-out", "4x4", "unfold"],
+         tags=["container", "fold-out", "2x2", "unfold"],
          desc="核聚变发电站·折叠集装箱：各层部件（基座 / 真空室 / 冷却塔 / 恒温柱 / 线圈 / 变压器）折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 真空室 / 冷却塔 / 恒温柱自地底升起 → 8 组线圈绕铰链翻到位 → 细部铺开。"),
     dict(type="ring_container", kind="fold", target="ring", cells=2, foldOf="confinement_ring",
          name="Confinement Ring Fold-Out Bundle", nameZh="约束环·折叠集装箱", short="约束环箱", category="power", kindTag="container",
@@ -333,7 +333,7 @@ def main():
             S = float(a.get("unitS", 2.78))
             fit, w, h, ax, ay = unit_layout(a["rig"], S, int(a.get("unitPad", 10)))
         else:
-            S = 2.78 if cell == 4 else S2
+            S = float(a.get("S", 2.78 if cell == 4 else S2))
             fit, w, h, ax, ay = rig_layout(a["rig"], S, cell)
             assert w == 128 * cell, (a["type"], w)
         print(a["type"], "canvas", w, "x", h, "anchor", (ax, ay), flush=True)
