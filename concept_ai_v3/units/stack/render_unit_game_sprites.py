@@ -63,6 +63,9 @@ ROSTER = [
     dict(key="c67", rig="tank_c67_rig", short="卡戎", name="C-67「卡戎」曲率突击坦克", en="C-67 CHARON",
          cls="曲率突击坦克 · 欧洲 · 无炮塔要塞", time=9.0, hp=1200,
          desc="欧洲无炮塔曲率突击坦克：加宽高车体全包侧裙 + 偏左短反步兵机枪 + 车尾曲率场环与缓冲壳。打印 9 s · HP 1200 · 重装突击/跃迁单位。"),
+    dict(key="coilgun", rig="tank_coilgun_rig", short="雷枷", name="K-90「雷枷」电磁线圈巨炮", en="K-90 THUNDERLOCK",
+         cls="电磁线圈攻城巨炮 · 超远程 · 玻璃大炮", time=12.0, hp=850,
+         desc="10 级同轴驱动线圈巨炮：亮铝蓝车体 + 车尾 6 联脉冲电容罐 + 液压驻锄。打印 12 s · HP 850 · 超远程攻城玻璃大炮。"),
 ]
 
 

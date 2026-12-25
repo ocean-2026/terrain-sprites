@@ -71,12 +71,12 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.12"), info["ver"]
-        assert len(info["roster"]) == 8 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"], info["roster"]
+        assert info["ver"].startswith("3.13"), info["ver"]
+        assert len(info["roster"]) == 9 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"], info["roster"]
         # v3.10：载具页签 = v3.9.1 的「运输车」卡 + 7 张已设计载具卡
-        assert len(info["items"]) == 9 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
-        assert [i["k"] for i in info["items"][1:]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"], info["items"]
-        assert info["badge"] == "9" and info["empty"] is False, info
+        assert len(info["items"]) == 10 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
+        assert [i["k"] for i in info["items"][1:]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"], info["items"]
+        assert info["badge"] == "10" and info["empty"] is False, info
 
         # ---------- 2) 无打印厂 → 下单被拒 ----------
         r0 = pg.evaluate("window.__PRINT.request('p130')")
@@ -132,6 +132,11 @@ def main():
         d67 = pg.evaluate("[document.getElementById('ra-desc-t').textContent, document.getElementById('ra-desc-b').textContent]")
         print("  hover c67 desc:", d67)
         assert "卡戎" in d67[0] and "C-67" in d67[0] and "1200" in d67[1] and "曲率" in d67[1], d67
+        pg.hover('#vehicle-grid .unit-item[data-unit="coilgun"]')      # v3.13：第 9 台 K-90「雷枷」电磁线圈巨炮
+        time.sleep(0.25)
+        dcg = pg.evaluate("[document.getElementById('ra-desc-t').textContent, document.getElementById('ra-desc-b').textContent]")
+        print("  hover coilgun desc:", dcg)
+        assert "雷枷" in dcg[0] and "K-90" in dcg[0] and "850" in dcg[1] and "12" in dcg[1] and "线圈" in dcg[1], dcg
         pg.hover('#vehicle-grid .unit-item[data-unit="490m"]')
         time.sleep(0.15)
         pg.screenshot(path=str(SHOTS / "units_game_25_vehicle_tab.png"))
@@ -203,7 +208,7 @@ def main():
         pg.screenshot(path=str(SHOTS / "units_game_29_unit_selected.png"))
 
         # ---------- 6) 依次打印其余 6 台 ----------
-        rest = ["p79", "a7", "t09", "p130", "t100", "lancex", "c67"]
+        rest = ["p79", "a7", "t09", "p130", "t100", "lancex", "c67", "coilgun"]
         tt = t0 + 20.0
         for k in rest:
             pg.evaluate("(t) => window.__UNITS.hold(t)", tt)
@@ -215,14 +220,14 @@ def main():
             tt += r["dur"] + 1.0
         fin = pg.evaluate("({units: window.__PRINT.units(), jobs: window.__PRINT.jobs(), layer: window.__PRINT.layerCount(), status: document.getElementById('ro-status').textContent})")
         print("all:", [(u["key"], u["col"], u["row"], u["hp"], u["level"]) for u in fin["units"]], "layer", fin["layer"])
-        assert len(fin["units"]) == 8 and len(fin["jobs"]) == 0 and fin["layer"] == 8, fin
-        assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"]), fin
+        assert len(fin["units"]) == 9 and len(fin["jobs"]) == 0 and fin["layer"] == 9, fin
+        assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"]), fin
         pg.evaluate("window.__UNITS.hold(null)")
         # v3.11.1：hold(null) 后墙钟 < 定帧时的 born（520~610s）→ 修复前 now-born<0 导致 vGlow 爆表、每台车顶残留纯白热亮带
         wait_until(pg, "window.__PRINT.glows().every(g => g === 0)", 8, 0.15)
         gl = pg.evaluate("window.__PRINT.glows()")
         print("glows after release:", gl)
-        assert len(gl) == 8 and all(g == 0 for g in gl), gl
+        assert len(gl) == 9 and all(g == 0 for g in gl), gl
         time.sleep(0.15)
         pg.screenshot(path=str(SHOTS / "units_game_28_all_units.png"))
         # 围绕打印厂的放大图

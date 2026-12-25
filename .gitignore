@@ -28,3 +28,6 @@ concept_ai_v3/units/anim/c67_frames/
 
 # 本地临时诊断脚本
 .scratch/
+
+# K-90 雷枷 线圈巨炮动画原始帧（可由 render_coilgun_anim.py 复现）
+concept_ai_v3/units/anim/coilgun_frames/

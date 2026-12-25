@@ -25,7 +25,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      455,
+      602,
       4,
       116,
       78
@@ -56,7 +56,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      693,
+      840,
       4,
       111,
       76
@@ -87,7 +87,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      933,
+      1080,
       4,
       113,
       70
@@ -118,7 +118,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      810,
+      957,
       4,
       117,
       73
@@ -149,7 +149,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      577,
+      724,
       4,
       110,
       78
@@ -180,7 +180,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      298,
+      445,
       4,
       151,
       81
@@ -211,7 +211,7 @@
    "sprites": {
     "intact": {
      "atlasRect": [
-      157,
+      304,
       4,
       135,
       97
@@ -256,6 +256,37 @@
       -66,
       58,
       29
+     ],
+     "topPx": 5
+    }
+   }
+  },
+  {
+   "key": "coilgun",
+   "short": "雷枷",
+   "name": "K-90「雷枷」电磁线圈巨炮",
+   "en": "K-90 THUNDERLOCK",
+   "cls": "电磁线圈攻城巨炮 · 超远程 · 玻璃大炮",
+   "time": 12.0,
+   "hp": 850,
+   "desc": "10 级同轴驱动线圈巨炮：亮铝蓝车体 + 车尾 6 联脉冲电容罐 + 液压驻锄。打印 12 s · HP 850 · 超远程攻城玻璃大炮。",
+   "sprites": {
+    "intact": {
+     "atlasRect": [
+      157,
+      4,
+      141,
+      99
+     ],
+     "anchor": [
+      70,
+      69
+     ],
+     "localBBox": [
+      -65,
+      -64,
+      55,
+      26
      ],
      "topPx": 5
     }

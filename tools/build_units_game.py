@@ -751,6 +751,10 @@ def main():
     from units_v312_patch import apply_v312
     s = apply_v312(s)
 
+    # ---------- 26) v3.13：第 9 台载具 K-90「雷枷」电磁线圈巨炮（coilgun）接入打印线 + 版本号 ----------
+    from units_v313_patch import apply_v313
+    s = apply_v313(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

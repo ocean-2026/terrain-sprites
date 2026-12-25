@@ -192,8 +192,8 @@ def main():
         # v3.11：建筑页签只 5 张「集装箱生产」卡（不能直接建造建筑）；载具页签 = 运输车 + 7 台载具卡
         assert info["buildButtons"] == ["yard_container", "printer_container", "fusion_container", "ring_container", "antimatter_container"], info["buildButtons"]
         assert not (set(info["buildButtons"]) & {"construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant"}), info["buildButtons"]
-        assert info["vehicleButtons"] == ["transport", "tank:p130", "tank:t100", "tank:lancex", "tank:a7", "tank:p79", "tank:t09", "tank:490m", "tank:c67"], info["vehicleButtons"]
-        assert info["nBuild"] == "5" and info["nVeh"] == "9", (info["nBuild"], info["nVeh"])
+        assert info["vehicleButtons"] == ["transport", "tank:p130", "tank:t100", "tank:lancex", "tank:a7", "tank:p79", "tank:t09", "tank:490m", "tank:c67", "tank:coilgun"], info["vehicleButtons"]
+        assert info["nBuild"] == "5" and info["nVeh"] == "10", (info["nBuild"], info["nVeh"])
         # v3.11 卡片改版：大图标（canvas 56px）+ 下方换行小字名（5 张生产卡）+ 下方小字价格（$ — 占位）
         assert [c["name"] for c in info["cards"]] == ["建造场箱", "打印厂箱", "聚变站箱", "约束环箱", "反物质箱"], info["cards"]
         assert [c["prod"] for c in info["cards"]] == ["construction_yard", "printer_factory", "fusion_plant", "confinement_ring", "antimatter_plant"], info["cards"]
@@ -205,26 +205,26 @@ def main():
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.12"), info["ver"]
+        assert info["ver"].startswith("3.13"), info["ver"]
         assert window_print_ok(pg), "window.__PRINT missing" 
         # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
         pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
         vdesc = pg.evaluate("({desc: window.__RA.desc(), items: [...document.querySelectorAll('#vehicle-grid .build-item')].map(e => (e.dataset.type || e.dataset.unit) + '|' + e.textContent)})")
         print("vehicle tab:", json.dumps(vdesc, ensure_ascii=False)[:400])
-        assert len(vdesc["items"]) == 9 and vdesc["items"][0].startswith("transport|运输车") and "打印" in vdesc["desc"]["b"], vdesc
+        assert len(vdesc["items"]) == 10 and vdesc["items"][0].startswith("transport|运输车") and "打印" in vdesc["desc"]["b"], vdesc
         pg.click('#vehicle-grid .build-item[data-type="transport"]'); time.sleep(0.25)
         vd2 = pg.evaluate("({desc: window.__RA.desc(), m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
         print("vehicle item clicked:", json.dumps(vd2, ensure_ascii=False))
         assert "运输车" in vd2["desc"]["t"] and vd2["m"] is None and "BLUEPRINT" not in vd2["st"], vd2
         # v3.12（载具页签下单排查回归）：无打印厂时点 8 张坦克卡（含 C-67） → 一律不接单 / 不进放置模式，状态栏明确指引「打印厂箱 → D 展开」+ 建造场不造车
         tks = []
-        for k in ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67"]:
+        for k in ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"]:
             pg.click('#vehicle-grid .build-item[data-unit="%s"]' % k); time.sleep(0.12)
             tk = pg.evaluate("({jobs: window.__PRINT.jobs().length, u: window.__UNITS.units().length, m: window.__TACTICAL.buildMode || null, st: document.getElementById('ro-status').textContent})")
             tks.append((k, tk["jobs"], tk["u"], tk["m"], tk["st"][:24]))
             assert tk["jobs"] == 0 and tk["u"] == 0 and tk["m"] is None, (k, tk)
             assert "打印厂箱" in tk["st"] and "建造场不生产载具" in tk["st"], (k, tk["st"])
-        print("no-printer tank clicks (8):", tks[0], "...", tks[-1])
+        print("no-printer tank clicks (9):", tks[0], "...", tks[-1])
         pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.25)
         bd0 = pg.evaluate("window.__RA.desc()")
         assert "建造场不生产载具" in bd0["b"] and "3D 打印厂" in bd0["b"], bd0   # 建筑页签默认说明写清载具归属

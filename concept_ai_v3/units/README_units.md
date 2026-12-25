@@ -1217,3 +1217,46 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 ### 33.4 自检结果（v3.12.0）
 - `python3 tools/shot_units_game.py` → `desktop OK, no console errors` / `mobile OK` / `EXIT=0`（含 30.1 / 30.2 / 30.3 新增断言）。
 - `python3 tools/shot_print_v39.py` → `EXIT_P=0`、`glows after release: [0,0,0,0,0,0,0]`。
+
+## 34. K-90「雷枷」电磁线圈巨炮（`tank_coilgun_rig`）— 父代理亲自设计（2026-12-25）
+
+### 34.1 设定（方案）
+- **代号/名称**：K-90「雷枷」（K-90 THUNDERLOCK · COIL SIEGE GUN）；族系 = 通用重工/苏联重型自行火炮线。
+- **定位**：超远程攻城自行线圈炮（玻璃大炮）——车体是「会走的脉冲发电站」，炮是 10 级同轴驱动线圈炮。
+  一发入魂、射速极慢（游戏数值建议：打印 12 s · HP 850 · 高单发伤害、长装填）。
+- **理论支撑（coilgun / 多级同步感应线圈加速器）**：电枢在身管内被沿程排列的驱动线圈逐级同步感应加速，
+  级数越多、加速段越长 → 出膛速度越高。因此造型语言取自加速器本体：
+  **炮尾脉冲耦合块（Marx/PFN 脉冲形成网络）→ 复进套筒 → 10 级驱动线圈（外护环 + 内嵌发光衬环 + 级间铜绕组 + 钢卡箍）
+  → 炮口聚能环 → 四叉放电爪**；车尾 6 联横置超级电容罐 + 汇流母线（青色环带），对应「脉冲功率源」；
+  车尾两角液压驻锄（开火吸后坐），车首行军托架（鞍座）在俯仰 −2° 时仍留间隙不干涉。
+- **造型基准**：亮铝蓝主装甲 `AL_B(148,164,182)` / `AL_BL(176,190,206)`；炭黑只做格栅、数字迷彩小块与腔体；
+  铜绕组 `GOLD(178,134,70)` 仅出现在级间窄带与炮尾线圈；发光 = 驱动线圈「青 `COIL_E(64,196,244)` / 紫电 `COIL_V(152,104,252)`」隔级交替。
+- **阵营色位（可整体换色）**：侧裙中段两段朱红识别条 `FACTION(206,72,60)`（x 42..66 / 108..132, z 30..35）+ 炮架双颊板识别条（x 100..118, z 59..63）。
+- **杂件（克制、分主次）**：车尾左甲板备用铜线圈卷、右甲板 2 只冷媒罐（琥珀压环）、帆布卷、木箱、2 只油桶、鞭状天线 ×2、
+  车首 2 组备用履带板、甲板扶手杆、前甲板散热格栅、吊装环、检修盖、传感器青色细缝。
+- **识别特征（一眼可辨）**：身管 ≈ 132 体素长（车长 176 的 75%），炮口伸出车首 33 体素，四叉爪 + 紫电爪尖；
+  炮身 10 道银环夹青/紫辉光带；车尾 6 罐电容阵列；侧裙白字模板「K-90」+ 线圈徽（3 环 + 中心电枢）。
+
+### 34.2 几何 / 零件（`stack/build_tank_coilgun_rig.py`）
+- 画布 `212×112×92`；车头朝 +x；`CY=55.5`；履带 `x 12..170, zc 10.5, r_out 10.0 / r_in 7.0`，负重轮 9 只；主动/诱导轮 4 只（x 156 / 24）。
+- 主壳体 `rrect(10..176, 5..106, 22..43, r15)` + 首上大倾角（z 30..43 逐层后收）+ 12 段全包侧裙（y 1..4 / 107..110, z 4..41）；
+  尾部脉冲电源舱（x 8..64, z 43..52）+ 6 根电容罐（y 27/39/50/61/72/84, z 56, r 4.6）+ 顶母线 ×2 + 尾部 hazard。
+- **零件（9）**：`hull`（pivot 96, CY, 0）· `turret`（z 轴 ±180°，pivot 112, CY, 46：座圈转盘 r21.5 + 炮架壳体 + 双耳轴颊板 x 95..123 z 56..71 + 光电盒）·
+  `gun`（**y 轴 −2°..+30°**，pivot 106, CY, 62：炮尾 84..110 → 复进套筒 104..116 → 内膛管 104..206 → 10 级线圈 114+8k → 聚能环 194..202 → 四叉爪 202..209）·
+  `track_l / track_r` · `sprocket_front_l / sprocket_rear_l / sprocket_front_r / sprocket_rear_r`（y ±180°）。
+- 附件产出：`rigs/tank_coilgun_rig/`（rig.json + 每零件 slices/normals/emissive/materials + `tank_coilgun_viewer.html` 自包含 3D 铰接查看器）。
+
+### 34.3 动画 / 精灵
+- `stack/render_coilgun_anim.py`（12 fps × 96 帧；yaw0 −34°、pitch 28°、S 4.0）：炮架回转 ±38°（周期 6 s）+ 巨炮俯仰 −2°..+26°（周期 8 s）+ 四轮 14°/帧 + 全辉光呼吸。
+- `stack/assemble_coilgun_anim.py` → `anim/tank_coilgun_anim.gif / _anim.mp4 / _anim_web.mp4 / _sheet.png`（帧目录 `anim/coilgun_frames/`）。
+- `stack/make_coilgun_sprite.py` → `sprites/tank_coilgun_sprite.png`（RGBA 独立精灵，turret 16° / gun 12°）。
+- **进游戏打印线（v3.13.0 已落地）**：`stack/render_unit_game_sprites.py` ROSTER 末尾追加 `coilgun`（第 9 台，紧跟 c67）→ `sprites/game_units/unit_coilgun.png`（141×99，anchor 70,69，S 0.66 与其他载具同尺度）+ `build/units_game/unit_atlas.png`（2048×113，9 台）+ `unit_meta.json`（9 台）→ `tools/build_units_game.py` 第 26 步 `tools/units_v313_patch.py` 只升版本号到 3.13.0 + 静态说明「9 台已设计载具」+ 兜底断言。
+  载具页签 10 张卡（运输车 + 9 台），hover 文案：`雷枷 · K-90 THUNDERLOCK` / `电磁线圈攻城巨炮 · 超远程 · 玻璃大炮｜10 级同轴驱动线圈巨炮…打印 12 s · HP 850 · 超远程攻城玻璃大炮。`。
+
+## 35. v3.13.0（2026-12-25）：K-90「雷枷」电磁线圈巨炮（第 9 台载具）接入打印线
+
+- **数据**：`stack/render_unit_game_sprites.py` ROSTER +1（`key="coilgun"`, `short="雷枷"`, `time=12.0`, `hp=850`）；重跑后 `unit_atlas.png` 2048×113、`unit_meta.json` 9 台。
+- **补丁**：`tools/units_v313_patch.py::apply_v313`（`build_units_game.py` 第 26 步，叠在 v312 之后）——「8 台已设计载具」→「9 台已设计载具」；`3.12.0 → 3.13.0`（6 处 `UNITS v3.13.0` + `UNITS_API.version` / `U.version` / `window.__UNITS.version`）；断言 coilgun 在 __UNIT_META__ 末尾、time 12.0 / hp 850、atlasRect 不越界、S=0.66。
+- **自检更新**：`shot_print_v39.py`（roster 9、items 10、badge 10、hover coilgun 断言、rest 追加 coilgun → units 9 / layer 9 / glows 9×0）；`shot_units_game.py`（vehicleButtons +`tank:coilgun`、nVeh 10、items 10、无打印厂点击 9 张卡、ver 3.13）。
+- **冒烟实测**（`.scratch/smoke_v313.py`）：`ver 3.13.0` / roster 9 台（末尾 coilgun 12s·850）/ 页签 10 卡 / `request('coilgun')` ok dur 12 → `PRINTED ✓ 雷枷 · 出厂 @ (211,160) · HP 850`；截图 `shots/units_game_25c_vehicle_tab_10cards_coilgun.png`、`shots/units_game_26c_coilgun_printing.png`。
+
