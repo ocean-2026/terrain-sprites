@@ -31,7 +31,7 @@ XOFF = 124
 CX = 47.5
 TR = 30.0                     # 耳轴中心 (48, 48, 32)
 PIVX, PIVZ = 172.0, 60.0
-ELEV = 36.0                   # 炮身预置仰角（度）
+ELEV = 22.0                   # 炮身预置仰角（度）：放平一点，便于大幅俯角
 
 # ---- 色板（与 K-90 同族）----
 AL_B = (148, 164, 182)
@@ -414,7 +414,7 @@ def main():
     parts = []
     HINGE = {
         "L2_mount": dict(pivot=(float(PIVX), 47.5, 12.0), axis="z", limits=(-180.0, 180.0)),
-        "L3_coilgun": dict(pivot=(float(PIVX), 48.0, float(PIVZ)), axis="y", parent="L2_mount", limits=(-14.0, 16.0)),
+        "L3_coilgun": dict(pivot=(float(PIVX), 48.0, float(PIVZ)), axis="y", parent="L2_mount", limits=(-14.0, 32.0)),
     }
     for name, fn in [("L1_base", build_l1), ("L2_mount", build_l2), ("L3_coilgun", build_l3),
                      ("L4_power", build_l4), ("L5_details", build_l5)]:
@@ -448,6 +448,7 @@ def main():
             p["slide"] = [-REC * ca, 0.0, -REC * sa]
     rj["fx"] = {"axis": "slide", "recoil": REC, "dir": [ca, 0.0, sa], "muzzle": muz, "coil": coil,
                 "recoilMs": 70, "returnMs": 830}
+    print("ELEV", ELEV, "limits", [-14.0, 32.0], "-> 俯仰范围 %.0f°..+%.0f°" % (-ELEV + 32.0, -ELEV - (-14.0)))
     rig.write_text(_json.dumps(rj, indent=2) + "\n", encoding="utf-8")
     print("rig ->", rig)
 

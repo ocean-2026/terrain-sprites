@@ -2,11 +2,11 @@
  "target": "coilcannon",
  "fps": 14,
  "n": 40,
- "w": 448,
- "h": 251,
+ "w": 472,
+ "h": 202,
  "anchor": [
-  224,
-  187
+  236,
+  138
  ],
  "cols": 8,
  "schedule_len": 40,

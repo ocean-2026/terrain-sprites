@@ -101,10 +101,10 @@ ASSETS = [
          tags=["container", "fold-out", "4x4", "unfold"],
          desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
     # ---- v3.14：防御建筑「电磁线圈巨炮」（2×2 · 线圈 / 轨道攻城炮）----
-    dict(type="coilcannon", kind="rig", rig="coilcannon_rig", cells=2, topPad=6.0, wpx=448,
+    dict(type="coilcannon", kind="rig", rig="coilcannon_rig", cells=2, topPad=6.0, wpx=472,
          name="Coil Cannon Emplacement", nameZh="电磁线圈巨炮", short="线圈巨炮", category="defense", kindTag="std",
-         tags=["defense", "coilcannon", "2x2", "rig-v3.18"],
-         desc="电磁线圈巨炮（2×2 防御建筑，v3.18 红警2法国巨炮式）：十字四足基座 + 齿圈回转炮塔 + 方形装甲大炮塔（rrect 72×72、顶甲板、装甲缝/铆钉/阵营蓝腰带、耳轴两侧扇形护甲 mantlet fan、后坐凹槽）+ 218 体素细长一体身管（x124..342，≈基座直径 2.84 倍；炮尾 r11 从炮塔后方穿出、穿颚滑筒 r10.5、复进套筒 r12、中段 r7.2、前段 r3.8、制退器 r6.2，线圈箍中段 3 + 前段 4 青/紫交替）+ 两根液压俯仰缸（黄环 / 镀铬活塞杆）+ 基座四向电容储能舱 + 控制柜 / 电枢弹箱。L2_mount 可 360° 回转（齿圈 z=12）、L3_coilgun 可俯仰 −14°..+16°（静置 36°）。画幅 448×251（仍 2×2 占地 cells=2）。超远程、慢射速、高单发伤害的固定攻城炮。"),
+         tags=["defense", "coilcannon", "2x2", "rig-v3.19"],
+         desc="电磁线圈巨炮（2×2 防御建筑，v3.19 红警2法国巨炮式 · 放平长炮）：十字四足基座 + 齿圈回转炮塔 + 方形装甲大炮塔（rrect 72×72、顶甲板、装甲缝/铆钉/阵营蓝腰带、耳轴两侧扇形护甲 mantlet fan、后坐凹槽）+ 218 体素细长一体身管（x124..342，≈基座直径 2.84 倍；炮尾 r11 从炮塔后方穿出、穿颚滑筒 r10.5、复进套筒 r12、中段 r7.2、前段 r3.8、制退器 r6.2，线圈箍中段 3 + 前段 4 青/紫交替）+ 两根液压俯仰缸（黄环 / 镀铬活塞杆）+ 基座四向电容储能舱 + 控制柜 / 电枢弹箱。L2_mount 可 360° 回转（齿圈 z=12）、L3_coilgun 可俯仰 −14°..+32°（静置 22° → 俯角 10°..仰角 36°）。画幅 472×202（仍 2×2 占地 cells=2）。超远程、慢射速、高单发伤害的固定攻城炮。"),
     dict(type="coilcannon_container", kind="fold", target="coilcannon", cells=2, foldOf="coilcannon",
          name="Coil Cannon Fold-Out Bundle", nameZh="电磁线圈巨炮·折叠集装箱", short="线圈巨炮箱", category="defense", kindTag="container",
          tags=["container", "fold-out", "2x2", "unfold", "defense"],

@@ -775,6 +775,11 @@ def main():
     from units_v319_cursor import apply_v319
     s = apply_v319(s)
 
+    # ---------- 32) v3.19.0：线圈巨炮「俯角大、仰角小」——预置仰角 36°→22°（放平），L3 limits (-14, +32) = 俯角 10° ~ 仰角 36°；画幅 472×202 ----------
+    # 注：叠在第 31 步（光标系统，已把版本号 3.18.0 提到 3.19.0）之后；本补丁对版本号幂等（若已是 3.19.0 则只改文案）
+    from units_v319_patch import apply_v319 as apply_v319_coilcannon
+    s = apply_v319_coilcannon(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 
