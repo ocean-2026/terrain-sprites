@@ -785,6 +785,10 @@ def main():
     from units_v320_patch import apply_v320
     s = apply_v320(s)
 
+    # ---------- 34) v3.21.0：两座 1×1 防御塔（激光塔 / 棱镜塔）接入防御栏；无集装箱、直接建造 + 生长式落地 ----------
+    from units_v321_patch import apply_v321
+    s = apply_v321(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

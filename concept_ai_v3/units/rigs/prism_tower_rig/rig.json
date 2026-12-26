@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 64,
+    "l": 48,
+    "h": 108
+  },
+  "center": [
+    31.5,
+    23.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "L1_base",
+      "w": 41,
+      "l": 41,
+      "h": 10,
+      "offset": [
+        12.0,
+        4.0,
+        0.0
+      ],
+      "pivot": [
+        32.5,
+        24.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "L1_base_slices.png",
+      "voxels": 10573,
+      "normals": "L1_base_normals.png",
+      "emissive": "L1_base_emissive.png",
+      "materials": "L1_base_materials.png",
+      "team": "L1_base_team.png"
+    },
+    {
+      "name": "L2_column",
+      "w": 27,
+      "l": 27,
+      "h": 48,
+      "offset": [
+        19.0,
+        11.0,
+        10.0
+      ],
+      "pivot": [
+        32.5,
+        24.5,
+        10.0
+      ],
+      "axis": null,
+      "slices": "L2_column_slices.png",
+      "voxels": 19640,
+      "normals": "L2_column_normals.png",
+      "materials": "L2_column_materials.png",
+      "team": "L2_column_team.png"
+    },
+    {
+      "name": "L3_saddle",
+      "w": 25,
+      "l": 25,
+      "h": 3,
+      "offset": [
+        20.0,
+        12.0,
+        58.0
+      ],
+      "pivot": [
+        32.5,
+        24.5,
+        58.0
+      ],
+      "axis": null,
+      "slices": "L3_saddle_slices.png",
+      "voxels": 1199,
+      "normals": "L3_saddle_normals.png",
+      "materials": "L3_saddle_materials.png",
+      "team": "L3_saddle_team.png"
+    },
+    {
+      "name": "L4_crystal",
+      "w": 20,
+      "l": 16,
+      "h": 22,
+      "offset": [
+        20.0,
+        17.0,
+        60.0
+      ],
+      "pivot": [
+        30.0,
+        25.0,
+        60.0
+      ],
+      "axis": null,
+      "slices": "L4_crystal_slices.png",
+      "voxels": 2099,
+      "normals": "L4_crystal_normals.png",
+      "emissive": "L4_crystal_emissive.png",
+      "materials": "L4_crystal_materials.png",
+      "team": "L4_crystal_team.png"
+    },
+    {
+      "name": "L5_details",
+      "w": 36,
+      "l": 24,
+      "h": 12,
+      "offset": [
+        12.0,
+        20.0,
+        9.0
+      ],
+      "pivot": [
+        30.0,
+        32.0,
+        9.0
+      ],
+      "axis": null,
+      "slices": "L5_details_slices.png",
+      "voxels": 1774,
+      "normals": "L5_details_normals.png",
+      "emissive": "L5_details_emissive.png",
+      "materials": "L5_details_materials.png",
+      "team": "L5_details_team.png"
+    }
+  ],
+  "fx": {
+    "axis": "slide",
+    "recoil": 0,
+    "dir": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "muzzle": [
+      32.0,
+      24.0,
+      81.0
+    ],
+    "coil": [
+      32.0,
+      24.0,
+      70.0
+    ],
+    "recoilMs": 70,
+    "returnMs": 830
+  }
+}

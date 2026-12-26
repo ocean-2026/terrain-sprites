@@ -71,7 +71,7 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.20"), info["ver"]
+        assert info["ver"].startswith("3.21"), info["ver"]
         assert info["pver"] == "1.2.0", info["pver"]
         # v3.16：9 台载具逐层打印帧图集已就绪（print_units_atlas.webp，48 帧/台）
         pfk = pg.evaluate("({ready: window.__PRINT.printFramesReady(), keys: Object.keys((window.__PRINT_FRAMES__ || {}).units || {}), n: ((window.__PRINT_FRAMES__ || {}).units || {})['490m'], atlas: (window.__PRINT_FRAMES__ || {}).atlas})")

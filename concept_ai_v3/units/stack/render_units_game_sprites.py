@@ -109,6 +109,15 @@ ASSETS = [
          name="Coil Cannon Fold-Out Bundle", nameZh="电磁线圈巨炮·折叠集装箱", short="线圈巨炮箱", category="defense", kindTag="container",
          tags=["container", "fold-out", "2x2", "unfold", "defense"],
          desc="电磁线圈巨炮·折叠集装箱：基座 / 方形装甲炮塔 / 细长线圈炮身 / 电容储能舱 / 细部折叠收缩后的紧凑体（底 44×52 · 高 20 vox，105×70 px）。放置后选中按 D 展开：基座铺开 → 炮塔与电容储能舱自地底升起 → 炮身与细部铺开。"),
+    # ---- v3.21：两座 1×1 防御建筑（无折叠集装箱，直接建造 + 生长式落地动画）----
+    dict(type="laser_tower", kind="rig", rig="laser_tower_rig", cells=1, topPad=6.0,
+         name="Laser Defense Tower", nameZh="激光塔", short="激光塔", category="defense", kindTag="std",
+         tags=["defense", "laser-tower", "1x1", "rig-v3.21"],
+         desc="激光塔（1×1 防御建筑，v3.21 红警光棱塔式）：圆形混凝土基座 + 高耸装甲塔身（腰环 / 识别条为阵营色位）+ 齿圈回转炮塔（L3 yaw ±180°）+ 俯仰发射器（L4 pitch −10°..+32°，静置 18°）+ 青色能量透镜 / 电容储能细部。定点近程 / 中程光棱防御塔。防御类：无折叠集装箱，直接建造，落地后从一点生长成型。"),
+    dict(type="prism_tower", kind="rig", rig="prism_tower_rig", cells=1, topPad=6.0,
+         name="Prism Relay Tower", nameZh="棱镜塔", short="棱镜塔", category="defense", kindTag="std",
+         tags=["defense", "prism-relay", "1x1", "rig-v3.21"],
+         desc="棱镜塔（1×1 静态中继防御塔，v3.21）：加高装甲柱座 + 鞍座集光环 + 阶梯立方结晶簇（基座 8×8 → 主立方 6×6 → 顶冠 4×4，两侧 3×3 小立方）+ 后侧受光透镜；接收上游激光塔光束并中继放大。L3/L4 均为静态件，无回转 / 俯仰。防御类：无折叠集装箱，直接建造，落地后从一点生长成型。"),
 ]
 
 # 旧 meta（v3.1）里 construction_yard / printer_factory 的 theory 文本可复用；新条目手写
@@ -164,6 +173,14 @@ THEORY = {
     "coilcannon_container": {
         "zh": "线圈巨炮 · 折叠集装箱",
         "basis": "并非箱体：是电磁线圈巨炮 5 层部件（基座 / 回转炮座 / 线圈炮身 / 脉冲电源舱 / 细部）折叠收缩后的紧凑体（底 30×54 · 高 18 vox）。展开 = 折叠逆过程（纯部件运动）。",
+    },
+    "laser_tower": {
+        "zh": "激光塔",
+        "basis": "定向能量束（激光）：基座电容储能舱 → 塔身冷却管路 / 识别条 → 齿圈回转炮塔 → 俯仰发射器聚光透镜（青色能量流）；1×1 格。",
+    },
+    "prism_tower": {
+        "zh": "棱镜塔",
+        "basis": "立方结晶阵列光中继：鞍座集光环 → 阶梯立方晶簇（主立方折射 / 放大）→ 顶冠耦合；后侧受光透镜接收上游光束并中继；1×1 格，静态无关节。",
     },
 }
 

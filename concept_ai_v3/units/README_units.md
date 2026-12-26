@@ -1468,3 +1468,25 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **④ 菱形框选**（`__PRINT.spawn` 3 台 p130/t100/lancex）：四边形中点偏差 (0.00,0.00) px；边向量 v1=(181.2,90.6) 斜率 **+0.50**、v2=(−129.4,64.7) 斜率 **−0.50**（2:1 等距）；|v1|/|v2| = 1.40 = 世界边长比；多边形/屏幕包围盒面积 = **0.49**（菱形 0.5）；live=[1,2,3]；屏幕包围盒角点投回地面落在世界矩形之外（证明确实按地面矩形取角）；mouseup → 选中 [1,2,3]、marquee 清空；单格小框只中第 1 台。
 
 - **回归 / 截图 / 发布**：`tools/shot_print_v39.py`（版本断言 3.19→3.20）、`tools/shot_cursor.py`（光标数 17→18、`__UNITS.version` 3.20.0）已 bump 并在新 html 上复跑通过；`shot_units_game.py` / `shot_hpbox.py` 仅 bump 版本断言。截图见 `shots/units_game_53*_v320_*.png`（开局展开态 / 载货态 / 部署光标悬停（叠真光标 PNG）/ 卸货后 / 菱形框选 / 光标图 18 枚）。`tactical_grid_v3.html` 单文件发布 `app_17mkpkqm3fx`（查看器 `app_17mpmcnh3r1` 未动）。
+
+## 44. v3.21.0（2026-12-26）：两座 1×1 防御塔接入防御栏 —— 激光塔 `laser_tower` / 棱镜塔 `prism_tower`（无折叠集装箱 · 直接建造 · 生长式落地动画）
+
+### 44.1 资产（`stack/render_units_game_sprites.py` ASSETS / THEORY）
+
+- **激光塔 `laser_tower`**（1×1，64×48×96 vox）：圆形混凝土基座 + 高耸装甲塔身（腰环 / 识别条 = 阵营色位）+ 齿圈回转炮塔（L3 yaw ±180°）+ 俯仰发射器（L4 pitch −10°..+32°，静置 18°）+ 青色能量透镜 / 电容储能细部。rig 目录 `rigs/laser_tower_rig/`；build / 渲染脚本 `stack/build_laser_tower_rig.py`、`stack/render_laser_tower_sprites.py`。
+- **棱镜塔 `prism_tower`**（1×1，64×48×108 vox，**静态无关节**）：加高装甲柱座 + 鞍座集光环 + 阶梯立方结晶簇（基座 8×8 → 主立方 6×6 → 顶冠 4×4，两侧 3×3 小立方）+ 后侧受光透镜；接收上游激光塔光束并中继放大。L3/L4 不声明 pivot/axis/parent/limits。rig 目录 `rigs/prism_tower_rig/`；脚本 `stack/build_prism_tower_rig.py`、`stack/render_prism_tower_sprites.py`。
+- 两座均 `kind="rig"`, `cells=1`, `category="defense"`, `kindTag="std"`；各 6 变体（intact / intact_red / intact_placeholder / damaged ×3）随 `building_atlas.png` / `building_meta.json` 注入。
+
+### 44.2 游戏侧（`tools/units_v321_patch.py`，`build_units_game.py` 第 34 步）
+
+- **无集装箱直建规则**：两座塔不生成 `fold`/`container` 条目，不进 `UNFOLD_TYPES` / `containerTypes`，不挂 D 展开按钮；`PROD` 条目带 `direct: true`（`c = b = 塔类型`），`deliver()` 直接 `placeBuilding(b)`，落位后打 `growT` 时间戳。
+- **生长式落地动画**：`placeBldMatrix` 对 `b.growT != null` 的建筑按 easeOutCubic（`k = 1 − (1−t)³`，0.6 s）绕地面锚点从 0 缩放到 1；`v3.11` 生产 `tick()` 每帧检查，达标后清除 `growT` 并 `rebuildBuildings()` 恢复正常缩放。
+- **运行时名单补全**：`V3_SHORT`（激光塔 / 棱镜塔）、`FOG_R`（4.0 / 3.5）、`BLD_HP_MAX`（500 / 350）、两处 `isBldType` 判定；`__BUILD.prod()` 带回 `direct` 标记；卡片标题 / 悬停说明 / 防御栏默认文案 / `defense` 分类描述区分「直建生长」与「集装箱展开」。
+- **顺手修复**：`drawBuildIcons` 两处选择器此前只遍历 `#build-grid / #vehicle-grid`，防御页签卡片缩略图空白（线圈巨炮箱同款问题）；v3.21 补齐 `#defense-grid canvas.bi-ic`。
+- **数值档位（占位，待策划拍板）**：激光塔 HP 500 / 生产 8 s / 视野 4.0；棱镜塔 HP 350 / 生产 6 s / 视野 3.5；射程 / 伤害 / 射速 / 耗电 / 棱镜中继链式逻辑尚未实装。
+
+### 44.3 自检（`shots/v321/check_game.py`，EXIT=0，0 console / page error）
+
+- `__BUILD.prod()` 含两条 `direct:true` 防御条目；`#defense-grid` 三张卡（线圈巨炮箱 / 激光塔 / 棱镜塔）缩略图非空像素分别 1025 / 1542 / 908；`__UNITS.types` 15 项含两座塔。
+- 逐座下单 + `hurry(999)`：激光塔落位 HP 500/500、棱镜塔 HP 350/350，均 intact、`container:false`、`air:false`、生长收尾后 `growT` 已清除。
+- 版本 `3.21.0`；`__BUILDING_META__` 15 types / 90 sprites。

@@ -22,3 +22,7 @@ terrain-sprites[易错点] 往建筑/单位上叠画东西别挂 `hp-canvas`：v
 terrain-sprites[易错点] headless SwiftShader 仅 ~1 fps：v3.20 的逐帧徒步（0.085 s/格）在 smoke 里不能靠 sleep 等，`v320Tick` 要做「追帧 while（t >= mv.next，guard<24）」，smoke 等状态用轮询（`_mv==null && cargo`）而不是等秒数。
 terrain-sprites[易错点] canvas `pointerdown` 里消费了点击（v3.20 `onBldClick` 返回 true 后设 `_swallow=true`）必须让 `pointerup` 的 `handleClickSel` 开头检查后直接 return，否则它会执行 `SELECTION CLEARED` 把刚设好的选中/状态文案清掉；base pointerdown 调 `onBldClick` 前先 `_swallow(false)` 防残留。
 terrain-sprites[易错点] 开局那一瞬间的 `setStatus('YARD DEPLOYED …')` 会被在线旁白/开场文案随后覆盖（既有行为）；smoke 要断言即时报文就在同步 `pg.evaluate("window.__MAPGEN.startGame(...)")` 后立刻读 `#ra-status`，别隔帧读。
+terrain-sprites[易错点] v3.21 直建防御建筑（激光塔 / 棱镜塔，1×1）：不生成 fold/container 条目、不进 UNFOLD_TYPES/containerTypes、不挂 D 展开；PROD 条目带 `direct:true`（c=b=建筑类型），deliver() 直接 placeBuilding(b)。生长式落地动画复用静态层矩阵：placeBldMatrix 里对 b.growT != null 的建筑绕地面锚点 easeOutCubic（0.6s）0→1 缩放，tick() 达标后删 growT 并 rebuildBuildings；不要另做 unfold 帧序列。
+terrain-sprites[易错点] 新增一座可建造建筑要同步四处硬编码名单：V3_SHORT / FOG_R / BLD_HP_MAX / 两处 isBldType（4886 与 5821 同名条件串）；containerTypes 名单**不要**加直建建筑。__BUILD.prod() 暴露的条目结构要补 direct 标记，否则前端 / 自检读不到。
+terrain-sprites[易错点] drawBuildIcons 有两处选择器（base 3538 与 v3.17 重写 4563），都只遍历 #build-grid / #vehicle-grid，防御页签卡片缩略图全空（coilcannon_container 老问题）；补 #defense-grid canvas.bi-ic 必须两处一起改，漏一处仍空白。
+terrain-sprites[易错点] 补丁脚本里 JS 新串若含中文注释，整条 rep() 的 old/new 必须在 Python 三引号串内——注释行尾粘到 rep( 开头（`# ---- xxx ----    rep(...)`）会把 rep 吞进 # 注释，Python 报中文全角冒号 U+FF1A 非法字符（报错定位在 JS 注释行，实际是补丁脚本自身缩进 / 换行问题）。
