@@ -90,7 +90,7 @@ def main():
 
         ver = pg.evaluate("({u: window.__UNITS.version, p: window.__PRINT.version, x: window.__UX.version})")
         print("versions:", ver)
-        assert ver["u"] == "3.19.0" and ver["p"].startswith("1.") and ver["x"] == "1.0.0", ver
+        assert ver["u"] == "3.20.0" and ver["p"].startswith("1.") and ver["x"] == "1.0.0", ver
 
         # 开局：落地 → 展开蓝方建造场箱 → 建 3D 打印厂
         wait_until(pg, "window.__UNITS.buildings().length > 0 && window.__UNITS.buildings().every(x => !x.air)")

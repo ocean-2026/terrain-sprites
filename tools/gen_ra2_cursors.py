@@ -258,6 +258,17 @@ def make_wait():
     return c.finish()
 
 
+def make_deploy():
+    """v3.20：部署光标（选中可部署单位悬停自身时）—— 金色向下箭头落入绿色托底（卸货 / 展开到位）"""
+    c = Canvas("green")
+    c.rect(13.4, 3.0, 18.6, 16.5, 1)                    # 箭杆
+    c.poly([(7.6, 14.6), (24.4, 14.6), (16.0, 25.4)], 1)  # 箭头
+    c.rect(4.0, 26.2, 28.0, 28.6, 4)                    # 托底
+    c.rect(3.2, 22.6, 5.6, 28.6, 4)                     # 左翼括
+    c.rect(26.4, 22.6, 28.8, 28.6, 4)                   # 右翼括
+    return c.finish()
+
+
 SPECS = [
     ("default", (2, 2), make_default),
     ("select", (2, 2), make_select),
@@ -276,6 +287,7 @@ SPECS = [
     ("area", (16, 16), make_area),
     ("link", (15, 2), make_link),
     ("wait", (16, 16), make_wait),
+    ("deploy", (16, 16), make_deploy),          # v3.20：部署光标
 ]
 
 # 图上标注（中文名/用途）
@@ -285,6 +297,7 @@ LABELS = {
     "edge-s": "边缘滚屏 南", "edge-sw": "边缘滚屏 西南", "edge-w": "边缘滚屏 西", "edge-nw": "边缘滚屏 西北",
     "place": "建造放置 · 可放", "place-bad": "建造放置 · 不可放", "demolish": "拆除模式",
     "area": "左键框选 · 拖拽中", "link": "UI 按钮 · 手型", "wait": "等待（预留）",
+    "deploy": "部署（D）· 选中可部署单位悬停自身 / 再点自身",
 }
 
 

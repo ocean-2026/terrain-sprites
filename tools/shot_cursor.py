@@ -75,8 +75,8 @@ def main():
 
         info = pg.evaluate("({cur: window.__CURSOR.version, names: window.__CURSOR.names, u: window.__UNITS.version})")
         print("versions:", info["cur"], info["u"], "cursors:", len(info["names"]), info["names"])
-        assert info["cur"] == "1.0.0" and len(info["names"]) == 17, info
-        assert info["u"] == "3.19.0", info
+        assert info["cur"] == "1.0.0" and len(info["names"]) == 18, info
+        assert info["u"] == "3.20.0", info
 
         # 投影工具：格子 (c,r) 世界点 → client 像素（供选点用）
         pg.evaluate("""() => { window.__PROJ = (c, r, ey) => {

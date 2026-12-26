@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-<title>TACTICAL GRID // UNITS v3.19.0 · FOLD-OUT + AIRDROP</title>
+<title>TACTICAL GRID // UNITS v3.20.0 · FOLD-OUT + DEPLOY</title>
 <style>
   :root {
     --topbar-h: 44px;
@@ -1027,6 +1027,7 @@
   --ra2-cur-area: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABSklEQVR4nO1XMQrCQBDciGmD1Ukg5Df5gL8QxMrS0hfY2PiGoHX+4COCIAkWYiGixVpdCLm9y66K1zhwRe4mk8nu3WYD8IdnBN0JFYXYnauvz0DK4fIM4arcGC7H6bS5kcOR8IYGAwBuhzUUeUktNdgvF871Li+bpL2aoKIQ8bLF3WyEKgqbQfG6w6anR1u3zSEjoEHl1TVv49kMAgAMOEI/hSukv+KyoKIQH/czPu7nj4S9p8Aw8PVQSXT1ccHLtpcsSYFLlzyGVJHhPKR9TR1VStdZB9rix/pkXafWEhUjp15434SsCNTXZ5Co2EiBfvNExeQ9bzningJpHbDpGhF423kPbLre94B3Awa8fowklVACly6ZAm67JYW4Emq33+yKWQaySQrVat5cj9MpMrpidHXFt8Oab6DIS4DcnQZpV2yD9x+TP7zjBS8jAd39vCtlAAAAAElFTkSuQmCC") 16 16;
   --ra2-cur-link: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABGUlEQVR4nO2WsQ2DMBBFP1HSUFBC5yHYIQtkCCQaqpSZgoaeASKlzg4Zwh2USNBQkCI6RFCw4TCh8e9AvrvHYX8fsLMcTpDvnbrhc1m1rDwsAN87dYXMvt4FImZDHDlBANC8UgDA8y65KQAAh1XRBmQBLIAxgLE3/A3gfBEoZIZCZiyISfMYJiOTIRMiDxjLDZPFpvRz4djtAhEDAFTFuRBKJ6RiBKMrTmsKmSEQcTcHYpYVzyk81ON2BfDppA5CuQfmtHxKbpgA0F9Uk6egrFonEDHcMGFdOM0r7TuhkvIYEkSU1/0XmZbWB9YMG0YACIJ+xy4AW8oCbAbwvEtEea3dxLt3YPFUvHYKHmvRGV9632/tIVZWRvQGzSV5tQN4JD0AAAAASUVORK5CYII=") 15 2;
   --ra2-cur-wait: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDUlEQVR4nGNgGOmAEZ+kGB/rf2pY8urTb5z24JQQ42P9//LRdGrYzyAul4nTESyENH87N4kiy3eve4RXnqADYAa4BslR1WIYIDoNPHn1nCQHyIhJwtn40gDeEIBpJDcx4rMYBpiINQjZR4SAjJgkUZYT7QBSHEGK5SQ5gFaAJAcQCgVSfU82EONj/f/rxxsUTK1SkyxHUGL5gKcBioAYHyvFQT90Q2BkpwFqZkOSQ0CMj/U/tprxyavnZFVaFEXB72NODL+POVFiBGkOQPY9ssUwNjmhQLQDcFlOqSOIcgCueMcFSHHE4G2SoTfLv5GY2JD1istl/ie7Wb6xpoQki+FgHXH6BrxnNAoGHAAA4BO00O/ToJ0AAAAASUVORK5CYII=") 16 16;
+  --ra2-cur-deploy: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABH0lEQVR4nGNgGOmAkRxNYnys/7GJv/r0m2TzSNYgxsf6/+Wj6VjlxOUySXYEC6kOgIFv5yah8Heve0SWOUzkOoBaYNQBow4YdcCoAwiWhLjKfWLVEyqa8UriKvfRi2EY4DLKwxAjVD8QrDhgjsBlKS6we90jhrRFXwmGAME08OrTb0ZxuUysvqPUcqIcQKojSLGcaAfQEhDtAGJCgVTfk+QAQo4gx3IMIMbH+h+GCan7/2HO/6/79P5/3af3f0OOAFF68Jotxsf6f8n/KXBMrCOItRyX2Rgl4YWP5xjWtB3DZx7ZAJvZeItiQj4Tl8skWi0ugNUBIVVWDAadOeSYhxNc+HiOeAfg00BtgOEAWsU/LoCSZ8mNR1IBRWXFsAMAtAim5F7sds8AAAAASUVORK5CYII=") 16 16;
 }
 html, body { cursor: var(--ra2-cur-default), auto; }
 button, a, label, select, summary, input[type="checkbox"], input[type="range"], input[type="button"],
@@ -1044,7 +1045,7 @@ body.ra2-dragging { user-select: none; -webkit-user-select: none; }
     <div class="brand">
       <span class="glyph">◈</span>
       <span class="brand-name">TACTICAL GRID</span>
-      <span class="brand-sub">// SECTOR-7G · UNITS v3.19.0 · FOLD-OUT + AIRDROP</span>
+      <span class="brand-sub">// SECTOR-7G · UNITS v3.20.0 · FOLD-OUT + DEPLOY</span>
     </div>
     <div class="top-readouts">
       <div class="ro"><span class="ro-k">ZOOM</span><span class="ro-v" id="ro-zoom">11.75×</span></div>
@@ -1113,7 +1114,7 @@ body.ra2-dragging { user-select: none; -webkit-user-select: none; }
     <div class="kv"><span class="k">PROJECTION</span><span class="v">ISO 2:1 · 30/45°</span></div>
     <div class="kv"><span class="k">BLD ATLAS</span><span class="v">4012×2455 · 78 SPR</span></div>
     <div class="kv"><span class="k">ANIM</span><span class="v" id="ro-anim">2 SEQ · 80 FR</span></div>
-    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.19.0 · light</span></div>
+    <div class="kv"><span class="k">STYLE</span><span class="v" id="ro-style">UNITS v3.20.0 · light</span></div>
 
     <div class="panel-title"><span class="tick"></span>TARGET</div>
     <div class="kv"><span class="k">COL</span><span class="v" id="r-col">--</span></div>
@@ -3700,11 +3701,14 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   if (b) {
     e.preventDefault();
     if (bldDemolishMode) { removeBuilding(b.uid); bldHoverUid = null; return; }
+    /* v3.20：① 已选中的可部署对象再点自身 = 部署（D）：折叠集装箱 → 展开；载货运输车 → 卸货部署
+              ② 已选中运输车时点集装箱 / 已展开建造场 = 「攻击」装载（实现见 window.__V320.onBldClick） */
+    if (window.__V320) { window.__V320._swallow(false); if (window.__V320.onBldClick(b)) { bldHoverUid = b.uid; return; } }   /* v3.20 吞掉本次 pointerup 的 handleClickSel（装载/部署已处理，别把选中清掉） */
     bldSelectedUid = b.uid;
     bldHoverTile = { c: b.col, r: b.row };
     updateTargetReadout(bldHoverTile);
     bldSetTargetRows(b, bldHoverTile, null);
-    setStatus(`${v39IsUnit(b.type) ? 'VEHICLE' : 'BUILDING'} · ${b.nameZh} · ${b.state.toUpperCase()} · RMB 拆除${(window.__UNITS && window.__UNITS.seq[b.type] && window.__UNITS.seq[b.type].unfold && b.unfoldT == null && b.airT == null) ? ' · D 展开' : ''}${(b.type === 'printer_factory' && b.printT == null && b.state === 'intact' && b.airT == null && b.unfoldT == null) ? ' · T 打印运输车' : ''}`);
+    setStatus(`${v39IsUnit(b.type) ? 'VEHICLE' : 'BUILDING'} · ${b.nameZh} · ${b.state.toUpperCase()} · RMB 拆除${(b.cargo ? ' · 载货 ' + (BLD_SHORT[b.cargo.type] || b.cargo.type) + ' · D 卸货部署（再点自身 = 部署）' : '')}${(window.__UNITS && window.__UNITS.seq[b.type] && window.__UNITS.seq[b.type].unfold && b.unfoldT == null && b.airT == null) ? ' · D 展开（再点自身 = 部署）' : ''}${(b.type === 'printer_factory' && b.printT == null && b.state === 'intact' && b.airT == null && b.unfoldT == null) ? ' · T 打印运输车' : ''}`);
   }
 });
 renderer.domElement.addEventListener('contextmenu', (e) => {
@@ -4495,12 +4499,12 @@ initBuildings();
     bar.id = 'animctl';
     bar.innerHTML =
       '<span class="ac-tag">UNITS</span>' +
-      '<button id="ac-new" class="ac-btn hot" title="重新开局：按出生点空投基地集装箱（落地后选中集装箱按 D 展开）">⟲ 重开</button>' +
+      '<button id="ac-new" class="ac-btn hot" title="重新开局：按地图声明的建造场展开点直接展开建造场（v3.20 起不再空投）">⟲ 重开</button>' +
       '<button id="ac-place" class="ac-btn" title="在基地旁空地放置一对折叠集装箱（落地后选中按 D 展开）">+ 放置集装箱</button>' +
       '<button id="ac-air" class="ac-btn hot2" title="空投一只建造场折叠集装箱：降落伞从高空落地 → 收伞（选中后按 D 展开）">✈ 空投建造场箱</button>' +
       '<button id="ac-state" class="ac-btn" title="全部建筑 完好 / 受损 切换（血条同步）">STATE · INTACT</button>' +
       '<span class="ac-sep"></span>' +
-      '<button id="ac-map" class="ac-btn mapb" title="随机生成一张新地图（新地形 + n 个出生点，出生点即空投基地集装箱的位置）">🗺 新地图</button>' +
+      '<button id="ac-map" class="ac-btn mapb" title="随机生成一张新地图（新地形 + n 个出生点 = 建造场展开点 yards；导出地图时写入 yards 字段）">🗺 新地图</button>' +
       '<select id="ac-players" class="ac-sel" title="出生点数量（玩家数）"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="6">6 人</option></select>' +
       '<button id="ac-import" class="ac-btn" title="导入地图文件（JSON：本游戏导出的地图）">⬆ 导入</button>' +
       '<button id="ac-export" class="ac-btn" title="导出当前地图（JSON：种子 + 地形 + 出生点）">⬇ 导出</button>' +
@@ -4608,11 +4612,11 @@ initBuildings();
 
   /* ---------------- 9) 状态文案 / STYLE 读数 ---------------- */
   const V3_LEVEL = (BLD_META.smooth && BLD_META.smooth.level) || 'light';
-  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.19.0 · ${BLD_META.types.length} TYPES` : `UNITS v3.19.0 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · AIRDROP`);
+  const v3OnlineText = () => (window.innerWidth <= 600 ? `UNITS v3.20.0 · ${BLD_META.types.length} TYPES` : `UNITS v3.20.0 ONLINE · ${BLD_META.types.length} TYPES · ${BLD_META.atlas.spriteCount} SPR · UNFOLD ${ANIM_SEQ_TOTAL} SEQ / ${ANIM_FRAME_TOTAL} FR · DEPLOY + HAUL`);
   function v3ApplyStatus() {
     setStatus(v3OnlineText());
     const el = document.getElementById('ro-style');
-    if (el) el.textContent = 'UNITS v3.19.0 · ' + V3_LEVEL;
+    if (el) el.textContent = 'UNITS v3.20.0 · ' + V3_LEVEL;
     const ae = document.getElementById('ro-anim');
     if (ae) ae.textContent = animTexReady ? `${ANIM_SEQ_TOTAL} SEQ · ${ANIM_FRAME_TOTAL} FR · LIVE` : 'LOADING…';
   }
@@ -4659,7 +4663,7 @@ initBuildings();
   const V3_API = { version: BLD_META.version, roster: BLD_META.roster, anim: ANIM_API, preset: V3_PRESET, short: V3_SHORT, placed: v3Placed, texReady: () => animTexReady };
   const GAME_FPS = () => { for (const k in ANIM_SEQ) if (ANIM_SEQ[k].unfold) return ANIM_SEQ[k].unfold.fps; return 14; };
   const UNITS_API = {
-    version: '3.19.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
+    version: '3.20.0', types: BLD_META.types.map((t) => t.type), unfoldTypes: UNFOLD_TYPES,
     seq: ANIM_SEQ, fps: GAME_FPS(), frames: ANIM_FRAME_TOTAL,
     containers: () => BUILDINGS.filter((b) => b.unfoldT != null).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, left: Math.max(0, ANIM_SEQ[b.type].unfold.frames / ANIM_SEQ[b.type].unfold.fps - (_uNow() - b.unfoldT)) })),
     buildings: () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0 })),
@@ -4688,7 +4692,7 @@ initBuildings();
     const DESC = {
       build: { t: '建筑 · BUILD', b: '建筑只能造集装箱：点卡按时间生产（可排队；再点一次取消），完工后自动出现在己方建造场周围 1–8 格内；周围无空位时图标变灰显示「等待」。集装箱落地后选中按 D 展开为建筑。载具（运输车 / 坦克）只能由 3D 打印厂制造，建造场不生产载具。' },
       defense: { t: '防御 · DEFENSE', b: '防御建筑：电磁线圈巨炮（2×2 固定攻城炮 · 超远程 / 慢射速 / 高单发伤害）。v3.19 红警2 法国巨炮式 · 放平长炮：方形装甲大炮塔 + 218 体素细长身管（炮尾从炮塔后方穿出、炮口前伸 170 体素）+ 两根液压俯仰缸；炮塔可 360° 回转、炮身俯仰 俯角 10° ~ 仰角 36°（静置 22°）。只能由建造场生产其折叠集装箱（防御页签 → 线圈巨炮箱 → 10 s）→ 完工自动落在建造场周围 → 落地后选中按 D 展开。' },
-      vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：选中完好的 3D 打印厂按 T 逐层打印（82 帧）；9 台已设计载具：点单位卡下单，由 3D 打印厂逐层打印后从前坪出场。不可直接购买；折叠集装箱在「建筑」页签。' },
+      vehicle: { t: '载具 · VEHICLE', b: '运输车（车辆单位）：选中完好的 3D 打印厂按 T 逐层打印（82 帧）；9 台已设计载具：点单位卡下单，由 3D 打印厂逐层打印后从前坪出场。不可直接购买；折叠集装箱在「建筑」页签。v3.20：选中运输车 → 左键点集装箱/建造场 = 装载（车上叠画折叠集装箱），按 D 或再点自身 = 卸货部署；已展开建造场被装走后卸下即恢复展开态。' },
     };
     const dT = document.getElementById('ra-desc-t'), dB = document.getElementById('ra-desc-b');
     let tab = 'build', cur = null;
@@ -4888,7 +4892,7 @@ initBuildings();
   ub.style.cssText = 'position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;display:none;cursor:pointer;pointer-events:auto;' +
     'padding:8px 18px;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#04141a;background:#3fd8ff;border:1px solid #c9f4ff;border-radius:3px;box-shadow:0 0 14px rgba(63,216,255,.55);';
   viewport.appendChild(ub);
-  ub.addEventListener('click', (e) => { e.preventDefault(); const b = BUILDINGS.find((q) => q.uid === bldSelectedUid); if (b) tryUnfold(b); });
+  ub.addEventListener('click', (e) => { e.preventDefault(); const b = BUILDINGS.find((q) => q.uid === bldSelectedUid); if (b) { if (window.__V320 && window.__V320.onDKey(b)) return; tryUnfold(b); } });
 
   const isBldType = (t) => t === 'construction_yard' || t === 'printer_factory' || t === 'vehicle_factory' || t === 'fusion_plant' || t === 'confinement_ring' || t === 'antimatter_plant' || t === 'coilcannon';
   function initBldHp(b) {
@@ -4946,7 +4950,11 @@ initBuildings();
       }
       if (b.uid === bldSelectedUid && canUnfold(b)) selCan = b;
     }
-    ub.style.display = selCan ? 'block' : 'none';
+    /* v3.20：选中的载货运输车 → 同一个浮动按钮显示「D · 卸货部署」 */
+    const _selB20 = (bldSelectedUid != null) ? BUILDINGS.find((q) => q.uid === bldSelectedUid) : null;
+    const _cargoSel20 = !!(_selB20 && _selB20.type === 'transport' && _selB20.cargo && _selB20.airT == null && _selB20.unfoldT == null);
+    ub.textContent = _cargoSel20 ? 'D · 卸货部署' : 'D · 展开集装箱';
+    ub.style.display = (selCan || _cargoSel20) ? 'block' : 'none';
   }
 
   const _prevAnim36 = animate;
@@ -5034,28 +5042,31 @@ initBuildings();
     clampPan(); updateCamera();
   };
 
-  function tryPlaceSpawn(sp, idx) {
+  function tryPlaceYard(sp, idx) {
+    /* v3.20：不再空投基地集装箱 —— 在地图声明的「建造场展开点」直接放置已展开的建造场（4×4，无 airT / 无 unfoldT / 无降落伞） */
     let site = null;
-    if (bldCanPlaceAt('yard_container', sp.col, sp.row).ok) site = [sp.col, sp.row];
+    if (bldCanPlaceAt('construction_yard', sp.col, sp.row).ok) site = [sp.col, sp.row];
     else {
       let bd = Infinity;
       for (let r = Math.max(0, sp.row - 14); r <= Math.min(MAP_ROWS - 4, sp.row + 14); r++)
         for (let c = Math.max(0, sp.col - 14); c <= Math.min(MAP_COLS - 4, sp.col + 14); c++) {
           const d = (c - sp.col) ** 2 + (r - sp.row) ** 2;
-          if (d < bd && bldCanPlaceAt('yard_container', c, r).ok) { bd = d; site = [c, r]; }
+          if (d < bd && bldCanPlaceAt('construction_yard', c, r).ok) { bd = d; site = [c, r]; }
         }
     }
     if (!site) return null;
     const accent = idx === 0 ? 'blue' : 'red';
-    const b = placeBuilding('yard_container', site[0], site[1], 'intact', accent);
+    const b = placeBuilding('construction_yard', site[0], site[1], 'intact', accent);
     if (!b) return null;
-    b.airT = performance.now() / 1000 + 0.10 + 0.40 * idx;   /* 依次空投（错开起落时刻） */
-    b.airDur = 2.9;
+    delete b.airT; delete b.unfoldT; delete b.printT;
+    b._unfolded = (b._unfolded || 0) + 1;
     rebuildBuildings();
     return b;
   }
 
-  /* 开局 / 重开：清空 → 每个出生点空投一只基地集装箱（只落地，不展开；选中按 D 展开）→ 迷雾 ---------------- */
+  /* 开局 / 重开（v3.20）：清空 → 按地图声明的「建造场展开点」直接展开建造场（无空投）→ 迷雾 ----------------
+   *   o.yards: [[col,row], …] 建造场 4×4 左上角格（地图文件字段 yards；缺省 / 旧地图 → 回退到出生点 spawns）
+   *   yards[0] = 玩家（蓝）；其余 = 红方（多出生点地图照旧各有 1 座建造场） */
   function startGame(opt) {
     const o = opt || {};
     if (o.players) PLAYERS = Math.max(1, Math.min(8, o.players | 0));
@@ -5069,13 +5080,22 @@ initBuildings();
       .filter((sp) => sp.col >= 0 && sp.row >= 0 && sp.col <= MAP_COLS - 4 && sp.row <= MAP_ROWS - 4);
     if (!spawns.length) spawns = findSpawns(Math.max(2, PLAYERS)).map((p) => ({ col: p[0], row: p[1] }));
     MAP.spawns = spawns;
+    let yards = Array.isArray(o.yards) ? o.yards : [];
+    yards = yards.map((y) => (Array.isArray(y) ? { col: y[0] | 0, row: y[1] | 0 } : { col: y.col | 0, row: y.row | 0 }))
+      .filter((y) => y.col >= 0 && y.row >= 0 && y.col <= MAP_COLS - 4 && y.row <= MAP_ROWS - 4);
+    const declared = yards.length > 0;
+    if (!declared) yards = spawns.map((sp) => ({ col: sp.col, row: sp.row }));
     const placed = [];
-    spawns.forEach((sp, i) => { const b = tryPlaceSpawn(sp, i); if (b) placed.push(b); });
-    const s0 = placed.length ? { col: placed[0].col, row: placed[0].row } : spawns[0];
+    yards.forEach((sp, i) => { const b = tryPlaceYard(sp, i); if (b) placed.push(b); });
+    if (placed.length < spawns.length) {                    /* 声明点不足 / 部分落不下 → 余下按出生点补齐 */
+      for (let i = placed.length; i < spawns.length; i++) { const b = tryPlaceYard(spawns[i], i); if (b) placed.push(b); }
+    }
+    MAP.yards = placed.length ? placed.map((b) => [b.col, b.row]) : yards.map((y) => [y.col, y.row]);
+    const s0 = placed.length ? { col: placed[0].col, row: placed[0].row } : (yards[0] || spawns[0]);
     bldBaseSite.col = s0.col; bldBaseSite.row = s0.row; bldBaseSite.cols = 4; bldBaseSite.rows = 4;
     FOG.recompute();
     if (o.focus !== false) focusSpawn(s0);
-    setStatus(`AIRDROPPING · ${placed.length}P SPAWN · 落地后选中集装箱按 D 展开`);
+    setStatus(`YARD DEPLOYED · ${placed.length}P SPAWN · 建造场已在地图声明点直接展开（${declared ? 'yards' : 'spawns 回退'}）`);
     return placed;
   }
 
@@ -5097,7 +5117,7 @@ initBuildings();
     generateMap();
     refreshAfterTerrain();
     FOG.ready = false; FOG.reset();
-    const placed = startGame({ seed, players: o.players || PLAYERS, spawns: o.spawns });
+    const placed = startGame({ seed, players: o.players || PLAYERS, spawns: o.spawns, yards: o.yards });
     if (!o.silent) setStatus(`NEW MAP · SEED ${seed} · ${placed.length}P SPAWN`);
     return { seed, spawns: MAP.spawns, placed: placed.length };
   }
@@ -5107,6 +5127,7 @@ initBuildings();
     return {
       format: 'tactical-grid-map', version: 1, name: 'TACTICAL GRID MAP', seed: MAP_SEED, cols: MAP_COLS, rows: MAP_ROWS, players: PLAYERS,
       spawns: (MAP.spawns || []).map((sp) => [sp.col, sp.row]),
+      yards: ((MAP.yards && MAP.yards.length) ? MAP.yards : (MAP.spawns || []).map((sp) => [sp.col, sp.row])).map((y) => [y[0], y[1]]),   /* v3.20：建造场展开点（缺省 = 出生点，旧版读取回退） */
       terrain: { mat: b64enc(MAP.mat), lvl: b64enc(MAP.lvl), slope: b64enc(MAP.slope), cover: b64enc(MAP.cover), pond: b64enc(MAP.pond) },
       objects: MAP.objects.map((o) => [o.col, o.row, o.name, +(o.dx || 0).toFixed(3), +(o.dz || 0).toFixed(3), o.k || 0]),
     };
@@ -5114,6 +5135,7 @@ initBuildings();
   function importMapJson(j) {
     if (!j || typeof j !== 'object') throw new Error('不是有效的 JSON 对象');
     const sp0 = Array.isArray(j.spawns) ? j.spawns : null;
+    const yd0 = Array.isArray(j.yards) ? j.yards : null;   /* v3.20：地图文件声明的建造场展开点（旧地图无此字段 → null → 回退到出生点） */
     const players = Math.max(1, Math.min(8, (j.players | 0) || (sp0 ? sp0.length : 2)));
     const T = j.terrain;
     if (T && T.mat) {
@@ -5139,11 +5161,11 @@ initBuildings();
       MAP_SEED = (j.seed | 0) || 0; window.__MAP_SEED__ = MAP_SEED;
       refreshAfterTerrain();
       FOG.ready = false; FOG.reset();
-      const placed = startGame({ seed: MAP_SEED, players, spawns: sp0 });
+      const placed = startGame({ seed: MAP_SEED, players, spawns: sp0, yards: yd0 });
       return { kind: 'terrain', name: j.name || '', seed: MAP_SEED, spawns: MAP.spawns, placed: placed.length };
     }
     if (j.seed != null) {
-      const r = newMap({ seed: j.seed | 0, players, spawns: sp0 });
+      const r = newMap({ seed: j.seed | 0, players, spawns: sp0, yards: yd0 });
       return { kind: 'seed', name: j.name || '', seed: r.seed, spawns: r.spawns, placed: r.placed };
     }
     throw new Error('缺少 seed 或 terrain 字段');
@@ -5192,6 +5214,7 @@ initBuildings();
     if (e.key !== 'd' && e.key !== 'D') return;
     const b = BUILDINGS.find((q) => q.uid === bldSelectedUid);
     if (!b) return;
+    if (window.__V320 && window.__V320.onDKey(b)) { e.preventDefault(); return; }   /* v3.20：载货运输车 → D 卸货部署 */
     if (tryUnfold(b)) e.preventDefault();
   });
 
@@ -5212,7 +5235,7 @@ initBuildings();
   Object.assign(window.__TACTICAL, { placeBuilding, removeBuilding, setAllState, setBuildingState, clearAllBuildings });
   if (window.__BUILDINGS) Object.assign(window.__BUILDINGS, { place: placeBuilding, placeBuilding, remove: removeBuilding, removeBuilding: removeBuilding, clearAll: clearAllBuildings, setAllState, setBuildingState });
 
-  /* ---------------- 8) 首次进入：按出生点空投开局 ---------------- */
+  /* ---------------- 8) 首次进入：按地图声明的建造场点直接展开开局（v3.20：无空投） ---------------- */
   startGame({ players: PLAYERS, seed: 0 });
   MAP_SEED = 0; window.__MAP_SEED__ = 0;
 })();
@@ -5317,11 +5340,11 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   /* ---------------- 3) API ---------------- */
   const U = window.__UNITS;
   if (U) {
-    U.version = '3.19.0';
+    U.version = '3.20.0';
     U.unitTypes = ['transport'];
     U.containerTypes = ['yard_container', 'printer_container', 'fusion_container', 'ring_container', 'antimatter_container', 'coilcannon_container'];
     U.units = () => BUILDINGS.filter((b) => v39IsUnit(b.type)).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, printing: b.printT != null, madeBy: b._madeBy || null }));
-    U.buildings = () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0, unit: v39IsUnit(b.type), container: v39IsContainer(b.type), printing: b.printT != null }));
+    U.buildings = () => BUILDINGS.map((b) => ({ uid: b.uid, type: b.type, state: b.state, col: b.col, row: b.row, accent: b.accent, hp: b.hp == null ? null : b.hp, maxHp: b.maxHp || null, air: b.airT != null, unfolding: b.unfoldT != null, unfoldT: b.unfoldT == null ? null : b.unfoldT, unfolded: b._unfolded || 0, unit: v39IsUnit(b.type), container: v39IsContainer(b.type), printing: b.printT != null, cargo: (b.cargo ? b.cargo.type : null), moving: !!b._mv }));
     U.printStart = (uid) => v39StartPrint(BUILDINGS.find((q) => q.uid === uid));
     U.printing = () => BUILDINGS.filter((b) => b.printT != null).map((b) => { const P = v39Seq(b.type).print; return { uid: b.uid, col: b.col, row: b.row, left: Math.max(0, P.frames / P.fps - (v39Now() - b.printT)), total: P.frames / P.fps }; });
     U.printSeq = () => { const q = v39Seq('printer_factory'); return (q && q.print) || null; };
@@ -5656,7 +5679,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   function resetVehicleDesc() {
     const t = document.getElementById('ra-desc-t'), b = document.getElementById('ra-desc-b');
     if (t) t.textContent = '载具 · VEHICLE';
-    if (b) b.textContent = `运输车（选中打印厂按 T，82 帧逐层打印）+ ${ROSTER.length} 台已设计载具（点单位卡下单）：全部由 3D 打印厂制造。`;
+    if (b) b.textContent = `运输车（选中打印厂按 T，82 帧逐层打印）+ ${ROSTER.length} 台已设计载具（点单位卡下单）：全部由 3D 打印厂制造。v3.20：运输车可「攻击」集装箱 = 装上车（选中运输车 → 左键点集装箱/建造场），按 D 或再点自身 = 卸货部署。`;
   }
   function drawUnitIcons() {
     if (!uReady) return;
@@ -5818,6 +5841,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       const sp = BLD_SPR[bldSpriteId(b.type, b.state, b.accent)];
       const s = bldScreenOf(b);
       if (!sp || !s) continue;
+      if (b.cargo && window.__V320) window.__V320.drawCargo(ctx, b, s, vr, b.uid === bldSelectedUid);   /* v3.20：载货运输车 → 车上叠画折叠集装箱（unit-fx-canvas：与可见血条同层） */
       watchHp(b, now);
       const selected = (b.uid === bldSelectedUid);
       const ageShow = (b._hpShowT == null) ? 1e9 : now - b._hpShowT;
@@ -5919,24 +5943,37 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       }
     }
 
-    /* 8c) 框选矩形（左键长按拖拽中） */
+    /* 8c) 框选（v3.20）：地图平面矩形四角投影 → 屏幕平行四边形 / 菱形（半透明填充 + 虚线边 + 四角高亮 + 计数） */
     if (MARQ && MARQ.drag) {
-      const mx0 = Math.min(MARQ.x0, MARQ.x1) - vr.left, my0 = Math.min(MARQ.y0, MARQ.y1) - vr.top;
-      const mw = Math.abs(MARQ.x1 - MARQ.x0), mh = Math.abs(MARQ.y1 - MARQ.y0);
-      uxCtx.fillStyle = 'rgba(92,206,255,0.10)'; uxCtx.fillRect(mx0, my0, mw, mh);
-      uxCtx.strokeStyle = 'rgba(150,232,255,0.92)'; uxCtx.lineWidth = 1.2; uxCtx.setLineDash([6, 4]);
-      uxCtx.strokeRect(Math.round(mx0) + 0.5, Math.round(my0) + 0.5, Math.round(mw), Math.round(mh)); uxCtx.setLineDash([]);
-      const L = Math.min(12, mw * 0.25, mh * 0.25);
-      uxCtx.strokeStyle = '#e9fbff'; uxCtx.lineWidth = 1.8; uxCtx.beginPath();
-      for (const [ox, oy, sx, sy] of [[mx0, my0, 1, 1], [mx0 + mw, my0, -1, 1], [mx0 + mw, my0 + mh, -1, -1], [mx0, my0 + mh, 1, -1]]) { uxCtx.moveTo(ox + sx * L, oy); uxCtx.lineTo(ox, oy); uxCtx.lineTo(ox, oy + sy * L); }
-      uxCtx.stroke();
-      const r = { x0: Math.min(MARQ.x0, MARQ.x1), y0: Math.min(MARQ.y0, MARQ.y1), x1: Math.max(MARQ.x0, MARQ.x1), y1: Math.max(MARQ.y0, MARQ.y1) };
-      let n = 0; for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) n++;
-      const txt = `框选 ${n} 台载具` + (MARQ.add ? ' · 加选' : '');
-      uxCtx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; uxCtx.textAlign = 'left'; uxCtx.textBaseline = 'alphabetic';
-      const tw = uxCtx.measureText(txt).width + 10;
-      uxCtx.fillStyle = 'rgba(4,14,20,0.82)'; uxCtx.fillRect(Math.round(mx0) + 4, Math.round(my0) - 16, tw, 14);
-      uxCtx.fillStyle = '#c9f2ff'; uxCtx.fillText(txt, Math.round(mx0) + 9, Math.round(my0) - 5);
+      const cc = marqueeCorners(MARQ);
+      if (cc) {
+        const pts = cc.map((q) => [q.x - vr.left, q.y - vr.top]);
+        uxCtx.beginPath(); uxCtx.moveTo(pts[0][0], pts[0][1]);
+        for (let k = 1; k < 4; k++) uxCtx.lineTo(pts[k][0], pts[k][1]);
+        uxCtx.closePath();
+        uxCtx.fillStyle = 'rgba(92,206,255,0.12)'; uxCtx.fill();
+        uxCtx.strokeStyle = 'rgba(150,232,255,0.92)'; uxCtx.lineWidth = 1.2; uxCtx.setLineDash([6, 4]);
+        uxCtx.stroke(); uxCtx.setLineDash([]);
+        uxCtx.strokeStyle = '#e9fbff'; uxCtx.lineWidth = 1.8; uxCtx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = pts[(k + 3) % 4], b0 = pts[k], c2 = pts[(k + 1) % 4];
+          const l1 = Math.hypot(b0[0] - a[0], b0[1] - a[1]) || 1, l2 = Math.hypot(c2[0] - b0[0], c2[1] - b0[1]) || 1;
+          const L1 = Math.min(12, l1 * 0.30), L2 = Math.min(12, l2 * 0.30);
+          uxCtx.moveTo(b0[0] + (a[0] - b0[0]) / l1 * L1, b0[1] + (a[1] - b0[1]) / l1 * L1);
+          uxCtx.lineTo(b0[0], b0[1]);
+          uxCtx.lineTo(b0[0] + (c2[0] - b0[0]) / l2 * L2, b0[1] + (c2[1] - b0[1]) / l2 * L2);
+        }
+        uxCtx.stroke();
+        let top = 0; for (let k = 1; k < 4; k++) if (pts[k][1] < pts[top][1]) top = k;
+        const r = marqueeWorldRect(MARQ);
+        let n = 0; if (r) for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) n++;
+        const txt = `框选 ${n} 台载具` + (MARQ.add ? ' · 加选' : '');
+        uxCtx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; uxCtx.textAlign = 'left'; uxCtx.textBaseline = 'alphabetic';
+        const tw = uxCtx.measureText(txt).width + 10;
+        const lx = Math.max(4, Math.min(vw - tw - 4, Math.round(pts[top][0]) + 4)), ly = Math.max(16, Math.round(pts[top][1]) - 6);
+        uxCtx.fillStyle = 'rgba(4,14,20,0.82)'; uxCtx.fillRect(lx, ly - 12, tw, 14);
+        uxCtx.fillStyle = '#c9f2ff'; uxCtx.fillText(txt, lx + 5, ly - 1);
+      }
     }
   }
 
@@ -5963,17 +6000,20 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     return n === 1 ? `SELECTED · ${u0.name} · HP ${p.hp}/${p.maxHp} · 打印耗时 ${u0.time.toFixed(0)}s · ${u0.cls}`
                    : `SELECTED · ${n} 台载具 · 主选 ${u0.short} HP ${p.hp}/${p.maxHp} · Shift 加/减选 · 点空地或 Esc 取消`;
   }
+  /* v3.20：命中判定同样在地图平面（世界 XZ）里做：单位占 1×1 格 = [col−HALF_W, col+1−HALF_W] × [row−HALF_D, row+1−HALF_D] */
   function unitInMarquee(u, r) {
-    const s = unitScreenOf(u); if (!s) return false;
-    const ix = Math.max(0, Math.min(s.x + s.w, r.x1) - Math.max(s.x, r.x0));
-    const iy = Math.max(0, Math.min(s.y + s.h, r.y1) - Math.max(s.y, r.y0));
-    const inter = ix * iy, area = Math.max(1, s.w * s.h);
-    return inter / area >= 0.30 || (s.cx >= r.x0 && s.cx <= r.x1 && s.cy >= r.y0 && s.cy <= r.y1);
+    if (!r) return false;
+    const x0 = u.col - HALF_W, x1 = x0 + 1, z0 = u.row - HALF_D, z1 = z0 + 1;
+    const cx = x0 + 0.5, cz = z0 + 0.5;
+    if (cx >= r.x0 && cx <= r.x1 && cz >= r.z0 && cz <= r.z1) return true;
+    const ix = Math.max(0, Math.min(x1, r.x1) - Math.max(x0, r.x0));
+    const iz = Math.max(0, Math.min(z1, r.z1) - Math.max(z0, r.z0));
+    return ix * iz >= 0.30;
   }
   function finishMarquee(m) {
-    const r = { x0: Math.min(m.x0, m.x1), y0: Math.min(m.y0, m.y1), x1: Math.max(m.x0, m.x1), y1: Math.max(m.y0, m.y1) };
+    const r = marqueeWorldRect(m);
     const hits = [];
-    for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) hits.push(u);
+    if (r) for (const u of UNITS) if (fogVisible(u.col, u.row) && unitInMarquee(u, r)) hits.push(u);
     if (!m.add) SEL_SET.clear();
     for (const u of hits) SEL_SET.add(u.uid);
     if (hits.length) { UNIT_SEL = hits[hits.length - 1].uid; bldSelectedUid = null; setStatus(unitSelStatus()); }
@@ -5981,6 +6021,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     _dirty = true;
   }
   function handleClickSel(e) {
+    if (window.__V320 && window.__V320._swallow()) { window.__V320._swallow(false); return; }   /* v3.20：装载/部署点击已由 onBldClick 处理，别再把选中清掉 */
     if (bldBuildMode || bldDemolishMode) return;
     let bld = null; try { bld = pickBuildingAt(e.clientX, e.clientY); } catch (err) { bld = null; }
     const pu = pickUnitAt(e.clientX, e.clientY);
@@ -5999,16 +6040,47 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       clearUnitSel(); bldSelectedUid = null; _dirty = true;
       if (had) setStatus('SELECTION CLEARED · 已取消选中');
     }
+    try { if (window.__CURSOR) window.__CURSOR.refresh(); } catch (err) {}
+  }
+  /* v3.20：框选 = 地图平面（地面 y=0）上的轴对齐矩形：按下点 / 当前点经相机射线投到地面 → 世界 XZ 矩形
+     → 四角 project(camera) 回屏幕成平行四边形 / 菱形（等距 2:1 视角下即菱形；相机平移 / 缩放后仍成立，投影由 camera 矩阵决定） */
+  const _mqV = new THREE.Vector3();
+  function clientToGround(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect();
+    _ndc.x = ((cx - r.left) / r.width) * 2 - 1;
+    _ndc.y = -((cy - r.top) / r.height) * 2 + 1;
+    _ray.setFromCamera(_ndc, camera);
+    const o = _ray.ray.origin, d = _ray.ray.direction;
+    if (Math.abs(d.y) < 1e-6) return null;
+    const t = -o.y / d.y; if (!(t > 0)) return null;
+    const gx = o.x + d.x * t, gz = o.z + d.z * t;
+    return { x: Math.max(-HALF_W - 24, Math.min(MAP_COLS - HALF_W + 24, gx)), z: Math.max(-HALF_D - 24, Math.min(MAP_ROWS - HALF_D + 24, gz)) };
+  }
+  function groundToClient(gx, gz) {
+    const r = renderer.domElement.getBoundingClientRect();
+    _mqV.set(gx, 0, gz).project(camera);
+    return { x: r.left + (_mqV.x * 0.5 + 0.5) * r.width, y: r.top + (-_mqV.y * 0.5 + 0.5) * r.height };
+  }
+  function marqueeWorldRect(m) {
+    const a = m && m.g0, b = m && m.g1; if (!a || !b) return null;
+    return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) };
+  }
+  function marqueeCorners(m) {
+    const r = marqueeWorldRect(m); if (!r) return null;
+    return [groundToClient(r.x0, r.z0), groundToClient(r.x1, r.z0), groundToClient(r.x1, r.z1), groundToClient(r.x0, r.z1)];
   }
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.pointerType === 'touch') return;
     if (bldBuildMode || bldDemolishMode) return;
-    MARQ = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, drag: false, add: !!e.shiftKey, pid: e.pointerId };
+    const g = clientToGround(e.clientX, e.clientY);
+    MARQ = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, g0: g, g1: g, drag: false, add: !!e.shiftKey, pid: e.pointerId };
     try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) {}
   });
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (!MARQ || e.pointerId !== MARQ.pid) return;
     MARQ.x1 = e.clientX; MARQ.y1 = e.clientY;
+    if (!MARQ.g0) MARQ.g0 = clientToGround(MARQ.x0, MARQ.y0);
+    MARQ.g1 = clientToGround(e.clientX, e.clientY);
     if (!MARQ.drag && Math.hypot(MARQ.x1 - MARQ.x0, MARQ.y1 - MARQ.y0) > DRAG_THRESH) MARQ.drag = true;
   });
   renderer.domElement.addEventListener('pointerup', (e) => {
@@ -6218,7 +6290,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   createUnitList();
   syncUnitLayer();
 
-  if (window.__UNITS) window.__UNITS.version = '3.19.0';
+  if (window.__UNITS) window.__UNITS.version = '3.20.0';
   window.__UX = { version: '1.0.0', hpDbg: () => window.__PRINT.hpDbg(), selList: () => window.__PRINT.selList(), selCount: () => SEL_SET.size };
   window.__PRINT = {
     version: '1.2.0',
@@ -6264,6 +6336,17 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     driving: () => DRIVES.map((d) => ({ key: d.key, from: [d.from[0], d.from[1]], to: [d.to[0], d.to[1]], p: clamp01((clockNow() - d.t0) / d.dur), t0: d.t0, dur: d.dur })),
     atlasReady: () => uReady,
     glows: () => UNITS.map((u) => (u._glow == null ? 0 : Math.round(u._glow * 1000) / 1000)),
+    /* v3.20：框选（地图平面矩形 → 屏幕平行四边形）调试 / 自检快照 */
+    marquee: () => {
+      if (!MARQ) return null;
+      const r = marqueeWorldRect(MARQ), cc = marqueeCorners(MARQ);
+      return {
+        drag: !!MARQ.drag, add: !!MARQ.add, rect: r || null, corners: cc ? cc.map((q) => [q.x, q.y]) : null,
+        live: r ? UNITS.filter((u) => fogVisible(u.col, u.row) && unitInMarquee(u, r)).map((u) => u.uid) : [],
+      };
+    },
+    clientToGround: (x, y) => clientToGround(x, y),
+    groundToClient: (x, z) => groundToClient(x, z),
   };
 })();
 
@@ -6512,7 +6595,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   buildCards();
   decorateVehicleCards();
 
-  if (window.__UNITS) window.__UNITS.version = (window.__PRINT && window.__PRINT.version && String(window.__PRINT.version).indexOf('1.') === 0) ? '3.19.0' : '3.11.1';   /* v3.12：叠在 v310 之后时保留 3.19.0 */
+  if (window.__UNITS) window.__UNITS.version = (window.__PRINT && window.__PRINT.version && String(window.__PRINT.version).indexOf('1.') === 0) ? '3.20.0' : '3.11.1';   /* v3.12：叠在 v310 之后时保留 3.20.0 */
   window.__BUILD = {
     version: '1.0.0',
     priceTxt: PRICE_TXT,
@@ -6557,9 +6640,10 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     "demolish": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACF0lEQVR4nO1WsUoDQRB9Ea+xOKzuUEI+QYJFqhBCPsJPEALGNCksLFPYmkACksoPEK0FsZAUFiHfEAS5YBGCRvGKsdA99/Z2J7sGsfHBwXE7s+/t3MzOAP/4Y+RcHQLfI259Oo+d9rQ2FsTRSZO1C49OnYQsNcoQ397zDtWSkxB2MfA94oi7d2MAQKNcZIVwIowLCblCLEgBoP38CuAzOt32mV5MtcSK0H7UkQtiQQp8h1dOTCEmJYQRsa4ToKJ7N9YS64SIf9+olpIDiOhYIfA9ol6LaK9CtFehzrZPge8RzQZEswFxZajayftQr6X1XbOXBixGHUSTvvYuCHyPokkfi1EHV8etjK9VFEynFw/NBvRys5OJhLx2ebCZ9lkSBasITOdxbjqPc2Ghjo3dw1Qk5JNfX0ywf/6S2NtEwSoJZSFhoZ4QPkwfAQCLYS1F7rJnCnLIRPhNdu9vT6mHs+X2dErC34BRQKNcRHTSzGS8+OfxsJZ8i4c1bXWYblMrAUA2adSEywdbyAdbmcTk9lRhlYRJR9RkOwDIiRlN+ggLdScRGTJd7ap1rvVT7gndneIcAfk3cKUml6juJjTBrht+dTOZzOQn3mV/0cx+3A1xe59MROHRaUJkasfCxwbOA4mYdISYFKmGmDs9K0AWkRkwVDHMuMaRLxUgRACGSUcDdXJaaSjlhJhgS+wsQBViwkrd8B9/gQ/H5/aa2diuIwAAAABJRU5ErkJggg==", hot: [16, 16], fb: "crosshair" },
     "area": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABSklEQVR4nO1XMQrCQBDciGmD1Ukg5Df5gL8QxMrS0hfY2PiGoHX+4COCIAkWYiGixVpdCLm9y66K1zhwRe4mk8nu3WYD8IdnBN0JFYXYnauvz0DK4fIM4arcGC7H6bS5kcOR8IYGAwBuhzUUeUktNdgvF871Li+bpL2aoKIQ8bLF3WyEKgqbQfG6w6anR1u3zSEjoEHl1TVv49kMAgAMOEI/hSukv+KyoKIQH/czPu7nj4S9p8Aw8PVQSXT1ccHLtpcsSYFLlzyGVJHhPKR9TR1VStdZB9rix/pkXafWEhUjp15434SsCNTXZ5Co2EiBfvNExeQ9bzningJpHbDpGhF423kPbLre94B3Awa8fowklVACly6ZAm67JYW4Emq33+yKWQaySQrVat5cj9MpMrpidHXFt8Oab6DIS4DcnQZpV2yD9x+TP7zjBS8jAd39vCtlAAAAAElFTkSuQmCC", hot: [16, 16], fb: "crosshair" },
     "link": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABGUlEQVR4nO2WsQ2DMBBFP1HSUFBC5yHYIQtkCCQaqpSZgoaeASKlzg4Zwh2USNBQkCI6RFCw4TCh8e9AvrvHYX8fsLMcTpDvnbrhc1m1rDwsAN87dYXMvt4FImZDHDlBANC8UgDA8y65KQAAh1XRBmQBLIAxgLE3/A3gfBEoZIZCZiyISfMYJiOTIRMiDxjLDZPFpvRz4djtAhEDAFTFuRBKJ6RiBKMrTmsKmSEQcTcHYpYVzyk81ON2BfDppA5CuQfmtHxKbpgA0F9Uk6egrFonEDHcMGFdOM0r7TuhkvIYEkSU1/0XmZbWB9YMG0YACIJ+xy4AW8oCbAbwvEtEea3dxLt3YPFUvHYKHmvRGV9632/tIVZWRvQGzSV5tQN4JD0AAAAASUVORK5CYII=", hot: [15, 2], fb: "pointer" },
-    "wait": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDUlEQVR4nGNgGOmAEZ+kGB/rf2pY8urTb5z24JQQ42P9//LRdGrYzyAul4nTESyENH87N4kiy3eve4RXnqADYAa4BslR1WIYIDoNPHn1nCQHyIhJwtn40gDeEIBpJDcx4rMYBpiINQjZR4SAjJgkUZYT7QBSHEGK5SQ5gFaAJAcQCgVSfU82EONj/f/rxxsUTK1SkyxHUGL5gKcBioAYHyvFQT90Q2BkpwFqZkOSQ0CMj/U/tprxyavnZFVaFEXB72NODL+POVFiBGkOQPY9ssUwNjmhQLQDcFlOqSOIcgCueMcFSHHE4G2SoTfLv5GY2JD1istl/ie7Wb6xpoQki+FgHXH6BrxnNAoGHAAA4BO00O/ToJ0AAAAASUVORK5CYII=", hot: [16, 16], fb: "wait" }
+    "wait": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDUlEQVR4nGNgGOmAEZ+kGB/rf2pY8urTb5z24JQQ42P9//LRdGrYzyAul4nTESyENH87N4kiy3eve4RXnqADYAa4BslR1WIYIDoNPHn1nCQHyIhJwtn40gDeEIBpJDcx4rMYBpiINQjZR4SAjJgkUZYT7QBSHEGK5SQ5gFaAJAcQCgVSfU82EONj/f/rxxsUTK1SkyxHUGL5gKcBioAYHyvFQT90Q2BkpwFqZkOSQ0CMj/U/tprxyavnZFVaFEXB72NODL+POVFiBGkOQPY9ssUwNjmhQLQDcFlOqSOIcgCueMcFSHHE4G2SoTfLv5GY2JD1istl/ie7Wb6xpoQki+FgHXH6BrxnNAoGHAAA4BO00O/ToJ0AAAAASUVORK5CYII=", hot: [16, 16], fb: "wait" },
+    "deploy": { uri: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABH0lEQVR4nGNgGOmAkRxNYnys/7GJv/r0m2TzSNYgxsf6/+Wj6VjlxOUySXYEC6kOgIFv5yah8Heve0SWOUzkOoBaYNQBow4YdcCoAwiWhLjKfWLVEyqa8UriKvfRi2EY4DLKwxAjVD8QrDhgjsBlKS6we90jhrRFXwmGAME08OrTb0ZxuUysvqPUcqIcQKojSLGcaAfQEhDtAGJCgVTfk+QAQo4gx3IMIMbH+h+GCan7/2HO/6/79P5/3af3f0OOAFF68Jotxsf6f8n/KXBMrCOItRyX2Rgl4YWP5xjWtB3DZx7ZAJvZeItiQj4Tl8skWi0ugNUBIVVWDAadOeSYhxNc+HiOeAfg00BtgOEAWsU/LoCSZ8mNR1IBRWXFsAMAtAim5F7sds8AAAAASUVORK5CYII=", hot: [16, 16], fb: "pointer" }
   };
-  const FALLBACK = { 'default': 'auto', 'select': 'pointer', 'pan': 'move', 'edge-n': 'n-resize', 'edge-ne': 'ne-resize', 'edge-e': 'e-resize', 'edge-se': 'se-resize', 'edge-s': 's-resize', 'edge-sw': 'sw-resize', 'edge-w': 'w-resize', 'edge-nw': 'nw-resize', 'place': 'crosshair', 'place-bad': 'not-allowed', 'demolish': 'crosshair', 'area': 'crosshair', 'link': 'pointer', 'wait': 'wait' };
+  const FALLBACK = { 'default': 'auto', 'select': 'pointer', 'pan': 'move', 'edge-n': 'n-resize', 'edge-ne': 'ne-resize', 'edge-e': 'e-resize', 'edge-se': 'se-resize', 'edge-s': 's-resize', 'edge-sw': 'sw-resize', 'edge-w': 'w-resize', 'edge-nw': 'nw-resize', 'place': 'crosshair', 'place-bad': 'not-allowed', 'demolish': 'crosshair', 'area': 'crosshair', 'link': 'pointer', 'wait': 'wait', 'deploy': 'pointer' };
   const cv = renderer.domElement;
   let EDGE = 24; try { EDGE = EDGE_MARGIN; } catch (err) { /* base 未暴露则用 24 */ }
   const DRAG_PX = 6, HOLD_MS = 260;
@@ -6623,6 +6707,8 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
     if (S.onCanvas) {
       if (bldBuildMode) return (bldGhostState && bldGhostState.ok === false) ? 'place-bad' : 'place';
       if (bldDemolishMode) return 'demolish';
+      /* v3.20：选中的可部署对象（载货运输车 / 可展开折叠集装箱）→ 悬停其自身显示部署光标（再点自身 = D） */
+      if (S.hover && window.__V320 && window.__V320.deployCursorFor(S.hover)) return 'deploy';
       if (S.hover) return 'select';
     }
     return 'default';
@@ -6783,6 +6869,7 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
       name: S.name, x: S.x, y: S.y, onCanvas: S.onCanvas,
       rDown: S.rDown, rHold: S.rHold, rMoved: S.rMoved, rActive: S.rActive,
       lDrag: S.lDrag, edge: edgeMask(S.x, S.y), hover: S.hover,
+      deploy: !!(S.hover && window.__V320 && window.__V320.deployCursorFor && window.__V320.deployCursorFor(S.hover)),
       build: bldBuildMode ? (bldBuildMode.type || true) : null,
       ghostOk: bldGhostState ? !!bldGhostState.ok : null,
       demolish: !!bldDemolishMode,
@@ -6792,6 +6879,312 @@ function v39Seq(t) { return (window.__ANIM && window.__ANIM.sequences && window.
   };
   refresh();
 })();
+/* =====================================================================
+ * UNITS v3.20 · 运输车「攻击」集装箱 = 装载 / D 卸货部署 / 车上折叠箱叠画 / 部署光标判定（tools/units_v320_patch.py）
+ *   - 运输车 = BUILDINGS 里的 transport（3D 打印厂打印下线的「载具单位」）；集装箱 / 已展开建造场 = 可装载货物（cargo）
+ *   - 选中运输车 → 左键点可装载建筑 = 「攻击」装载：BFS 逐格驶近 → 装上车（b.cargo = {type,state,accent,hp,maxHp}）→ 目标从地图移除
+ *   - 载货运输车 按 D / 再点自身 = 卸货部署：折叠集装箱 → 卸下 + 播放展开动画；已展开建造场 → 卸下即恢复展开态
+ *   - 载货外观：drawCargo 在 hp-canvas 上把折叠集装箱精灵叠画在车上（+选中时「载货 · xx」标签）
+ *   - 暴露 window.__V320 供自检 / 光标系统调用
+ * ===================================================================== */
+(() => {
+  'use strict';
+  const CT = { construction_yard: 'yard_container', printer_factory: 'printer_container', fusion_plant: 'fusion_container', confinement_ring: 'ring_container', antimatter_plant: 'antimatter_container', coilcannon: 'coilcannon_container' };
+  const UNFOLD_TO = { yard_container: 'construction_yard', printer_container: 'printer_factory', fusion_container: 'fusion_plant', ring_container: 'confinement_ring', antimatter_container: 'antimatter_plant', coilcannon_container: 'coilcannon' };
+  const STEP_DUR = 0.085;                 /* 运输车行驶：每格耗时（s） */
+  const nowSec = () => (window.__UNITS && typeof window.__UNITS.holdClock === 'function') ? window.__UNITS.holdClock() : performance.now() / 1000;
+
+  const bldByUid = (uid) => BUILDINGS.find((q) => q.uid === uid) || null;
+  const isTruck = (b) => !!(b && b.type === 'transport');
+  const defOf = (t) => BLD_TYPES[t] || null;
+  const shortOf = (t) => (BLD_SHORT && BLD_SHORT[t]) || (defOf(t) ? defOf(t).nameZh : String(t));
+  function containerOf(type) { return CT[type] || (UNFOLD_TO[type] ? type : null); }     /* 该建筑对应的折叠集装箱形态（可装载 ⇔ 非 null） */
+  function isLoadableBld(b) {
+    if (!b || isTruck(b) || b.type === 'transport') return null;
+    return containerOf(b.type);
+  }
+  function canUnfoldB(b) {
+    const seq = window.__UNITS && window.__UNITS.seq;
+    return !!(b && seq && seq[b.type] && seq[b.type].unfold && b.unfoldT == null && b.airT == null && !b.printJob);
+  }
+  function unitCells() {
+    try { const U = (window.__PRINT && window.__PRINT.units) ? window.__PRINT.units() : []; return U.map((u) => u.col + ',' + u.row); } catch (e) { return []; }
+  }
+  function walkOK(c, r, uCells) {
+    if (c < 0 || r < 0 || c >= MAP_COLS || r >= MAP_ROWS) return false;
+    const i = r * MAP_COLS + c, m = MAP.mat[i];
+    if (m === MAT.VOID || m === MAT.WATER) return false;
+    if (MAP.slope[i] || MAP.pond[i]) return false;
+    if (bldGetBuildingAtCell(c, r)) return false;
+    if (uCells) for (let k = 0; k < uCells.length; k++) if (uCells[k] === (c + ',' + r)) return false;
+    return true;
+  }
+  function ringGoals(b) {
+    const out = [], c0 = b.col, r0 = b.row, w = b.size[0], h = b.size[1];
+    for (let c = c0 - 1; c <= c0 + w; c++) { out.push([c, r0 - 1]); out.push([c, r0 + h]); }
+    for (let r = r0; r < r0 + h; r++) { out.push([c0 - 1, r]); out.push([c0 + w, r]); }
+    return out;
+  }
+  function bfsPath(sc, sr, goals, uCells) {
+    if (!goals.length) return null;
+    const W = MAP_COLS, H = MAP_ROWS, N = W * H;
+    const prev = new Int32Array(N).fill(-2);
+    const q = new Int32Array(N); let qh = 0, qt = 0;
+    const si = sr * W + sc; prev[si] = -1; q[qt++] = si;
+    const gset = new Set(goals.map((g) => g[1] * W + g[0]));
+    let found = -1;
+    while (qh < qt) {
+      const cur = q[qh++];
+      if (gset.has(cur)) { found = cur; break; }
+      const cc = cur % W, rr = (cur - cc) / W;
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nc = cc + d[0], nr = rr + d[1];
+        if (nc < 0 || nr < 0 || nc >= W || nr >= H) continue;
+        const ni = nr * W + nc;
+        if (prev[ni] !== -2) continue;
+        if (ni !== si && !walkOK(nc, nr, uCells)) continue;
+        prev[ni] = cur; q[qt++] = ni;
+      }
+    }
+    if (found < 0) return null;
+    const path = [];
+    for (let c2 = found; c2 !== si; c2 = prev[c2]) { const cc = c2 % W; path.push([cc, (c2 - cc) / W]); }
+    path.reverse();
+    return path;
+  }
+  function lvlAt(c, r) { const i = r * MAP_COLS + c; return (MAP.lvl && MAP.lvl[i] != null) ? MAP.lvl[i] : 0; }
+
+  /* ---------- 装载 ---------- */
+  function doLoad(truck, b) {
+    const cg = { type: b.type, state: b.state, accent: b.accent, hp: b.hp, maxHp: b.maxHp, _unfolded: b._unfolded || 0 };
+    const nm = b.nameZh || shortOf(b.type);
+    const wasSel = (bldSelectedUid === b.uid);
+    removeBuilding(b.uid);
+    truck.cargo = cg;
+    delete truck.task; delete truck._mv;
+    if (wasSel) bldSelectedUid = truck.uid;
+    rebuildBuildings();
+    setStatus(`LOADED ✓ 运输车 @ ${truck.col},${truck.row} 已装载 ${nm} · 按 D 或再点自身 = 卸货部署`);
+    try { if (window.__CURSOR) window.__CURSOR.refresh(); } catch (e) {}
+    return { ok: true, truck: truck.uid, cargo: cg.type, col: truck.col, row: truck.row };
+  }
+  function orderLoad(truck, b) {
+    if (!isTruck(truck)) return { ok: false, reason: 'NOT TRUCK' };
+    if (truck.airT != null || truck.unfoldT != null) return { ok: false, reason: 'BUSY' };
+    if (truck.cargo) { setStatus(`TRUCK BUSY · 运输车已载货（${shortOf(truck.cargo.type)}）· 不能再装第二个 · 按 D 卸货部署`); return { ok: false, reason: 'ALREADY LOADED' }; }
+    if (truck._mv || truck.task) { setStatus('TRUCK BUSY · 运输车正在行驶中'); return { ok: false, reason: 'MOVING' }; }
+    if (!b || !isLoadableBld(b)) return { ok: false, reason: 'NOT CARGO' };
+    if (b.accent === 'red') { setStatus(`LOAD DENIED · ${b.nameZh} 属于敌方，无法装载`); return { ok: false, reason: 'ENEMY' }; }
+    if (b.airT != null || b.unfoldT != null || b.printT != null || b.printJob) { setStatus(`LOAD DENIED · ${b.nameZh} 正忙（空投/展开/打印中）`); return { ok: false, reason: 'TARGET BUSY' }; }
+    const uCells = unitCells();
+    const goals = ringGoals(b).filter((g) => ((g[0] === truck.col && g[1] === truck.row) || walkOK(g[0], g[1], uCells)));
+    if (!goals.length) { setStatus('NO ROUTE · 集装箱四周没有可停靠的格子'); return { ok: false, reason: 'NO GOAL' }; }
+    if (goals.some((g) => g[0] === truck.col && g[1] === truck.row)) {
+      const r = doLoad(truck, b);
+      return Object.assign({ path: [], order: 'adjacent' }, r);
+    }
+    const path = bfsPath(truck.col, truck.row, goals, uCells);
+    if (!path || !path.length) { setStatus('NO ROUTE · 运输车无法驶近该集装箱（被地形 / 建筑阻挡）'); return { ok: false, reason: 'NO PATH' }; }
+    truck.task = { kind: 'load', bldUid: b.uid, t0: nowSec() };
+    truck._mv = { path: path, i: 0, next: nowSec() + STEP_DUR };
+    setStatus(`ATTACK ▶ 运输车驶向 ${b.nameZh} @ ${b.col},${b.row}（${path.length} 格）→ 装车`);
+    try { if (window.__CURSOR) window.__CURSOR.refresh(); } catch (e) {}
+    return { ok: true, order: 'move', path: path.map((p) => [p[0], p[1]]), truck: truck.uid, target: b.uid };
+  }
+
+  /* ---------- 卸货部署 ---------- */
+  function findVacate(truck, c, r, w, h) {
+    const uCells = unitCells();
+    for (let d = 1; d <= 8; d++) {
+      for (let dr = -d; dr <= d; dr++) for (let dc = -d; dc <= d; dc++) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) !== d) continue;
+        const cc = truck.col + dc, rr = truck.row + dr;
+        if (cc >= c && cc < c + w && rr >= r && rr < r + h) continue;
+        if (!walkOK(cc, rr, uCells)) continue;
+        return [cc, rr];
+      }
+    }
+    return null;
+  }
+  function unloadTruck(truck) {
+    if (!isTruck(truck)) return { ok: false, reason: 'NOT TRUCK' };
+    const cg = truck.cargo;
+    if (!cg) { setStatus('NO CARGO · 运输车没有载货'); return { ok: false, reason: 'NO CARGO' }; }
+    if (truck._mv || truck.task) { setStatus('TRUCK BUSY · 运输车正在行驶中'); return { ok: false, reason: 'MOVING' }; }
+    const folded = UNFOLD_TO[cg.type] != null;           /* 装车时是折叠集装箱（container 才有展开目标）→ 卸下后展开；已展开建筑 → 直接恢复展开态 */
+    const placeType = cg.type, finalType = folded ? UNFOLD_TO[cg.type] : cg.type;
+    const tdef = defOf(placeType); if (!tdef) { setStatus('UNLOAD FAILED · 未知货物类型'); return { ok: false, reason: 'BAD CARGO' }; }
+    const w = tdef.size[0], h = tdef.size[1];
+    const idx0 = BUILDINGS.indexOf(truck);
+    if (idx0 >= 0) BUILDINGS.splice(idx0, 1);            /* 暂离占位表：放置校验才不会把运输车自己当障碍 */
+    try {
+      const a0c = truck.col - Math.floor((w - 1) / 2), a0r = truck.row - Math.floor((h - 1) / 2);
+      const cand = [[a0c, a0r]];
+      for (let d = 1; d <= 6; d++) for (let dr = -d; dr <= d; dr++) for (let dc = -d; dc <= d; dc++) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) !== d) continue;
+        cand.push([a0c + dc, a0r + dr]);
+      }
+      let site = null, vac = null;
+      for (const cr of cand) {
+        const res = bldCanPlaceAt(placeType, cr[0], cr[1]);
+        if (!res.ok) continue;
+        const covers = truck.col >= cr[0] && truck.col < cr[0] + w && truck.row >= cr[1] && truck.row < cr[1] + h;
+        let v2 = null;
+        if (covers) { v2 = findVacate(truck, cr[0], cr[1], w, h); if (!v2) continue; }
+        site = cr; vac = v2; break;
+      }
+      if (!site) {
+        BUILDINGS.splice(Math.min(idx0 < 0 ? BUILDINGS.length : idx0, BUILDINGS.length), 0, truck);
+        setStatus('UNLOAD BLOCKED · 卸货点被占 / 越界 / 不可建造（把运输车开到平地再按 D）');
+        return { ok: false, reason: 'BLOCKED', truck: truck.uid };
+      }
+      const nb = placeBuilding(placeType, site[0], site[1], 'intact', 'blue');
+      BUILDINGS.splice(Math.min(idx0 < 0 ? BUILDINGS.length : idx0, BUILDINGS.length), 0, truck);
+      if (vac) { truck.col = vac[0]; truck.row = vac[1]; truck.level = lvlAt(vac[0], vac[1]); }
+      if (!nb) { rebuildBuildings(); setStatus('UNLOAD FAILED · 无法放置'); return { ok: false, reason: 'PLACE FAILED' }; }
+      truck.cargo = null;
+      bldSelectedUid = nb.uid;
+      if (folded) {
+        rebuildBuildings();
+        window.__UNITS.unfoldNow(nb.uid);
+        setStatus(`UNLOADED ✓ ${nb.nameZh} @ ${nb.col},${nb.row} · 卸下并展开中 → ${shortOf(finalType)}`);
+      } else {
+        nb._unfolded = (nb._unfolded || 0) + 1;
+        rebuildBuildings();
+        setStatus(`UNLOADED ✓ ${nb.nameZh} @ ${nb.col},${nb.row} · 卸货并恢复展开态（可直接选中使用）`);
+      }
+      try { if (window.__CURSOR) window.__CURSOR.refresh(); } catch (e) {}
+      return { ok: true, uid: nb.uid, col: nb.col, row: nb.row, type: nb.type, finalType: finalType, folded: folded, truck: truck.uid, truckMovedTo: vac ? [truck.col, truck.row] : null };
+    } catch (err) {
+      if (BUILDINGS.indexOf(truck) < 0 && idx0 >= 0) BUILDINGS.splice(Math.min(idx0, BUILDINGS.length), 0, truck);
+      throw err;
+    }
+  }
+
+  /* ---------- 点击 / 按键分派 ---------- */
+  let _swallowClick = false;                            /* 本次 pointerdown 已被 v3.20 消费 → pointerup 的 handleClickSel 直接跳过 */
+  function onBldClick(b) {
+    if (!b) return false;
+    const sel = (bldSelectedUid != null) ? bldByUid(bldSelectedUid) : null;
+    if (sel && sel.uid === b.uid) {                     /* ① 再点自身 = 部署（D） */
+      if (isTruck(b) && b.cargo) { _swallowClick = true; unloadTruck(b); return true; }
+      if (isTruck(b)) return false;
+      if (canUnfoldB(b)) { const ok = window.__UNITS.unfoldNow(b.uid); if (ok) { _swallowClick = true; setStatus(`DEPLOY ▶ ${b.nameZh} @ ${b.col},${b.row} · 原地展开中…`); } return !!ok; }
+      return false;
+    }
+    if (sel && isTruck(sel)) {                          /* ② 已选中运输车 → 点集装箱 / 建造场 = 「攻击」装载 */
+      if (!isLoadableBld(b)) return false;              /* 非集装箱系建筑（如战车工厂）照常选中 */
+      _swallowClick = true;
+      orderLoad(sel, b);
+      return true;
+    }
+    return false;
+  }
+  function onDKey(b) {
+    if (isTruck(b)) {
+      if (b.cargo) { unloadTruck(b); return true; }
+      setStatus('NO CARGO · 运输车没有载货（先用左键点集装箱 / 建造场装载）');
+      return true;
+    }
+    return false;
+  }
+  function deployCursorFor(hover) {
+    if (!hover || hover.uid == null) return false;
+    if (bldBuildMode || bldDemolishMode) return false;
+    const b = bldByUid(hover.uid); if (!b) return false;
+    if (bldSelectedUid !== b.uid) return false;
+    if (isTruck(b)) return !!(b.cargo && !b._mv && !b.task);
+    return canUnfoldB(b);
+  }
+
+  /* ---------- 车上传画：折叠集装箱叠在运输车上（hp-canvas，跟随运输车位置 / 血条同一坐标系） ---------- */
+  let _cargoDraws = 0;
+  function drawCargo(ctx, b, s, vr, isSel) {
+    if (!bldAtlasReady || !b.cargo) return;
+    const ct = containerOf(b.cargo.type) || b.cargo.type;
+    const sid = bldSpriteId(ct, 'intact', 'blue');
+    const sp = sid ? BLD_SPR[sid] : null; if (!sp) return;
+    const r = sp.atlasRect, bb = sp.localBBox || [0, 0, r[2], r[3]];
+    const bw = Math.max(1, bb[2] - bb[0]), bh = Math.max(1, bb[3] - bb[1]);
+    const cx = s.cx - vr.left;
+    const dw = Math.max(22, s.w * 0.56), k = dw / bw, dh = bh * k;
+    /* 落在车斗帆布棚顶（运输车精灵 138×134 的车棚在左上 0.08..0.65 宽 / 0.14..0.70 高）：中心 ≈ (0.38w, 0.30h) */
+    const dx = s.x + s.w * 0.38 - vr.left - dw / 2, dy = s.y + s.h * 0.30 - vr.top - dh / 2;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.shadowColor = 'rgba(0,0,0,0.60)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+    ctx.drawImage(bldImg, r[0] + bb[0], r[1] + bb[1], bw, bh, dx, dy, dw, dh);
+    ctx.restore();
+    _cargoDraws++;
+    if (isSel) {
+      const lbl = `载货 · ${shortOf(b.cargo.type)}`;
+      ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      const tw = ctx.measureText(lbl).width + 10;
+      const by = Math.round(s.y + s.h * 0.142 - vr.top - 29);      /* 叠在血条上方（血条 y = topY − 3 − 8） */
+      ctx.fillStyle = 'rgba(28,18,4,0.88)'; ctx.fillRect(Math.round(cx - tw / 2), by, Math.round(tw), 14);
+      ctx.fillStyle = '#ffd977'; ctx.fillText(lbl, cx, by + 11);
+    }
+  }
+
+  /* ---------- 行驶 tick（主循环挂接） ---------- */
+  function finishTask(truck) {
+    const task = truck.task; delete truck._mv;
+    if (!task) return;
+    if (task.kind === 'load') {
+      truck.task = null;
+      const b = bldByUid(task.bldUid);
+      if (!b || !isLoadableBld(b)) { setStatus('LOAD ABORTED · 目标已不存在'); rebuildBuildings(); return; }
+      doLoad(truck, b);
+    }
+  }
+  function v320Tick() {
+    let moved = false;
+    for (const b of BUILDINGS) {
+      if (!b._mv) continue;
+      const t = nowSec();
+      let guard = 0;
+      /* 每帧按时间追帧：低帧率（无 GPU 的 headless 只有 ~1 fps）时一帧可走多格，60 fps 时仍按 STEP_DUR 逐格 */
+      while (b._mv && t >= b._mv.next && guard++ < 24) {
+        const mv = b._mv;
+        if (mv.i >= mv.path.length) { finishTask(b); moved = true; break; }
+        const cell = mv.path[mv.i++];
+        b.col = cell[0]; b.row = cell[1]; b.level = lvlAt(cell[0], cell[1]);
+        mv.next = mv.next + STEP_DUR;
+        moved = true;
+        rebuildBuildings();
+        if (mv.i >= mv.path.length) { finishTask(b); break; }
+      }
+    }
+    return moved;
+  }
+  const _v320PrevAnim = animate;
+  animate = function (t) { try { v320Tick(); } catch (e) { console.error('[v320]', e); } _v320PrevAnim(t); };
+
+  window.__V320 = {
+    version: '1.0.0',
+    CT, UNFOLD_TO, STEP_DUR,
+    trucks: () => BUILDINGS.filter((b) => b.type === 'transport').map((b) => ({
+      uid: b.uid, col: b.col, row: b.row, hp: b.hp, maxHp: b.maxHp, accent: b.accent,
+      cargo: b.cargo ? Object.assign({}, b.cargo) : null, moving: !!b._mv, stepsLeft: b._mv ? (b._mv.path.length - b._mv.i) : 0,
+      task: b.task ? Object.assign({}, b.task) : null,
+    })),
+    loadables: () => BUILDINGS.filter((b) => !!isLoadableBld(b)).map((b) => ({ uid: b.uid, type: b.type, col: b.col, row: b.row, accent: b.accent, size: b.size.slice() })),
+    orderLoad: (truckUid, bldUid) => { const t = bldByUid(truckUid), b = bldByUid(bldUid); if (!t || !b) return { ok: false, reason: 'NOT FOUND' }; return orderLoad(t, b); },
+    unload: (truckUid) => { const t = bldByUid(truckUid); return t ? unloadTruck(t) : { ok: false, reason: 'NOT FOUND' }; },
+    onBldClick: (b) => onBldClick(b),
+    onDKey: (b) => onDKey(b),
+    _swallow: (v) => { if (v === undefined) return _swallowClick; _swallowClick = !!v; return _swallowClick; },
+    deployCursorFor: (hover) => deployCursorFor(hover),
+    drawCargo: (ctx, b, s, vr, sel) => drawCargo(ctx, b, s, vr, sel),
+    canUnfoldB: (b) => canUnfoldB(b),
+    cargoDraws: () => _cargoDraws,
+    tick: () => v320Tick(),
+    status: () => (document.getElementById('ro-status') || {}).textContent || '',
+  };
+  /* 调试便捷入口：__V320.sel() 当前选中建筑对象 */
+  Object.defineProperty(window.__V320, 'selected', { get: () => (bldSelectedUid != null ? bldByUid(bldSelectedUid) : null) });
+})();
+
 
 </script>
 </body>

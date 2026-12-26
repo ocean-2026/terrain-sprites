@@ -205,7 +205,7 @@ def main():
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.19"), info["ver"]
+        assert info["ver"].startswith("3.20"), info["ver"]
         assert pg.evaluate("window.__PRINT && window.__PRINT.printFramesReady && window.__PRINT.printFramesReady() === true && window.__PRINT.version === '1.2.0'"), "v3.16 print frames / __PRINT 1.2.0"
         assert pg.evaluate("window.__PRINT.driving && window.__PRINT.driving().length === 0 && window.__PRINT.printFrame().length === 0"), "v3.16 print/drive API"
         assert window_print_ok(pg), "window.__PRINT missing" 

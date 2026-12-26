@@ -780,6 +780,11 @@ def main():
     from units_v319_patch import apply_v319 as apply_v319_coilcannon
     s = apply_v319_coilcannon(s)
 
+    # ---------- 33) v3.20.0：开局按地图声明点 yards 直接展开建造场（无空投）；运输车「攻击」集装箱 = 装载 / D 卸货部署；
+    #                    部署光标 deploy（第 18 个光标）+ 选中再点自身 = D；左键框选 = 地图平面矩形 → 屏幕平行四边形 / 菱形 ----------
+    from units_v320_patch import apply_v320
+    s = apply_v320(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

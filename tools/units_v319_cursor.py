@@ -30,7 +30,7 @@ FALLBACK = {
     "edge-n": "n-resize", "edge-ne": "ne-resize", "edge-e": "e-resize", "edge-se": "se-resize",
     "edge-s": "s-resize", "edge-sw": "sw-resize", "edge-w": "w-resize", "edge-nw": "nw-resize",
     "place": "crosshair", "place-bad": "not-allowed", "demolish": "crosshair",
-    "area": "crosshair", "link": "pointer", "wait": "wait",
+    "area": "crosshair", "link": "pointer", "wait": "wait", "deploy": "pointer",
 }
 
 

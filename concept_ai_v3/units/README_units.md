@@ -1420,3 +1420,51 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   - **查看器开炮后坐（v3.19 数值）**：`fx.recoil === 22`、`dir ≈ [0.92718, 0, 0.37461]`、`muzzle ≈ [328.69, 48, 123.31]`、`coil ≈ [203.52, 48, 72.74]`、`recoilMs 70 / returnMs 830`；slide 仅 L3 且 = [−20.398, 0, −8.241]（= −22·dir）；`recoilCurve` 采样 [0, 0.875, 1, 1, 0.5, 0, 0]；真实点击后 rAF 看门狗峰值 **k=1 @ fireT≈0.10 s**、readout「… · FIRE recoil 100%」、Turntable 停转；钉 0.10 s 同步 render 的世界系位移 **[−20.40, 0, −8.24]**（= slide 向量，L1/L2/L4 不动）；约 1.05 s 后 `fireT=−1, slideK=0`、readout 无 FIRE、画面回静止（<1% 差）；冻结抓帧 0.075 s → slideK 1 / readout 100% / 墨迹 **52,757 px**（静止 41,241 → +11,516）不裁切 [16,314,994,774]；0.30 s → slideK 0.879 / readout 88% / 墨迹 42,020；无 pageerror。
 - **截图**（`shots/`）：`units_game_50_v319_coilcannon_ingame.png`（游戏内放下放平长炮）、`50b_..._zoom.png`（2×）、`50c_..._sheet.png`（12 格：coilcannon ×6 + container ×6，472×202 原格）、`50d_v319_rig_preview.png`（父代理新 `_preview.png` 四视图+枢轴）、`51_v319_unfold_mid.png`、`51b_..._unfold_done_zoom.png`、`51c_v319_unfold_done.png`；查看器 `52_v319_viewer_rest.png`、`52b/52c/52d_..._L2_90/180/m90.png`、`52e_..._L3_up36.png`（仰角 36°）、`52f_..._L3_down10.png`（俯角 10°，炮尾上翘）、`52g_..._pose.png`、`52h_..._viewer_sheet.png`（3×3 九宫格：静置 22° / 回转 / 仰角 36° / 俯角 10° / 组合 / FIRE 0.075 s / FIRE 0.30 s）、`52i_..._viewer_fire_peaks.png`、`52j_..._viewer_fire_mid.png`。
 - **回归**：`tools/shot_print_v39.py` 在最新 html 上复跑（desktop OK / mobile OK，EXIT=0）。
+
+## 43. v3.20.0（2026-12-26）：开局建造场直接展开（地图 `yards` 字段）· 运输车「攻击」集装箱 = 装载、D 卸货部署 · 第 18 个光标 `deploy`（选中后再点自身 = 部署）· 左键框选改为地图平面矩形 → 2:1 等距菱形
+
+> 用户：「不再空投建造厂，而是直接默认展开在地图文件中声明的地方。现在起运输车可以'攻击'集装箱，即将其装上车，部署（D）即可卸货。是否有部署光标，即选中一个单位之后，当鼠标悬停在该单位上，再点一次这个单位就是部署。鼠标左键选中框应为基于地图平面而不是摄像机平面，即视觉上是一个平行四边形/菱形。」本版无美术重渲（载货叠画复用 `yard_container` 等现有折叠箱精灵）。补丁 `tools/units_v320_patch.py::apply_v320(s)`（`build_units_game.py` 第 33 步，确定性子串替换、`rep(old,new,label)` 断言命中数）；`3.19.0 → 3.20.0`（11 处，幂等），`v3.20.0 · FOLD-OUT + AIRDROP` → `FOLD-OUT + DEPLOY`，在线文案 `FR · AIRDROP` → `FR · DEPLOY + HAUL`；`__CURSOR.version` 仍 `1.0.0`，`__PRINT` 仍 `1.2.0`，新增 `window.__V320.version = '1.0.0'`。
+
+### 43.1 ① 开场不再空投建造厂：地图文件字段 `yards`
+
+- **地图格式（最小向后兼容）**：地图 JSON 顶层新增 **`yards: [[col,row], …]`** —— 每项为该方**建造场 4×4 的左上角格**（也容忍 `{col,row}` 对象）；`yards[0]` = 玩家（蓝），其余 = 红方（多出生点地图照样每方 1 座）。**旧地图没有 `yards` 字段 → 自动回退到 `spawns` 出生点**；`yards` 条数少于 `players` 时余下各家用 `spawns` 补红方。`exportMapJson()` 一定写出 `yards`（= `MAP.yards`，无则按 `spawns` 生成）；`importMapJson()` 读 `j.yards`（`const yd0 = Array.isArray(j.yards) ? j.yards : null;`）并透传给 `startGame / newMap`；右上「🗺 新地图」随机生成时把 `spawns` 同时作为 `yards` 声明写入。
+- **开局**：`startGame({players, spawns, yards})` 里 `tryPlaceSpawn` → **`tryPlaceYard`**：在声明点直接 `placeBuilding('construction_yard', c, r, 'intact', accent)`，删 `airT / unfoldT / printT`，`b._unfolded++`（已经是展开态：无空投、无降落伞、无落点标记、无折叠 flap）；该点不可建（水/坡/建筑）则在其周围 ±14 格环搜最近合法 4×4 落点；仍无 → 记录进 `placed` 失败则该家无建造场（状态栏计数可见）。**不再生成 `yard_container` 空投实体**。开局蓝方为 `player`、其余 `red`；`MAP.yards` 写实际落点 `[[col,row],…]`；状态栏即时报 `YARD DEPLOYED · ${n}P SPAWN · 建造场已在地图声明点直接展开（yards|spawns 回退）`（开局动画/在线旁白随后会覆盖状态栏，属既有行为）。
+- **既有属性照常**：展开态建造场可选中、有血条、可点卡生产（`ring_container` 等落位到它旁边）、可被运输车「攻击」装载。
+
+### 43.2 ② 运输车「攻击」集装箱 = 装载；D = 卸货部署
+
+- **事实**：运输车是 `BUILDINGS` 里边 `type === 'transport'` 的 1×1 单位（不在 `UNITS` 里；`__UNITS.buildings()` 才列出它；HP 320）。
+- **可装载目标**：含折叠集装箱对应关系的建筑（`CT`：`construction_yard→yard_container`、`printer_factory→printer_container`、`fusion_plant→fusion_container`、`confinement_ring→ring_container`、`antimatter_plant→antimatter_container`、`coilcannon→coilcannon_container`）；以及这些折叠集装箱本身（`yard_container / printer_container / …`）。**已展开的建筑被装走 = 自动折成携带态**，卸下时再恢复展开态。
+- **交互**：选中玩家运输车 → 左键点可装载目标（`onBldClick`；返回 true 后 `_swallowClick = true` 防止 pointerup 把选中/状态清掉）→ `orderLoad(truck, b)`：
+  - 已载货 → `ALREADY LOADED`，状态 `TRUCK BUSY · 运输车已载货（…）· 不能再装第二个 · 按 D 卸货部署`；
+  - 敌方目标（`accent==='red'`）→ `ENEMY`；目标正在空投/展开/打印（`airT|unfoldT|printT|printJob`）→ `TARGET BUSY`；
+  - 相邻 → 立即 `doLoad`；否则 BFS（4 邻，`walkOK` 排除 VOID/WATER/坡/积水/建筑/单位）→ `truck.task = {kind:'load', bldUid, t0}` + `truck._mv = {path, i, next}`，状态 `ATTACK ▶ 运输车驶向 …（N 格）→ 装车`；`v320Tick()` 挂在包裹后的 `animate` 上逐格移动（`STEP_DUR = 0.085 s/格`，追帧 while 循环 ≤24 步/帧），到点 `finishTask → doLoad`：记 `cargo = {type,state,accent,hp,maxHp,_unfolded}`、`removeBuilding(b.uid)`、`truck.cargo = cg`、`rebuildBuildings()`、状态 `LOADED ✓ 运输车 @ c,r 已装载 … · 按 D 或再点自身 = 卸货部署`；若被装走的是当前选中项 → 选中切到运输车。
+- **载货外观**：在 `drawBldHpV312(ctx, vr, zscale, now)`（可见的 `unit-fx-canvas` 血条层；v3.12 起 `hp-canvas` 已停用）里对载货运输车调 `__V320.drawCargo(ctx, b, s, vr, selected)`：用 `bldSpriteId(containerOf(type),'intact','blue')` 取折叠箱精灵，缩到 `dw = s.w*0.56` 叠画在车斗棚顶（`dx = s.x + s.w*0.38 − dw/2`，`dy = s.y + s.h*0.30 − dh/2`，带阴影），选中时在血条上方叠琥珀 chip `载货 · <短名>`；侧栏 `D` 按钮文案改 `D · 卸货部署`；状态栏选中建筑文案追加 `· 载货 X · D 卸货部署（再点自身 = 部署）`；`__UNITS.buildings()` 增加 `cargo / moving` 字段。
+- **卸货（D 键 / `#unfold-btn` / 再点运输车自身）**：`unloadTruck(truck)`：目标建筑类型 `placeType = UNFOLD_TO[cg.type] || cg.type`（折叠箱 → 其展开后的建筑；已展开建筑 → 自身，**`folded = UNFOLD_TO[cg.type] != null`** 决定走展开动画还是直接恢复展开态）。把 truck 临时从 `BUILDINGS` 摘出后 `bldCanPlaceAt(placeType, c, r)` 找锚点（先 `truck.col − floor((w−1)/2), truck.row − floor((h−1)/2)`，再 d=1..6 环搜）；锚点盖住运输车格的用 `findVacate` 把车挪到最近可行走空格；全无 → `UNLOAD BLOCKED · 卸货点被占 / 越界 / 不可建造（把运输车开到平地再按 D）`。落位 `placeBuilding(placeType, site, 'intact', 'blue')` 后把车插回原索引并挪到让位格：`folded` → `__UNITS.unfoldNow(nb.uid)`（状态 `UNLOADED ✓ … 卸下并展开中 → finalType`，展开完成后即 `printer_factory / ring_container / …`）；非 folded（装走的是已展开建筑）→ `nb._unfolded++`（状态 `UNLOADED ✓ … 卸货并恢复展开态（可直接选中使用）`，`_unfolded = 1`、无 `unfoldT`）。卸完 `truck.cargo = null`、选中切到新建筑。
+- 空车按 D / 再点自身 → `NO CARGO · 运输车没有载货（先用左键点集装箱 / 建造场装载）`。仅玩家运输车可装；敌方/其他运输车不可装。
+
+### 43.3 ③ 部署光标 `deploy`（第 18 个光标）+ 选中单位再点自身 = 部署
+
+- `tools/gen_ra2_cursors.py` 新增 `make_deploy`（金色向下箭头落入绿色托盘，hotspot (16,16)，另含 `cur_deploy.png`）；`cursors_meta.json` = **18 项**；`shots/cursor_sheet_ra2.png` 重生成；`units_v319_cursor.py` 的 JS `FALLBACK` 加 `'deploy': 'pointer'`。
+- 光标状态机 `pickName` 在 `demolish` 之后插：`if (S.hover && window.__V320 && window.__V320.deployCursorFor(S.hover)) return 'deploy';`（优先级高于 `select`，仍低于 pan/area/edge/place/demolish）；`__CURSOR.state()` 增加 `deploy: bool`；`__V320.deployCursorFor(hover)` ⇔ **hover 的 uid === 当前选中 uid** 且（运输车且 `cargo && !_mv && !task`，或 `canUnfoldB(b)` 可展开的折叠集装箱 / 可原地展开项）。非选中状态或不可部署单位悬停 → 仍 `select`、`deploy:false`。
+- **点击语义（`onBldClick`）**：选中者 === 被点建筑 → 载货运输车 `unloadTruck`，可展开容器 `unfoldNow`（状态 `DEPLOY ▶ …`）；选中者是运输车且目标可装载 → `orderLoad`；其余照常选中。`handleClickSel` 末尾加 `window.__CURSOR.refresh()`。
+
+### 43.4 ④ 框选矩形基于地图（地面）平面 → 屏幕 2:1 等距菱形
+
+- 在 `initV39Units` 闭包内：`clientToGround(cx, cy)`（NDC → `Raycaster` 与 y=0 地平面求交，clamp 地图 ±24）、`groundToClient(gx, gz)`（`Vector3.project(camera)` + canvas rect）、`marqueeWorldRect(m)`、`marqueeCorners(m)`；`MARQ` 增 `g0 / g1: {x, z}`（pointerdown 时投下第一次、pointermove 时更新当前点），在**世界 XZ 平面上取轴对齐矩形**。
+- **命中**：`unitInMarquee(u, r)` 改世界 XZ：单位所占格 → `[col−HALF_W, col+1−HALF_W] × [row−HALF_D, row+1−HALF_D]`，中心在矩形内或重叠面积 ≥ 0.30 即命中；`finishMarquee` 用 `marqueeWorldRect(m)`。
+- **绘制**：`drawUnitOverlay`（`uxCtx`）把矩形四角投回屏幕，用 path 连成四边形：半透明填充 + 虚线描边 + 四角 12 px 高亮角标 + 顶部角标签 `框选 N 台载具` —— 在 2:1 等距 + 相机旋转/缩放下视觉上就是**平行四边形/菱形**，不再画屏幕轴对齐矩形（HUD 变换随 `groundToClient` 走，正确）。
+- **调试**：`__PRINT` 新增 `marquee()`（`{drag, add, rect, corners, live}`，mouseup 后 `MARQ = null`）、`clientToGround(cx, cy)`、`groundToClient(gx, gz)`。
+
+### 43.5 调试 API `window.__V320`
+
+`version`、`trucks()`、`loadables()`、`orderLoad(truck, b)`、`unload(truck)`、`onBldClick(b)`、`onDKey(b)`、`deployCursorFor(hover)`、`drawCargo(...)`、`canUnfoldB(b)`、`cargoDraws`（计数）、`tick(dt)`、`status`、`_swallow(v)`、`selected`（getter）。
+
+### 43.6 自检（`.scratch/v320/smoke_v320.py` → `SMOKE_V320_OK`，EXIT=0，ERRS []，0 console/page error）
+
+- **版本**：ver 3.20.0 / `__PRINT` 1.2.0 / `__V320` 1.0.0 / 标题含 `FOLD-OUT + DEPLOY`；18 个光标含 `deploy` hotspot [16,16]。
+- **① 开局**：2 座 `construction_yard`（蓝 hp2000 / 红），`airT / unfoldT` 均 null、无 `yard_container` 空投体；`MAP.yards == spawns`；状态 `YARD DEPLOYED · 2P SPAWN · 建造场已在地图声明点直接展开（yards）`；`exportMapJson` 含 `yards`；1b `importMapJson` 改写 `yards=[[c,r]]` → 蓝建造场精确落该点、`MAP.yards[0]==[c,r]`；1c 删掉 `yards` 的旧地图 → 回退 `spawns`（状态含 `spawns 回退`）；1d `newMap({seed:4242,players:3})` → 3 座（blue,red,red）无空投、导出 `yards` 3 项。
+- **② 装 / 卸**：运输车 320HP；左键选中 → 悬停建造场 `select`（`deploy:false`）；点击建造场 → `ATTACK ▶ …（6 格）→ 装车`、`task.kind='load'`；行驶 0.92–0.99 s 后 `LOADED ✓ … 已装载 盟军建造场`、`cargo.type='construction_yard'`、hp 2000、选中保持 truck；`#unfold-btn` 文案 `D · 卸货部署`；`cargoDraws=2`；`unit-fx-canvas` 车顶货箱区不透明像素 **84.7%**（无货时 0.0%）；再对第二目标 `orderLoad` → `ALREADY LOADED`，目标仍在地图。**部署光标**：悬停自身 → `__CURSOR.state().name==='deploy'`、`deploy:true`、`body[data-cur]='deploy'`；Esc 取消选中后悬停 → `select`、`deploy:false`；再选中后**左键点自身** → 卸货：`cargo:null`、新 `construction_yard` intact hp 2000/2000、`_unfolded=1`、无 `airT/unfoldT`、状态 `UNLOADED ✓ … 恢复展开态`、运输车让位到旁边空位、选中切到新建筑、`#unfold-btn` 隐藏、货箱区不透明像素 <5%。**新建筑职能**：`__BUILD.order('ring_container')` → `confinement_ring` 落位（0.89 s）。**折叠箱路径**：第二趟装 `printer_container` → 按 D → `printer_container` unfT=true hp600 状态 `UNLOADED ✓ … 卸下并展开中` → 播完得 `printer_factory` hp 1200/1200 intact blue。空车按 D → `NO CARGO…`。
+- **④ 菱形框选**（`__PRINT.spawn` 3 台 p130/t100/lancex）：四边形中点偏差 (0.00,0.00) px；边向量 v1=(181.2,90.6) 斜率 **+0.50**、v2=(−129.4,64.7) 斜率 **−0.50**（2:1 等距）；|v1|/|v2| = 1.40 = 世界边长比；多边形/屏幕包围盒面积 = **0.49**（菱形 0.5）；live=[1,2,3]；屏幕包围盒角点投回地面落在世界矩形之外（证明确实按地面矩形取角）；mouseup → 选中 [1,2,3]、marquee 清空；单格小框只中第 1 台。
+
+- **回归 / 截图 / 发布**：`tools/shot_print_v39.py`（版本断言 3.19→3.20）、`tools/shot_cursor.py`（光标数 17→18、`__UNITS.version` 3.20.0）已 bump 并在新 html 上复跑通过；`shot_units_game.py` / `shot_hpbox.py` 仅 bump 版本断言。截图见 `shots/units_game_53*_v320_*.png`（开局展开态 / 载货态 / 部署光标悬停（叠真光标 PNG）/ 卸货后 / 菱形框选 / 光标图 18 枚）。`tactical_grid_v3.html` 单文件发布 `app_17mkpkqm3fx`（查看器 `app_17mpmcnh3r1` 未动）。
