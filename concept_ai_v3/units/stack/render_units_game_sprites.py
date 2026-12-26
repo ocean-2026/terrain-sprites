@@ -101,10 +101,10 @@ ASSETS = [
          tags=["container", "fold-out", "4x4", "unfold"],
          desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
     # ---- v3.14：防御建筑「电磁线圈巨炮」（2×2 · 线圈 / 轨道攻城炮）----
-    dict(type="coilcannon", kind="rig", rig="coilcannon_rig", cells=2,
+    dict(type="coilcannon", kind="rig", rig="coilcannon_rig", cells=2, topPad=6.0,
          name="Coil Cannon Emplacement", nameZh="电磁线圈巨炮", short="线圈巨炮", category="defense", kindTag="std",
          tags=["defense", "coilcannon", "2x2", "rig-v3.14"],
-         desc="电磁线圈巨炮（2×2 防御建筑）：2×2 装甲基座 + 回转炮座 + 10 级同轴驱动线圈炮身（仰 30°，青/紫发光衬环）+ 3 联脉冲电容舱 + 控制柜 / 电枢弹箱 / 警示柱；超远程、慢射速、高单发伤害的固定攻城炮。"),
+         desc="电磁线圈巨炮（2×2 防御建筑，v3.16 巴黎大炮式超长身管）：十字四足基座 + 齿圈回转炮座 + A 形耳轴颊板 + 分段线圈炮身（仰 45°，水平段 102 体素长，4 道青/紫发光箍 + 双室制退器）+ 左右储能舱 + 控制柜 / 电枢弹箱；超远程、慢射速、高单发伤害的固定攻城炮。"),
     dict(type="coilcannon_container", kind="fold", target="coilcannon", cells=2, foldOf="coilcannon",
          name="Coil Cannon Fold-Out Bundle", nameZh="电磁线圈巨炮·折叠集装箱", short="线圈巨炮箱", category="defense", kindTag="container",
          tags=["container", "fold-out", "2x2", "unfold", "defense"],
@@ -196,8 +196,9 @@ def recolor_rig(ld, mapping):
     return ld
 
 
-def rig_layout(rig_name, S, cells):
-    """自然取景窗（体素级包围盒，与 fold_unfold.game_fit 同一公式）：返回 fit,w,h,anchor_x,anchor_y。"""
+def rig_layout(rig_name, S, cells, top_pad=1.5):
+    """自然取景窗（体素级包围盒，与 fold_unfold.game_fit 同一公式）：返回 fit,w,h,anchor_x,anchor_y。
+    top_pad：顶部留白 px（v3.16：高炮管建筑给 6px，与 fold_unfold.SPECS[..]['game']['top_pad'] 一致）。"""
     ld = UR.load_rig(RIGS / rig_name / "rig.json")
     mnx, mxx, mny, mxy = FU.voxel_extent(ld)
     cx, cy = float(ld["center"][0]), float(ld["center"][1])
@@ -205,7 +206,7 @@ def rig_layout(rig_name, S, cells):
     half_h = 32 * cells
     a_w0 = (cx - cy) / math.sqrt(2.0)
     a_wy = ((cx + cy) / math.sqrt(2.0)) * 0.5
-    fit = (a_w0 - w * 0.5 / S, a_w0 + w * 0.5 / S, mny - 1.5 / S, a_wy + half_h / S)
+    fit = (a_w0 - w * 0.5 / S, a_w0 + w * 0.5 / S, mny - top_pad / S, a_wy + half_h / S)
     w_ = int(math.ceil((fit[1] - fit[0]) * S))
     h_ = int(math.ceil((fit[3] - fit[2]) * S))
     ax = int(round(S * (a_w0 - fit[0])))
@@ -351,7 +352,7 @@ def main():
             fit, w, h, ax, ay = unit_layout(a["rig"], S, int(a.get("unitPad", 10)))
         else:
             S = float(a.get("S", 2.78 if cell == 4 else S2))
-            fit, w, h, ax, ay = rig_layout(a["rig"], S, cell)
+            fit, w, h, ax, ay = rig_layout(a["rig"], S, cell, float(a.get("topPad", 1.5)))
             assert w == 128 * cell, (a["type"], w)
         print(a["type"], "canvas", w, "x", h, "anchor", (ax, ay), flush=True)
         bufs = {}

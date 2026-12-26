@@ -759,6 +759,10 @@ def main():
     from units_v314_patch import apply_v314
     s = apply_v314(s)
 
+    # ---------- 28) v3.16.0：9 台载具逐层打印帧 + 打印完成「开出」tween ----------
+    from units_v316_patch import apply_v316
+    s = apply_v316(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

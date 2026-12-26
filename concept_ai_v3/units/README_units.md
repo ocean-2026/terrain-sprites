@@ -1289,3 +1289,37 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - `ver 3.14.0` · `nBuild 5 / nDef 1 / nVeh 10` · `#build-grid` 5 卡 · `#defense-grid` 1 卡（`coilcannon_container`，canvas 图标已画，`is-empty` 已去）· `prod()` 末项 tab=defense。
 - 切防御页签：`desc.t = 防御 · DEFENSE`，`desc.b` 含「电磁线圈巨炮」；悬停卡 → `线圈巨炮箱 · Coil Cannon Fold-Out Bundle` / `生产 10s … 电磁线圈巨炮（2×2）`。
 - 真实点卡下单 → `job {c: coilcannon_container, dur: 10}` → hurry → 集装箱落地 `hp 600/600 intact` → `unfoldNow` → `coilcannon hp 1200/1200 intact`；全程无 console/page error。截图：`.scratch/v314_01_defense_tab.png` ~ `v314_04_coilcannon_built.png`（已拷入 `shots/`）。
+
+## 37. v3.16.0（2026-12-26）：9 台载具「逐层打印」帧 + 打印完成「开出」tween
+
+### 37.1 逐层打印帧（`stack/render_tank_print_frames.py`）
+- **做法**：直接对 `tank_*_rig` 的合并体素卷按**世界 z 高度**做累计切片：第 k 帧只保留 `z <= th(k)` 的体素（`th(k) = (k+1)/48 * (H+0.01)`），最上面 1.8 层体素（热前沿）染成白→琥珀→暖棕并置 `emi=True`。
+- **相机契约**：复用 `render_unit_game_sprites.unit_fit()/S=0.66/PAD` → 画幅与锚点和 `unit_<key>.png` **逐像素对齐**（帧直接铺在单位格上不位移）；末帧 th>H → 无热带、全部体素 → 与静态单位精灵差异仅合并体素的法线/描边细节（0.8%–5%，a7 因多零件叠压 18.9%，目检一致）。
+- **输出**：`anim/tank_print_frames/<key>/f_00..47.png`（目检/复现用，入 gitignore）；打包 `build/units_game/print_units_atlas.webp`（**4096×1680**，q76，**784.7 KB**）+ `print_units_meta.json`（`atlas`、`n=48`、`fps=18`、`units[key] = {n, cols:8, rows, w, h, anchor, rect:[x,y,cols,rows]}` → 第 k 帧矩形 = `(x+(k%cols)*w, y+(k//cols)*h, w, h)`）。
+- **体积方案**：每帧沿用单位精灵画幅（110–151 × 70–105 px，不是 384×314 的打印机画幅）→ 9 台×48 帧共 4.9 M px → webp 仅 0.78 MB，base64 内嵌 HTML 后 13.20 MB（< 20 MiB deploy 上限）；无需运行时 fetch 子资源。
+
+### 37.2 游戏侧（`tools/units_v316_patch.py`，`build_units_game.py` 第 28 步）
+- 注入 `window.__PRINT_FRAMES__` + `window.__PRINT_ATLAS_URL__`（webp base64）。
+- 新独立打印帧层 `PL`（`InstancedMesh` + 同一 `U_VERT/U_FRAG`，`PCAP=16`，`renderOrder 902`）与 `pTex`（`flipY=false`、Nearest、无 mipmap）；`pImg.onerror` → `pReady=false` → **自动回退 v3.10 的「静态精灵 + 逐层显形着色器」**（不白屏不报错）。
+- `syncUnitLayer()`：打印中（`b.printJob`）→ `printFrameOf(j)`: `k = floor(p*n)`，`putFrame` 用该帧的图集矩形（reveal=1, glow=0, shade=fogShade）→ 记为 `j._pf`；缺 key / 图集未就绪 → 旧路径。
+- 新 API：`__PRINT.version = '1.2.0'`、`printLayer()`、`printFramesReady()`、`printFrame()`（`{key,k,n,p,hPct}`）、`driving()`（`{key,from,to,p,t0,dur}`）。
+
+### 37.3 打印完成「开出」tween（同一补丁）
+- `v39Tick()` 到点不再 `spawnUnitAt`，改 `startDrive(b, j, cell)`：出口位 = 打印厂中心朝落位格方向约 1.25 格（`k=min(0.6, 1.25/len)`），tween **1.0 s**，`ease-out cubic`；位移中用 `putInstance(..., bump)` 叠 3 次轻微颠簸（`0.09*|sin(3πf)|*(1-0.6f)` 格高）+ 3 个尾尘 `Sprite`（径向渐变 canvas 纹理，`renderOrder 903`，随 tween 落后 q 段出现并淡出）。
+- 期间单位不在 `UNITS` 里（绘制在 uMesh 正常槽位，`layerCount` 计入）→ **不可选中 / 不参战 / 不参与建筑避让**；`driveCellTaken` 让开出中的落位格算被占（`jobCellTaken` + `v39Tick.blocked`）；`clearUnits` 清空 `DRIVES`。
+- 到点 → `v315DriveTick()` → `spawnUnitAt(key, to)`（位置 / HP / `born=now` glow 衰减 0.5s / 可选中 / 状态栏 `PRINTED ✓ … 出厂 @ (c,r) · HP n` 完全同原逻辑）。
+- 状态栏：到点先 `PRINTED ✓ … 打印完成，开出中 → (c,r) · 1.0s`，到格后 `PRINTED ✓ … 出厂 @ (c,r) · HP n`。
+
+### 37.4 自检
+- 冒烟（`.scratch/smoke_v316.py`，SMOKE_V316_OK，errs []）：ver 3.16.0 / `__PRINT` 1.2.0 / `printFramesReady()` true / `__PRINT_FRAMES__.units` 9 个 key（顺序 p130,t100,lancex,a7,p79,t09,490m,c67,coilgun）· 490m 打印 p=0.218 → `k=10, hPct=21`；p=0.673 → `k=32, hPct=68`（`printLayer()==1`, `layerCount()==0`）· 完成瞬间 `driving()=[{key:490m, from:[96,56.25], to:[96,58], p:0}]`, units 0 · tween 中点 p=0.45, layer 1, units 0 · 到点 units 1 @ cell hp 1800/1800, `PRINTED ✓ … 出厂 @` · coilgun 打印 p=0.5 → `k=24`，开出中点截图，最终 units 2 台。
+- `tools/shot_print_v39.py` 已按新机制更新：`mid` 判定 `printFrame().k∈[17,21]` + `printLayer()==1` + `layerCount()==0`；新增 `mid2`（p≈0.74，k 增长 >10、hPct +15）与「开出」三段（drive start / drive mid p∈(0.3,0.8) 且 `sel is None` / done 落位）；连打 8 台循环每台多等 1.0 s 让 tween 走完；`newMap` 后 `driving()==0`。
+- 截图：`shots/units_game_26c_print_mid_67pct.png`、`26d_…_zoom`、`27_print_drive_mid.png`、`27a_…_zoom`、`28_all_units.png` 等。
+
+## 38. v3.16.0（2026-12-26）：电磁线圈巨炮「巴黎大炮」式超长身管重渲（`coilcannon`）
+
+- **rig（父代理重做）**：`L3_coilgun` 改巴黎大炮式超长细身管（炮尾耦合块 x56..80 → 复进套筒 → 中段身管 3 道线圈箍 → 前段细身管 4 道线圈箍 + 分段钢箍 → 双室制退器 x144..152，水平段 102 体素、仰角 45°）；**画布 96×96×78 → 160×96×116**；L1/L2/L4/L5 仍在 96×96 坐标建、导出 x+32 居中（基座中心 80,48）。
+  新 bbox/off：L1_base 77×77×10 off[42,10,0] · L2_mount 58×55×39 off[50,21,8] · L4_power 85×37×19 off[38,30,8] · L3_coilgun 82×23×82 off[55,37,13] · L5_details 69×80×18 off[46,11,6]。查看器 `rigs/coilcannon_rig/coilcannon_viewer.html` 已重生成。
+- **fold 规格**（`fold_unfold.py::SPECS["coilcannon"]`）：`cx=79.5, cy=47.5`（160 宽画布中点）；slots：`L1_base (32,52,4,0,0,0)` · `L2_mount (26,34,5,0,1,4)` · `L4_power (30,34,4,-1,1,9)` · `L3_coilgun (40,14,5,0,-2,13)`（长杆折叠片 40×14×5 横搭在顶上，不压扁）· `L5_details (28,42,2,0,0,18)`；折叠体总高 **20 vox**（底 32×52），集装箱 bbox 105×77 px 与约束环箱 111×76 同量级。sched 不变（L1 spread 1–12 / L2 3–9,7–20 / L4 4–10,9–22 / L3 14–24 / L5 23–35）。
+- **取景留白**：`game=dict(S=256/(96√2), w=256, top_pad=6.0)` → `game_fit` 顶部留白由 1.5px 放宽到 6px（`render_units_game_sprites.rig_layout(..., topPad=6.0)`，`ASSETS["coilcannon"].topPad=6.0`）→ 画布 **256×195**、anchor **(128,130)**，炮口描边不再贴画布上沿（顶行留 5px）。coilcannon / coilcannon_container 同画幅同锚点。
+- **重渲**：`render_units_game_sprites.py` → building_atlas **4012×2242**、`building_meta.json` 14 types / 84 sprites（coilcannon localBBox [25,5,218,178]、container [76,80,181,158]）；`render_unfold_game_frames.py` → coilcannon 40 帧 256×195（first==container diff 0、last==building 2.89%）· `unfold_game_atlas.webp` **4096×11152**（q82 **5288 KB**，coilcannon block y0 6715 · 2048×975）· `unfold_game_anim_meta.json` `sequences.coilcannon_container.unfold.atlasRect = [0,6715,256,195]`。
+- **游戏**：v314_patch 的 `coilcannon_container` 生产卡 / 防御页签 / `BLD_HP_MAX` 1200·600 / FOG_R 6.0·4.5 全部沿用；精灵锚点/高度由 meta 驱动，新画幅 256×195 自动生效。游戏内实测（smoke_v316）：`placeBuilding('coilcannon')` → hp 1200/1200、screen box ≈ 207×158 px、炮管完整（顶行上方留 ~24px 屏内空间），见 `shots/units_game_39_v316_coilcannon_longbarrel.png`。

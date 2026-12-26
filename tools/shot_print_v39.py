@@ -71,7 +71,13 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.14"), info["ver"]
+        assert info["ver"].startswith("3.16"), info["ver"]
+        assert info["pver"] == "1.2.0", info["pver"]
+        # v3.16：9 台载具逐层打印帧图集已就绪（print_units_atlas.webp，48 帧/台）
+        pfk = pg.evaluate("({ready: window.__PRINT.printFramesReady(), keys: Object.keys((window.__PRINT_FRAMES__ || {}).units || {}), n: ((window.__PRINT_FRAMES__ || {}).units || {})['490m'], atlas: (window.__PRINT_FRAMES__ || {}).atlas})")
+        print("print frames:", json.dumps(pfk, ensure_ascii=False)[:260])
+        assert pfk["ready"] is True and pfk["keys"] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"], pfk
+        assert pfk["n"]["n"] == 48 and pfk["n"]["cols"] == 8 and pfk["atlas"]["width"] == 4096, pfk
         assert len(info["roster"]) == 9 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"], info["roster"]
         # v3.10：载具页签 = v3.9.1 的「运输车」卡 + 7 张已设计载具卡
         assert len(info["items"]) == 10 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
@@ -160,9 +166,11 @@ def main():
         # 打印 40% 帧（时钟推到 t0 + 4.4s）
         pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 4.4)
         time.sleep(0.45)
-        mid = pg.evaluate("({job: window.__PRINT.jobs()[0], layer: window.__PRINT.layerCount(), units: window.__PRINT.units().length})")
+        mid = pg.evaluate("({job: window.__PRINT.jobs()[0], layer: window.__PRINT.layerCount(), pl: window.__PRINT.printLayer(), pf: window.__PRINT.printFrame()[0], units: window.__PRINT.units().length})")
         print("mid:", json.dumps(mid, ensure_ascii=False))
-        assert 0.35 < mid["job"]["p"] < 0.45 and mid["units"] == 0 and mid["layer"] == 1, mid
+        # v3.16：打印中 = 打印帧层（pl==1）播 490m 的逐层打印帧（48 帧，p≈0.4 → k≈19），uMesh 里没有静态单位（layer==0）
+        assert 0.35 < mid["job"]["p"] < 0.45 and mid["units"] == 0 and mid["layer"] == 0 and mid["pl"] == 1, mid
+        assert mid["pf"]["key"] == "490m" and mid["pf"]["n"] == 48 and 17 <= mid["pf"]["k"] <= 21, mid
         pg.screenshot(path=str(SHOTS / "units_game_26_print_mid.png"))
         # 打印厂屏幕位置（裁剪放大）
         box = pg.evaluate("""([c, r]) => { const T = window.__TACTICAL; const bs = window.__BUILDINGS; if (!bs || !bs.screenOf) return null;
@@ -170,12 +178,39 @@ def main():
         if box:
             zoom_crop(SHOTS / "units_game_26_print_mid.png", box, SHOTS / "units_game_26b_print_mid_zoom.png", 2)
 
-        # 打印完成 → 出厂
-        pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 11.3)
+        # v3.16：再推一帧（p≈0.7）看打印帧高度继续增长（逐层堆叠）
+        pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 7.6)
+        time.sleep(0.45)
+        mid2 = pg.evaluate("({pf: window.__PRINT.printFrame()[0], pl: window.__PRINT.printLayer(), layer: window.__PRINT.layerCount()})")
+        print("mid2:", json.dumps(mid2, ensure_ascii=False))
+        assert mid2["pl"] == 1 and mid2["layer"] == 0 and mid2["pf"]["k"] > mid["pf"]["k"] + 10 and mid2["pf"]["hPct"] > mid["pf"]["hPct"] + 15, mid2
+        pg.screenshot(path=str(SHOTS / "units_game_26c_print_mid_67pct.png"))
+        if box:
+            zoom_crop(SHOTS / "units_game_26c_print_mid_67pct.png", box, SHOTS / "units_game_26d_print_mid_67pct_zoom.png", 2)
+
+        # v3.16：打印完成 → 「开出」tween（1.0s ease-out，出口位 → 落位格；期间不可选中、units 仍 0）→ 到格才 spawn
+        pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 11.1)
         time.sleep(0.5)
-        done = pg.evaluate("({jobs: window.__PRINT.jobs(), units: window.__PRINT.units(), status: document.getElementById('ro-status').textContent, layer: window.__PRINT.layerCount()})")
+        drv0 = pg.evaluate("({jobs: window.__PRINT.jobs().length, drv: window.__PRINT.driving(), units: window.__PRINT.units().length, layer: window.__PRINT.layerCount(), pl: window.__PRINT.printLayer(), status: document.getElementById('ro-status').textContent})")
+        print("drive start:", json.dumps(drv0, ensure_ascii=False))
+        assert drv0["jobs"] == 0 and drv0["units"] == 0 and len(drv0["drv"]) == 1, drv0
+        assert drv0["drv"][0]["key"] == "490m" and drv0["drv"][0]["to"] == cell and drv0["layer"] == 1 and drv0["pl"] == 0, drv0
+        assert "开出中" in drv0["status"] and "开出" in drv0["status"], drv0["status"]
+        pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 11.1 + 0.5)
+        time.sleep(0.5)
+        drv1 = pg.evaluate("({drv: window.__PRINT.driving()[0], units: window.__PRINT.units().length, layer: window.__PRINT.layerCount(), sel: window.__PRINT.sel()})")
+        print("drive mid:", json.dumps(drv1, ensure_ascii=False))
+        assert drv1["units"] == 0 and drv1["layer"] == 1 and 0.3 < drv1["drv"]["p"] < 0.8 and drv1["sel"] is None, drv1
+        pg.screenshot(path=str(SHOTS / "units_game_27_print_drive_mid.png"))
+        if box:
+            zoom_crop(SHOTS / "units_game_27_print_drive_mid.png", box, SHOTS / "units_game_27a_print_drive_mid_zoom.png", 2)
+
+        # tween 结束 → 单位落在预留格（同原逻辑：位置 / HP / 可选中 / glow 衰减一致）
+        pg.evaluate("(t) => window.__UNITS.hold(t)", t0 + 11.1 + 1.3)
+        time.sleep(0.5)
+        done = pg.evaluate("({jobs: window.__PRINT.jobs(), units: window.__PRINT.units(), status: document.getElementById('ro-status').textContent, layer: window.__PRINT.layerCount(), pl: window.__PRINT.printLayer(), drv: window.__PRINT.driving().length})")
         print("done:", json.dumps(done, ensure_ascii=False))
-        assert len(done["jobs"]) == 0 and len(done["units"]) == 1, done
+        assert len(done["jobs"]) == 0 and len(done["units"]) == 1 and done["drv"] == 0 and done["pl"] == 0, done
         u0 = done["units"][0]
         assert u0["key"] == "490m" and [u0["col"], u0["row"]] == cell and u0["hp"] == 1800 and u0["maxHp"] == 1800, (u0, cell)
         assert "PRINTED ✓" in done["status"] and done["layer"] == 1, done
@@ -215,12 +250,14 @@ def main():
             time.sleep(0.12)
             r = pg.evaluate("(k) => window.__PRINT.request(k)", k)
             assert r and r["ok"], (k, r)
-            pg.evaluate("(t) => window.__UNITS.hold(t)", tt + r["dur"] + 0.3)
+            pg.evaluate("(t) => window.__UNITS.hold(t)", tt + r["dur"] + 0.2)     # v3.16：打印到点 → 开出 tween
+            time.sleep(0.3)
+            pg.evaluate("(t) => window.__UNITS.hold(t)", tt + r["dur"] + 1.35)    # tween 1.0s 结束 → 落位 spawn
             time.sleep(0.35)
-            tt += r["dur"] + 1.0
-        fin = pg.evaluate("({units: window.__PRINT.units(), jobs: window.__PRINT.jobs(), layer: window.__PRINT.layerCount(), status: document.getElementById('ro-status').textContent})")
+            tt += r["dur"] + 2.0
+        fin = pg.evaluate("({units: window.__PRINT.units(), jobs: window.__PRINT.jobs(), layer: window.__PRINT.layerCount(), pl: window.__PRINT.printLayer(), drv: window.__PRINT.driving().length, status: document.getElementById('ro-status').textContent})")
         print("all:", [(u["key"], u["col"], u["row"], u["hp"], u["level"]) for u in fin["units"]], "layer", fin["layer"])
-        assert len(fin["units"]) == 9 and len(fin["jobs"]) == 0 and fin["layer"] == 9, fin
+        assert len(fin["units"]) == 9 and len(fin["jobs"]) == 0 and fin["layer"] == 9 and fin["pl"] == 0 and fin["drv"] == 0, fin
         assert sorted(u["key"] for u in fin["units"]) == sorted(["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"]), fin
         pg.evaluate("window.__UNITS.hold(null)")
         # v3.11.1：hold(null) 后墙钟 < 定帧时的 born（520~610s）→ 修复前 now-born<0 导致 vGlow 爆表、每台车顶残留纯白热亮带
@@ -239,9 +276,9 @@ def main():
         # ---------- 7) 新开一局 → 单位清空 ----------
         pg.evaluate("window.__MAPGEN.newMap({players: 2, silent: true})")
         time.sleep(0.5)
-        cl = pg.evaluate("({units: window.__PRINT.units().length, layer: window.__PRINT.layerCount(), jobs: window.__PRINT.jobs().length})")
+        cl = pg.evaluate("({units: window.__PRINT.units().length, layer: window.__PRINT.layerCount(), pl: window.__PRINT.printLayer(), jobs: window.__PRINT.jobs().length, drv: window.__PRINT.driving().length})")
         print("after newMap:", cl)
-        assert cl["units"] == 0 and cl["layer"] == 0 and cl["jobs"] == 0, cl
+        assert cl["units"] == 0 and cl["layer"] == 0 and cl["pl"] == 0 and cl["jobs"] == 0 and cl["drv"] == 0, cl
 
         if errs:
             raise SystemExit("console/page errors: " + str(errs[:8]))

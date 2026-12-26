@@ -1,12 +1,12 @@
 {
   "version": 1,
   "bounds": {
-    "w": 96,
+    "w": 160,
     "l": 96,
-    "h": 78
+    "h": 116
   },
   "center": [
-    47.5,
+    79.5,
     47.5,
     0.0
   ],
@@ -17,12 +17,12 @@
       "l": 77,
       "h": 10,
       "offset": [
-        10.0,
+        42.0,
         10.0,
         0.0
       ],
       "pivot": [
-        48.5,
+        80.5,
         48.5,
         0.0
       ],
@@ -40,18 +40,18 @@
       "l": 55,
       "h": 39,
       "offset": [
-        18.0,
+        50.0,
         21.0,
         8.0
       ],
       "pivot": [
-        47.0,
+        79.0,
         48.5,
         8.0
       ],
       "axis": null,
       "slices": "L2_mount_slices.png",
-      "voxels": 32461,
+      "voxels": 32418,
       "normals": "L2_mount_normals.png",
       "emissive": "L2_mount_emissive.png",
       "materials": "L2_mount_materials.png",
@@ -59,22 +59,22 @@
     },
     {
       "name": "L3_coilgun",
-      "w": 64,
+      "w": 82,
       "l": 23,
-      "h": 55,
+      "h": 82,
       "offset": [
-        27.0,
+        55.0,
         37.0,
-        19.0
+        13.0
       ],
       "pivot": [
-        59.0,
+        96.0,
         48.5,
-        19.0
+        13.0
       ],
       "axis": null,
       "slices": "L3_coilgun_slices.png",
-      "voxels": 18550,
+      "voxels": 22488,
       "normals": "L3_coilgun_normals.png",
       "emissive": "L3_coilgun_emissive.png",
       "materials": "L3_coilgun_materials.png",
@@ -86,12 +86,12 @@
       "l": 37,
       "h": 19,
       "offset": [
-        6.0,
+        38.0,
         30.0,
         8.0
       ],
       "pivot": [
-        48.5,
+        80.5,
         48.5,
         8.0
       ],
@@ -109,12 +109,12 @@
       "l": 80,
       "h": 18,
       "offset": [
-        14.0,
+        46.0,
         11.0,
         6.0
       ],
       "pivot": [
-        48.5,
+        80.5,
         51.0,
         6.0
       ],

@@ -161,17 +161,19 @@ SPECS = {
     #   初始槽位为父代理估的初值，渲染后按集装箱观感微调
     # =====================================================================
     "coilcannon": dict(
-        rig="coilcannon_rig", cx=47.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
+        rig="coilcannon_rig", cx=79.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
         title="COIL CANNON EMPLACEMENT", sub="FOLDED BUNDLE → COIL CANNON EMPLACEMENT",
-        game=dict(S=256.0 / (96.0 * math.sqrt(2.0)), w=256),
-        # v3.14 重调（父代理按原型图重写 rig 后：L1 77×77×10 · L2 58×55×39 · L3 64×23×55 · L4 85×37×19 · L5 69×80×18）
-        # 折叠体：底 32×52 · 总高 19 vox（与约束环箱 30×54×18 / 聚变箱 40×72×20 同量级、比运输车小）
+        game=dict(S=256.0 / (96.0 * math.sqrt(2.0)), w=256, top_pad=6.0),
+        # v3.16 重调（父代理把 L3 改为巴黎大炮式超长身管：画布 160×96×116；L1 77×77×10 off42,10,0 · L2 58×55×39 off50,21,8
+        #                   · L4 85×37×19 off38,30,8 · L3 82×23×82 off55,37,13（水平段 102 体素、仰角 45°）· L5 69×80×18 off46,11,6）
+        # cx/cy = 画布 160 宽的中点（基座中心 80,48）；slot 偏移仍相对 cx/cy。L3 长杆折叠片取 40×14×5 横搭在顶上（不压扁）。
+        # 折叠体：底 32×52 · 总高 20 vox（L1 0..4 · L2 4..9 · L4 9..13 · L3 13..18 · L5 18..20）
         slots={
             "L1_base":    (32, 52, 4, 0.0, 0.0, 0.0),
             "L2_mount":   (26, 34, 5, 0.0, 1.0, 4.0),
             "L4_power":   (30, 34, 4, -1.0, 1.0, 9.0),
-            "L3_coilgun": (30, 18, 4, 1.0, -2.0, 13.0),
-            "L5_details": (28, 42, 2, 0.0, 0.0, 17.0),
+            "L3_coilgun": (40, 14, 5, 0.0, -2.0, 13.0),
+            "L5_details": (28, 42, 2, 0.0, 0.0, 18.0),
         },
         sched={
             "L1_base":    ("spread", 1, 12),
@@ -603,7 +605,8 @@ def game_fit(target):
     mnx, mxx, mny, mxy = voxel_extent(ld)
     a_w0 = (cx - cy) / math.sqrt(2.0)
     a_wy = ((cx + cy) / math.sqrt(2.0)) * 0.5
-    fit = (a_w0 - half_w / S, a_w0 + half_w / S, mny - 1.5 / S, a_wy + half_h / S)
+    top_pad = float(g.get("top_pad", 1.5))          # v3.16：高炮管（巴黎大炮式长身管）顶部留白，避免描边顶到画布上沿
+    fit = (a_w0 - half_w / S, a_w0 + half_w / S, mny - top_pad / S, a_wy + half_h / S)
     w = int(math.ceil((fit[1] - fit[0]) * S))
     h = int(math.ceil((fit[3] - fit[2]) * S))
     anchor_x = int(round(S * (a_w0 - fit[0])))

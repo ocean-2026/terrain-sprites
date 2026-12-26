@@ -25,11 +25,13 @@ from articulate import (  # noqa: E402
 import team_color  # noqa: E402
 
 OUT = HERE.parent / "rigs" / "coilcannon_rig"
-W, L, H = 96, 96, 78
+W, L, H = 160, 96, 116
+W0 = 96                     # L1/L2/L4/L5 仍在 96×96 坐标里建，导出时整体 x+32 居中到 160 画布（基座中心 80）
+XOFF = 32
 CX = 47.5
 TR = 30.0                     # 耳轴中心 (48, 48, 32)
-PIVX, PIVZ = 48.0, 32.0
-ELEV = 30.0                   # 炮身预置仰角（度）
+PIVX, PIVZ = 80.0, 38.0
+ELEV = 45.0                   # 炮身预置仰角（度）
 
 # ---- 色板（与 K-90 同族）----
 AL_B = (148, 164, 182)
@@ -193,11 +195,11 @@ def build_l2():
         v.rrect_prism(37, 60, ya, yb, 20, 46, 2.4, AL_BL, taper_top=7.0, taper_bottom=2.0, material=MAT_SATIN)
         face = yb if sgn > 0 else ya
         if sgn > 0:
-            v.cyl_y(46, 38, 5.2, yb - 1, yb + 1, STEEL_D, material=MAT_SATIN)
-            v.cyl_y(46, 38, 2.8, yb + 1, yb + 1, STEEL_L, material=MAT_CHROME)
+            v.cyl_y(48, 38, 5.2, yb - 1, yb + 1, STEEL_D, material=MAT_SATIN)
+            v.cyl_y(48, 38, 2.8, yb + 1, yb + 1, STEEL_L, material=MAT_CHROME)
         else:
-            v.cyl_y(46, 38, 5.2, ya - 1, ya + 1, STEEL_D, material=MAT_SATIN)
-            v.cyl_y(46, 38, 2.8, ya - 1, ya - 1, STEEL_L, material=MAT_CHROME)
+            v.cyl_y(48, 38, 5.2, ya - 1, ya + 1, STEEL_D, material=MAT_SATIN)
+            v.cyl_y(48, 38, 2.8, ya - 1, ya - 1, STEEL_L, material=MAT_CHROME)
         face_rect(v, face, 39, 58, 24, 29, BL, emi=False, mat=MAT_SATIN)
         face_rect(v, face, 39, 58, 30, 30, BL_L, emi=False, mat=MAT_SATIN)
         for xs_ in range(39, 59, 7):
@@ -205,7 +207,7 @@ def build_l2():
         # 俯仰弧形齿弧（耳轴下方 r 12..14.5, 角 205..275°）
         for deg in range(205, 276, 3):
             r0 = 13.0
-            xx_ = int(round(46 + r0 * math.cos(math.radians(deg))))
+            xx_ = int(round(48 + r0 * math.cos(math.radians(deg))))
             zz_ = int(round(38 + r0 * math.sin(math.radians(deg))))
             v.box(xx_, xx_ + 1, ya if sgn < 0 else ya, yb, zz_, zz_, STEEL_D, material=MAT_SATIN)
     # 后配重 / 发电箱（右后侧 x 18..36, y 52..72, z 12..30）+ 竖向散热格栅 + 青灯条
@@ -219,68 +221,74 @@ def build_l2():
     v.rrect_prism(30, 44, 56, 70, 22, 32, 3.0, AL_B, taper_top=1.2, material=MAT_SATIN)
     v.box(32, 42, 58, 68, 32, 33, AL_D, material=MAT_SATIN)
     v.box(35, 39, 61, 65, 33, 34, COIL_E, emissive=True, material=MAT_GLASS)
-    v.box(46, 48, 36, 38, 44, 45, AL_D, material=MAT_SATIN)
-    v.box(46, 48, 36, 38, 45, 46, AMBER, emissive=True, material=MAT_GLASS)
+    v.box(48, 50, 36, 38, 44, 45, AL_D, material=MAT_SATIN)
+    v.box(48, 50, 36, 38, 45, 46, AMBER, emissive=True, material=MAT_GLASS)
     return v
 
 
 # =============================================================================
-# L3_coilgun：粗圆筒线圈巨炮（水平建在 z=38，绕耳轴 (48,38) 仰起 38°）
+# L3_coilgun：巴黎大炮式超长电磁线圈巨炮（160 宽画布，水平建在 z=38，绕耳轴 (80,38) 仰起 45°）
+#   水平段 x 50..152 = 102 体素长（≈ 基座直径 77 的 1.33 倍，远观伸出 2×2 地台之外）：
+#   炮尾耦合块(x56..80) → 复进套筒(x78..92) → 中段身管(x90..116，3 道线圈箍) →
+#   前段细身管(x114..144，4 道线圈箍 + 2 道分段钢箍) → 双室炮口制退器(x144..152)
 # =============================================================================
 def build_l3():
     g = VoxelVolume(W, L, H)
     AZ, yc = 38.0, 48
-    # 炮尾粗筒（脉冲耦合块）x 30..50
-    g.rrect_prism(30, 50, yc - 11, yc + 11, AZ - 11, AZ + 11, 7.0, AL_B, taper_top=2.6, taper_bottom=2.0, material=MAT_SATIN)
-    g.box(27, 31, yc - 8, yc + 8, AZ - 8, AZ + 8, CHAR, material=MAT_SATIN)
-    g.box(25, 28, yc - 6, yc + 6, AZ - 5, AZ + 5, STEEL_D, material=MAT_SATIN)
+    # 炮尾粗筒（脉冲耦合块）x 56..80
+    g.rrect_prism(56, 80, yc - 11, yc + 11, AZ - 11, AZ + 11, 8.0, AL_B, taper_top=2.6, taper_bottom=2.0, material=MAT_SATIN)
+    g.box(53, 57, yc - 8, yc + 8, AZ - 8, AZ + 8, CHAR, material=MAT_SATIN)
+    g.box(51, 54, yc - 6, yc + 6, AZ - 5, AZ + 5, STEEL_D, material=MAT_SATIN)
     for yy in (yc - 4, yc + 3):
-        g.box(24, 25, yy, yy + 1, AZ - 3, AZ + 3, AMBER, emissive=True, material=MAT_GLASS)
-    g.box(33, 47, yc - 4, yc + 4, AZ + 11, AZ + 13, AL_D, material=MAT_SATIN)
-    g.box(35, 45, yc - 2, yc + 2, AZ + 14, AZ + 14, COIL_E, emissive=True, material=MAT_GLASS)
+        g.box(50, 51, yy, yy + 1, AZ - 3, AZ + 3, AMBER, emissive=True, material=MAT_GLASS)
+    g.box(60, 74, yc - 4, yc + 4, AZ + 11, AZ + 13, AL_D, material=MAT_SATIN)
+    g.box(62, 72, yc - 2, yc + 2, AZ + 14, AZ + 14, COIL_E, emissive=True, material=MAT_GLASS)
     for face in (yc - 11, yc + 11):                                # 炮尾侧面铜绕组带
-        face_rect(g, face, 32, 48, AZ - 8, AZ + 8, GOLD, emi=False, mat=MAT_SATIN)
-        for x in range(32, 49, 3):
+        face_rect(g, face, 59, 78, AZ - 8, AZ + 8, GOLD, emi=False, mat=MAT_SATIN)
+        for x in range(59, 79, 3):
             face_rect(g, face, x, x, AZ - 8, AZ + 8, GOLD_D, emi=False, mat=MAT_SATIN)
-        face_rect(g, face, 32, 48, AZ + 7, AZ + 8, GOLD_L, emi=False, mat=MAT_CHROME)
-    hazard(g, 29, 31, yc - 11, yc - 9, AZ - 8, AZ + 8)
-    hazard(g, 29, 31, yc + 9, yc + 11, AZ - 8, AZ + 8)
-    # 复进套筒段 x 50..62（r 10）+ 3 道钢箍
-    g.cyl_x(yc, AZ, 10.2, 50, 62, AL_D, r_in=7.0, material=MAT_SATIN)
-    for xr in (51, 56, 61):
+        face_rect(g, face, 59, 78, AZ + 7, AZ + 8, GOLD_L, emi=False, mat=MAT_CHROME)
+    hazard(g, 55, 57, yc - 11, yc - 9, AZ - 8, AZ + 8)
+    hazard(g, 55, 57, yc + 9, yc + 11, AZ - 8, AZ + 8)
+    # 复进套筒 x 78..92（r 10.2）+ 3 道钢箍
+    g.cyl_x(yc, AZ, 10.2, 78, 92, AL_D, r_in=7.0, material=MAT_SATIN)
+    for xr in (79, 84, 90):
         g.cyl_x(yc, AZ, 10.8, xr, xr, STEEL_D, r_in=7.0, material=MAT_SATIN)
-    # 中段身管 x 60..82（r 7.6）
-    g.cyl_x(yc, AZ, 7.6, 60, 82, AL_BL, r_in=4.4, material=MAT_SATIN)
-    # 前段细身管 x 80..90（r 6.2）
-    g.cyl_x(yc, AZ, 6.2, 80, 90, AL_BL, r_in=3.8, material=MAT_SATIN)
-    # 4 道驱动线圈箍（x 64, 71, 78, 85）：亮铝外箍 + 内嵌青/紫辉光环
-    for k, x0 in enumerate((64, 71, 78, 85)):
-        r_out = 9.2 if x0 < 80 else 8.0
+    # 中段身管 x 90..116（r 7.4）
+    g.cyl_x(yc, AZ, 7.4, 90, 116, AL_BL, r_in=4.4, material=MAT_SATIN)
+    # 前段细身管 x 114..144（r 5.4）——巴黎大炮式长细比
+    g.cyl_x(yc, AZ, 5.4, 114, 144, AL_BL, r_in=3.2, material=MAT_SATIN)
+    # 7 道驱动线圈箍（中段 x 95/102/109 r9.0；前段 x 119/126/133/139 r6.8）：亮铝外箍 + 青/紫发光缝
+    collars = ((95, 9.0), (102, 9.0), (109, 9.0), (119, 6.8), (126, 6.8), (133, 6.8), (139, 6.8))
+    for k, (x0, r_out) in enumerate(collars):
         r_in = r_out - 1.8
         glow = COIL_E if k % 2 == 0 else COIL_V
         g.cyl_x(yc, AZ, r_out, x0, x0 + 2, AL_L if k % 2 == 0 else AL_B, r_in=r_in, material=MAT_SATIN)
-        g.cyl_x(yc, AZ, r_in, x0, x0 + 2, glow, r_in=r_in - 1.5, emissive=True, material=MAT_GLASS)
-        g.box(x0, x0 + 2, yc - 1, yc + 1, int(AZ + r_out), int(AZ + r_out + 2), STEEL_D, material=MAT_SATIN)
-        g.box(x0, x0 + 2, yc - 1, yc + 1, int(AZ - r_out - 2), int(AZ - r_out), STEEL_D, material=MAT_SATIN)
-    # 炮口制退器 x 88..95：双室（2 道亮箍 + 侧向排气口暗槽 + 炮口黑膛）
-    g.cyl_x(yc, AZ, 8.0, 88, 95, AL_D, r_in=5.4, material=MAT_SATIN)
-    g.cyl_x(yc, AZ, 8.4, 88, 88, AL_L, r_in=5.4, material=MAT_SATIN)
-    g.cyl_x(yc, AZ, 8.4, 91, 92, AL_BL, r_in=5.4, material=MAT_SATIN)
-    g.cyl_x(yc, AZ, 8.4, 95, 95, STEEL_D, r_in=5.4, material=MAT_SATIN)
-    g.cyl_x(yc, AZ, 5.4, 94, 95, COIL_V, r_in=2.5, emissive=True, material=MAT_GLASS)
-    g.cyl_x(yc, AZ, 2.5, 93, 95, (14, 18, 22), material=MAT_MATTE)
-    for xs_ in (89, 93):                                          # 侧向排气口暗槽（上下左右）
-        g.box(xs_, xs_, yc - 3, yc + 3, int(AZ + 7), int(AZ + 8), CHAR, material=MAT_MATTE)
-        g.box(xs_, xs_, yc - 3, yc + 3, int(AZ - 8), int(AZ - 7), CHAR, material=MAT_MATTE)
-        g.box(xs_, xs_, yc - 8, yc - 7, int(AZ - 3), int(AZ + 3), CHAR, material=MAT_MATTE)
-        g.box(xs_, xs_, yc + 7, yc + 8, int(AZ - 3), int(AZ + 3), CHAR, material=MAT_MATTE)
-    # 身管顶/底亮线
-    for x in range(50, 88):
+        g.cyl_x(yc, AZ, r_in, x0, x0 + 2, glow, r_in=max(2.2, r_in - 1.4), emissive=True, material=MAT_GLASS)
+        g.box(x0, x0 + 2, yc - 1, yc + 1, int(AZ + r_out), int(AZ + r_out + 1), STEEL_D, material=MAT_SATIN)
+        g.box(x0, x0 + 2, yc - 1, yc + 1, int(AZ - r_out - 1), int(AZ - r_out), STEEL_D, material=MAT_SATIN)
+    # 身管分段钢箍（非发光）x 112 / 137 / 143
+    for xr, rr_ in ((112, 8.0), (137, 6.0), (143, 6.6)):
+        g.cyl_x(yc, AZ, rr_, xr, xr + 1, STEEL_D, r_in=rr_ - 1.8, material=MAT_SATIN)
+    # 炮口制退器 x 144..152：双室（亮箍 + 侧向排气暗槽 + 炮口紫电充能环 + 黑膛）
+    g.cyl_x(yc, AZ, 7.4, 144, 152, AL_D, r_in=4.8, material=MAT_SATIN)
+    g.cyl_x(yc, AZ, 7.8, 144, 144, AL_L, r_in=4.8, material=MAT_SATIN)
+    g.cyl_x(yc, AZ, 7.8, 147, 148, AL_BL, r_in=4.8, material=MAT_SATIN)
+    g.cyl_x(yc, AZ, 7.8, 152, 152, STEEL_D, r_in=4.8, material=MAT_SATIN)
+    g.cyl_x(yc, AZ, 4.8, 151, 152, COIL_V, r_in=2.2, emissive=True, material=MAT_GLASS)
+    g.cyl_x(yc, AZ, 2.2, 150, 152, (14, 18, 22), material=MAT_MATTE)
+    for xs_ in (145, 149):
+        g.box(xs_, xs_, yc - 3, yc + 3, int(AZ + 6), int(AZ + 7), CHAR, material=MAT_MATTE)
+        g.box(xs_, xs_, yc - 3, yc + 3, int(AZ - 7), int(AZ - 6), CHAR, material=MAT_MATTE)
+        g.box(xs_, xs_, yc - 7, yc - 6, int(AZ - 3), int(AZ + 3), CHAR, material=MAT_MATTE)
+        g.box(xs_, xs_, yc + 6, yc + 7, int(AZ - 3), int(AZ + 3), CHAR, material=MAT_MATTE)
+    # 身管顶亮线（前段细身管 + 中段）
+    for x in list(range(93, 116)) + list(range(116, 144)):
         zs = np.nonzero(g.occ[:, yc, x])[0]
         if len(zs):
             g.rgb[zs[-1], yc, x] = AL_L if x % 2 == 0 else STEEL
     finish(g, wt=1.13, cs=0.82, ao=0.15, za=0.94)
-    g = rot_y(g, 48.0, AZ, 38.0)
+    g = rot_y(g, PIVX, PIVZ, ELEV)
     return g
 
 
@@ -363,6 +371,12 @@ def main():
         v = fn()
         if name != "L3_coilgun":
             finish(v, wt=1.12, cs=0.80, ao=0.16, za=0.92)
+            v2 = VoxelVolume(W, L, H)                    # 96 宽坐标 → 128 宽画布（x+16 居中）
+            v2.occ[:, :, XOFF:XOFF + W0] = v.occ[:, :, :W0]
+            v2.rgb[:, :, XOFF:XOFF + W0] = v.rgb[:, :, :W0]
+            v2.emi[:, :, XOFF:XOFF + W0] = v.emi[:, :, :W0]
+            v2.mat[:, :, XOFF:XOFF + W0] = v.mat[:, :, :W0]
+            v = v2
         v._team = team_color.capture(v)
         p = export_part(v, OUT, name)
         p["team"] = team_color.write_strip(OUT, p, v._team)

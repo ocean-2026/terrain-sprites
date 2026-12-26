@@ -1,0 +1,171 @@
+{
+ "version": "1.0.0",
+ "generator": "concept_ai_v3/units/stack/render_tank_print_frames.py",
+ "kind": "tank_print_frames",
+ "atlas": {
+  "image": "print_units_atlas.webp",
+  "width": 4096,
+  "height": 1680,
+  "quality": 76,
+  "bytes": 803540
+ },
+ "fps": 18,
+ "n": 48,
+ "hotBandVox": 1.8,
+ "note": "每台 key → 帧块 rect [x,y,cols,rows]；第 k 帧 = (x + (k%cols)*w, y + (k//cols)*h, w, h)；画幅/锚点同 unit_<key>.png，末帧 == 静态单位精灵",
+ "units": {
+  "p130": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 116,
+   "h": 78,
+   "anchor": [
+    58,
+    51
+   ],
+   "rect": [
+    0,
+    0,
+    8,
+    6
+   ]
+  },
+  "t100": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 111,
+   "h": 76,
+   "anchor": [
+    55,
+    51
+   ],
+   "rect": [
+    928,
+    0,
+    8,
+    6
+   ]
+  },
+  "lancex": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 113,
+   "h": 70,
+   "anchor": [
+    56,
+    44
+   ],
+   "rect": [
+    1816,
+    0,
+    8,
+    6
+   ]
+  },
+  "a7": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 117,
+   "h": 73,
+   "anchor": [
+    58,
+    45
+   ],
+   "rect": [
+    2720,
+    0,
+    8,
+    6
+   ]
+  },
+  "p79": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 110,
+   "h": 78,
+   "anchor": [
+    55,
+    55
+   ],
+   "rect": [
+    0,
+    468,
+    8,
+    6
+   ]
+  },
+  "t09": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 151,
+   "h": 81,
+   "anchor": [
+    75,
+    64
+   ],
+   "rect": [
+    880,
+    468,
+    8,
+    6
+   ]
+  },
+  "490m": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 135,
+   "h": 97,
+   "anchor": [
+    67,
+    65
+   ],
+   "rect": [
+    2088,
+    468,
+    8,
+    6
+   ]
+  },
+  "c67": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 147,
+   "h": 105,
+   "anchor": [
+    73,
+    71
+   ],
+   "rect": [
+    0,
+    1050,
+    8,
+    6
+   ]
+  },
+  "coilgun": {
+   "n": 48,
+   "cols": 8,
+   "rows": 6,
+   "w": 141,
+   "h": 99,
+   "anchor": [
+    70,
+    69
+   ],
+   "rect": [
+    1176,
+    1050,
+    8,
+    6
+   ]
+  }
+ }
+}
