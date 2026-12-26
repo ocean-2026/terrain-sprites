@@ -771,6 +771,10 @@ def main():
     from units_v318_patch import apply_v318
     s = apply_v318(s)
 
+    # ---------- 31) v3.19.0：RA2 风格光标系统（默认/悬停/右键拖拽平移/边缘滚屏/放置/拆除/框选/UI 手型） ----------
+    from units_v319_cursor import apply_v319
+    s = apply_v319(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

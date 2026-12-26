@@ -1375,3 +1375,30 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
   - **查看器 / 开炮后坐**：`#fireBtn` 存在（「🔥 Fire」、keyHint「F: fire! barrel recoils on its slide axis」）；`state.fx.recoil === 22`、`fireDur 1.05`、slide 仅 L3 且向量对；`recoilCurve` 采样 [0, 0.875, 1, 1, 0.5, 0, 0] 通过；真实点击后页内 rAF 看门狗抓到峰值 **k=1 @ fireT≈0.10 s**、readout「… · FIRE recoil 100%」、Turntable 停转；在 fireT=0.10 同步 render 后世界系位移 **[-17.80, 0, -12.93]**（= slide 向量），L1/L2/L4 不动；约 1.05 s 后 `fireT=−1, slideK=0`、readout 无 FIRE、画面回到静止（与 pre-fire 差异 <1%）。冻结抓帧（`Object.defineProperty(state,'fireT')` 钉住 + `render(0)`）：0.075 s → `slideK=1`、readout 100%、墨迹像素 51,256（静止 40,249 → **+11,007**，炮口焰 + 冲击环）、包围盒 [16,222,954,774] 四边不裁切；0.30 s → `slideK=0.879`、readout 88%、墨迹 40,189（冲击环扩散中）；无 pageerror。
 - **截图**：`shots/units_game_47_v318_coilcannon_ingame.png`（游戏内放下长炮）、`47b_..._zoom.png`（2×：方形炮塔 + 细长炮口 + 后穿炮尾）、`47c_..._sheet.png`（12 格：coilcannon ×6 + container ×6，448×251 原格）、`47d_v318_viewer_rest.png`（查看器静止帧；最新 rig 目录的 `_preview.png` 缺失，用查看器静止帧替代）、`48_v318_unfold_mid.png`（展开中段）、`48b_..._unfold_done_zoom.png`、`48c_v318_unfold_done.png`；查看器 `49_v318_viewer_rest.png`、`49b/49c/49d_..._L2_90/180/m90.png`、`49e_..._L3_up14.png`、`49f_..._L3_down16.png`、`49g_..._pose.png`、`49h_..._viewer_sheet.png`（3×3 九宫格：静止 / 回转 / 俯仰 / 组合 / FIRE 0.075 s / FIRE 0.30 s）、`49i_..._viewer_fire_peaks.png`、`49j_..._viewer_fire_mid.png`。
 - **回归**：`tools/shot_print_v39.py` / `tools/shot_units_game.py` 版本断言 bump 到 3.18；`shot_print_v39` 在最新 html 上复跑（desktop OK / mobile OK）。
+
+## 41. v3.19.0：RA2 风格光标系统（2026-12-26）— 默认 / 悬停可选 / 右键长按·拖拽平移 / 边缘滚屏 8 向 / 放置 / 拆除 / 框选 / UI 手型
+
+> 用户：「设计一套光标，风格同红警，包括普通光标，右键长按移动光标，鼠标放在窗口边缘使摄像机移动光标等等」。本版叠在远端 v3.18.0（线圈巨炮法国巨炮版）之上：`UNITS v3.18.0 → v3.19.0`（`__UNITS.version`、`U.version`、标题/副标/ro-style/v3OnlineText 共 11 处），`__PRINT.version` 保持 `1.2.0`，新增 `window.__CURSOR.version = '1.0.0'`。补丁文件 `tools/units_v319_cursor.py`（`build_units_game.py` 第 31 步）。
+
+- **光标资源（17 个，32×32 像素画 + 透明底 PNG → data URI）**：`tools/gen_ra2_cursors.py` → `build/units_game/cursors/cur_<name>.png` + `cursors_meta.json`（`hotspot` + base64 `data_uri`）+ 预览拼图 `shots/cursor_sheet_ra2.png`。
+  - 风格：琥珀金主体 `#F5BE2E` + 深棕描边（4 邻域 / ≥2 斜邻域自动描边）+ 自动倒角（上·左提亮 `#FFF09C`，下·右压暗 `#B06C10`）；按用途换强调色：绿=可选/可放，红=不可放/拆除，青=平移/滚屏，白=框选准星。
+  - 清单：`default`(2,2) 普通箭头 · `select`(2,2) 箭头+绿四角括号+靶点 · `pan`(16,16) 四向金箭头+青芯 · `edge-{n,ne,e,se,s,sw,w,nw}`(16,16) 8 向粗箭头 · `place`/`place-bad`(16,16) 四角括号+金＋/金× · `demolish`(16,16) 红环+金× · `area`(16,16) 金虚线框+白准星 · `link`(15,2) 金手型 · `wait`(16,16) 沙漏（预留）。
+- **接入**：
+  - CSS（`<style id="ra2-cursor-css">` 注入 `</head>` 前）：`--ra2-cur-<name>: url(data:image/png;base64,…) hx hy`；`html,body` 用 default；`button/a/label/select/input[type=checkbox|range|button]/.build-item/.prod-item/.fui-btn/.ra-tab/.tab/.bi-ic/[role=button]` 用 link 手型（防御页签新卡同样覆盖）。
+  - 停用 base `syncBuildPanel()` 写死的 `renderer.domElement.style.cursor = 'crosshair'/'cell'/'default'` → 改为 `window.__CURSOR.refresh()`；canvas 内联 cursor 由状态机写 `url("data:…") hx hy, <回退关键字>`。
+  - 底部提示条：`EDGE · SCROLL　RMB HOLD/DRAG · PAN VIEW　RMB CLICK · DEMOLISH　LMB DRAG · BOX SELECT　R · RESET VIEW　F · FULLSCREEN　ESC · CANCEL`。
+- **光标状态机（优先级从高到低）**：
+  1. `pan`：右键按住 >260 ms 或位移 >6 px 进入平移拖拽；状态栏 `VIEW PAN · 拖拽平移视图`，`body.ra2-dragging` 禁选中。
+  2. `area`：左键在画布空地拖拽 >6 px（框选拖拽中）。
+  3. `edge-*`：指针位于窗口四边 24 px 内（与 base `EDGE_MARGIN=24`、`applyEdgeScroll` 完全一致，含侧栏边缘；四角取对角方向）。
+  4. `place` / `place-bad`：`bldBuildMode` 生效时按 `bldGhostState.ok` 切换。
+  5. `demolish`：`bldDemolishMode` 生效时（悬停单位/建筑仍为 demolish）。
+  6. `select`：画布上悬停可选单位（`__PRINT.pickUnitAt(cx,cy)`，v3.19 新增导出）或建筑（`pickBuildingAt`）。
+  7. `default`：其它；UI 控件走 CSS `link` 手型。
+- **右键新手势（不破坏原语义）**：canvas `contextmenu` 的 capture 阶段 `preventDefault + stopImmediatePropagation` 接管原监听。
+  - 右键按下 → 260 ms 未动（长按）或移动 >6 px → 进入 pan：屏幕像素位移按 `CAM_R/CAM_U` 地面投影反算 `panTarget -= (dx·PX·R0 + (−dy·PX/u2)·U0)`，`clampPan()+updateCamera()`；松开**不**触发拆除/取消。
+  - 右键快速点按（未拖动/未长按）→ 沿用原逻辑：`bldBuildMode` → 取消蓝图；命中建筑 → 拆除；`bldDemolishMode` → 退出拆除。触摸长按 / 合成 contextmenu 走同一 legacy 分支。
+- **手动放置入口**：v3.11+ 建造卡=红警式生产队列（自动落位），`bldBuildMode` 无 UI 入口 → `Object.assign(window.__TACTICAL, { setBuildMode, cancelBuildMode, buildMode(), demolishMode() })`，可用 `__TACTICAL.setBuildMode('printer_factory')` 手动进入蓝图放置（`place/place-bad` 光标即由此触发）。
+- **调试 API**：`__CURSOR.{version, names, current(), css(n), hotspot(n), dataUri(n), refresh(), state(), _probe(x,y), _panByPx(dx,dy)}`；`state()` 含 `name/onCanvas/rDown/rHold/rMoved/rActive/lDrag/edge/hover/build/ghostOk/demolish`；每次切换派发 `window` 事件 `ra2cursor`。
+- **自检 `tools/shot_cursor.py`（v3.19.0 全过，0 console error）**：default → 悬停单位/建筑 select → 边缘 8 向 + 边缘滚屏仍生效（panTarget 位移）→ 右键长按 pan + 拖拽位移误差 ~6e-14 → 松开不拆建筑 → 右键快点拆备用打印厂（4→3）→ 建造模式 place(ghostOk true)/place-bad(ghostOk false) → 右键快点取消蓝图 → 拆除模式 demolish → 左键拖拽 area → UI link 手型 → 0 报错。截图 `shots/units_game_40..47_cursor_*.png`（截屏后按热点把真实光标 PNG 贴到鼠标位置）+ `shots/cursor_sheet_ra2.png`。
+- **回归**：`tools/shot_hpbox.py`（版本断言更新为 3.19.0 / __PRINT 1.x，受击血量断言改为 `maxHp-350` 不再写死 490M）与 `tools/shot_print_v39.py`（版本前缀 3.19）结果见运行日志；`tools/shot_units_game.py` 仅更新版本断言。

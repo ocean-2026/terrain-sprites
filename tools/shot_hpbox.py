@@ -90,7 +90,7 @@ def main():
 
         ver = pg.evaluate("({u: window.__UNITS.version, p: window.__PRINT.version, x: window.__UX.version})")
         print("versions:", ver)
-        assert ver["u"] == "3.12.0" and ver["p"] == "1.1.0" and ver["x"] == "1.0.0", ver
+        assert ver["u"] == "3.19.0" and ver["p"].startswith("1.") and ver["x"] == "1.0.0", ver
 
         # 开局：落地 → 展开蓝方建造场箱 → 建 3D 打印厂
         wait_until(pg, "window.__UNITS.buildings().length > 0 && window.__UNITS.buildings().every(x => !x.air)")
@@ -178,7 +178,7 @@ def main():
         pg.evaluate("(t) => window.__UNITS.hold(t)", T)
         time.sleep(0.25)
         dmg = pg.evaluate("(uid) => window.__PRINT.damage(uid, 350)", u0["uid"])
-        assert dmg["hp"] == 1450, dmg
+        assert dmg["hp"] == dmg["maxHp"] - 350, dmg   # 不写死 490M(1800)：随机落位时首个可点中单位可能是别的载具
         pg.evaluate("(t) => window.__UNITS.hold(t)", T + 0.10); time.sleep(0.45)
         dbg = pg.evaluate("window.__UX.hpDbg()")
         du = [u for u in dbg["units"] if u["uid"] == u0["uid"]][0]

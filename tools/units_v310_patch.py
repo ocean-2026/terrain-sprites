@@ -778,6 +778,7 @@ V39_JS = r"""
     screenOf: (uid) => { const u = UNITS.find((q) => q.uid === uid); if (!u) return null; const s = unitScreenOf(u); return s ? { x: s.x, y: s.y, w: s.w, h: s.h, cx: s.cx, cy: s.cy } : null; },
     pointOf: (uid) => unitPointOf(uid),
     spawn: (key, col, row) => { const o = spawnUnitAt(key, col, row); return o ? { uid: o.uid, col: o.col, row: o.row } : null; },
+    pickUnitAt: (cx, cy) => { const u = pickUnitAt(cx, cy); return u ? u.uid : null; },   /* v3.19: 光标悬停 select 用 */
     clear: () => { clearUnits(); return true; },
     sel: () => UNIT_SEL,
     select: (uid) => {
