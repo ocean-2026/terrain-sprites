@@ -205,7 +205,7 @@ def main():
         assert info["printSeq"] and info["printSeq"]["frames"] == 82 and info["printSeq"]["fps"] == 18, info["printSeq"]
         assert info["unitTypes"] == ["transport"], info["unitTypes"]          # v3.9.1：只有运输车是单位（载具），集装箱归建筑
         assert info["spawns"] == 2 and info["players"] == 2, info
-        assert info["ver"].startswith("3.13"), info["ver"]
+        assert info["ver"].startswith("3.14"), info["ver"]
         assert window_print_ok(pg), "window.__PRINT missing" 
         # 载具页签只有运输车：默认说明写运输车来源；点它只显示说明、不进入放置模式
         pg.click('#ra-tabs .ra-tab[data-tab="vehicle"]'); time.sleep(0.3)
@@ -225,6 +225,12 @@ def main():
             assert tk["jobs"] == 0 and tk["u"] == 0 and tk["m"] is None, (k, tk)
             assert "打印厂箱" in tk["st"] and "建造场不生产载具" in tk["st"], (k, tk["st"])
         print("no-printer tank clicks (9):", tks[0], "...", tks[-1])
+        # v3.14：防御页签（2×2 电磁线圈巨炮）—— 1 张卡「线圈巨炮箱」+ 真实说明（不再 EMPTY）
+        pg.click('#ra-tabs .ra-tab[data-tab="defense"]'); time.sleep(0.25)
+        dfn = pg.evaluate("({tab: window.__RA.tab(), desc: window.__RA.desc(), items: [...document.querySelectorAll('#defense-grid .build-item')].map(e => e.dataset.type), n: document.getElementById('ra-n-defense').textContent, cls: document.getElementById('defense-grid').className, vis: getComputedStyle(document.getElementById('defense-grid')).display})")
+        print("defense tab:", json.dumps(dfn, ensure_ascii=False)[:300])
+        assert dfn["tab"] == "defense" and dfn["items"] == ["coilcannon_container"] and dfn["n"] == "1" and "is-empty" not in dfn["cls"] and dfn["vis"] == "grid", dfn
+        assert "电磁线圈巨炮" in dfn["desc"]["b"], dfn
         pg.click('#ra-tabs .ra-tab[data-tab="build"]'); time.sleep(0.25)
         bd0 = pg.evaluate("window.__RA.desc()")
         assert "建造场不生产载具" in bd0["b"] and "3D 打印厂" in bd0["b"], bd0   # 建筑页签默认说明写清载具归属

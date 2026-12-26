@@ -100,6 +100,15 @@ ASSETS = [
          name="Antimatter Plant Fold-Out Bundle", nameZh="反物质站·折叠集装箱", short="反物质箱", category="power", kindTag="container",
          tags=["container", "fold-out", "4x4", "unfold"],
          desc="反物质发电站·折叠集装箱：六边形屏蔽墙 / 角塔 / 彭宁阱 / 线圈 / 电容折叠收缩后的紧凑体（底 30×54 · 高 20 vox，比运输车小）。放置后选中按 D 展开：基座铺开 → 屏蔽墙 / 角塔 / 彭宁阱自地底升起 → 线圈环绕铰链翻到位 → 细部铺开。"),
+    # ---- v3.14：防御建筑「电磁线圈巨炮」（2×2 · 线圈 / 轨道攻城炮）----
+    dict(type="coilcannon", kind="rig", rig="coilcannon_rig", cells=2,
+         name="Coil Cannon Emplacement", nameZh="电磁线圈巨炮", short="线圈巨炮", category="defense", kindTag="std",
+         tags=["defense", "coilcannon", "2x2", "rig-v3.14"],
+         desc="电磁线圈巨炮（2×2 防御建筑）：2×2 装甲基座 + 回转炮座 + 10 级同轴驱动线圈炮身（仰 30°，青/紫发光衬环）+ 3 联脉冲电容舱 + 控制柜 / 电枢弹箱 / 警示柱；超远程、慢射速、高单发伤害的固定攻城炮。"),
+    dict(type="coilcannon_container", kind="fold", target="coilcannon", cells=2, foldOf="coilcannon",
+         name="Coil Cannon Fold-Out Bundle", nameZh="电磁线圈巨炮·折叠集装箱", short="线圈巨炮箱", category="defense", kindTag="container",
+         tags=["container", "fold-out", "2x2", "unfold", "defense"],
+         desc="电磁线圈巨炮·折叠集装箱：基座 / 回转炮座 / 线圈炮身 / 脉冲电源舱 / 细部折叠收缩后的紧凑体（底 30×54 · 高 18 vox）。放置后选中按 D 展开：基座铺开 → 炮座与脉冲电源舱自地底升起 → 炮身与细部铺开。"),
 ]
 
 # 旧 meta（v3.1）里 construction_yard / printer_factory 的 theory 文本可复用；新条目手写
@@ -147,6 +156,14 @@ THEORY = {
     "printer_container": {
         "zh": "打印厂 · 折叠集装箱",
         "basis": "并非箱体：是打印厂各层部件折叠收缩后的紧凑体（底板垫底、框架 / 玻璃 / 龙门 / 横梁 / 内构逐层叠放，总高 20 vox）。放置后自动展开 → 3D 打印厂。",
+    },
+    "coilcannon": {
+        "zh": "电磁线圈巨炮",
+        "basis": "多级同轴感应线圈加速（线圈炮）：炮尾脉冲耦合块（Marx / PFN 脉冲形成网络）→ 复进套筒 → 10 级驱动线圈（外护环 + 青/紫发光衬环 + 铜绕组 + 钢卡箍）→ 炮口聚能环 → 四叉放电爪；车尾 3 联横置超级电容罐 + 汇流母线（脉冲功率源）+ 液压驻锄；2×2 格。",
+    },
+    "coilcannon_container": {
+        "zh": "线圈巨炮 · 折叠集装箱",
+        "basis": "并非箱体：是电磁线圈巨炮 5 层部件（基座 / 回转炮座 / 线圈炮身 / 脉冲电源舱 / 细部）折叠收缩后的紧凑体（底 30×54 · 高 18 vox）。展开 = 折叠逆过程（纯部件运动）。",
     },
 }
 

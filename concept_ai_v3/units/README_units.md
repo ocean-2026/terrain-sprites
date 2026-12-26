@@ -1260,3 +1260,32 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **自检更新**：`shot_print_v39.py`（roster 9、items 10、badge 10、hover coilgun 断言、rest 追加 coilgun → units 9 / layer 9 / glows 9×0）；`shot_units_game.py`（vehicleButtons +`tank:coilgun`、nVeh 10、items 10、无打印厂点击 9 张卡、ver 3.13）。
 - **冒烟实测**（`.scratch/smoke_v313.py`）：`ver 3.13.0` / roster 9 台（末尾 coilgun 12s·850）/ 页签 10 卡 / `request('coilgun')` ok dur 12 → `PRINTED ✓ 雷枷 · 出厂 @ (211,160) · HP 850`；截图 `shots/units_game_25c_vehicle_tab_10cards_coilgun.png`、`shots/units_game_26c_coilgun_printing.png`。
 
+
+## 36. v3.14.0（2026-12-26）：2×2 防御建筑「电磁线圈巨炮」（`coilcannon`）+ 折叠集装箱 `coilcannon_container` + 右栏「防御」页签
+
+### 36.1 设定 / rig（`rigs/coilcannon_rig` · `stack/build_coilcannon_rig.py`，父代理设计）
+- **定位**：2×2 固定防御建筑 · 电磁线圈攻城炮（超远程 · 慢射速 · 高单发伤害）；不是载具，载具线 K-90「雷枷」保持不动（ROSTER 仍 9 台）。
+- **原型**：十字四足基座（4 条 45° 斜支腿 + 驻锄脚盘 + 中心圆形基座）+ 大圆盘齿圈回转座 + 两侧梯形 A 形耳轴颊板 + 粗大分段圆筒身管（后粗前细 + 双室制退器，仰角 ≈38°）+ 侧置储能舱。
+- **画布 96×96×78 · 5 层零件**：`L1_base` 77×77×10（off 10,10,0）· `L2_mount` 58×55×39（18,21,8）· `L3_coilgun` 64×23×55（27,37,19；绕耳轴 (48,38) 预仰 38°，4 道青/紫发光线圈箍）· `L4_power` 85×37×19（6,30,8；左右侧储能舱：电容罐 / 百叶 / 电缆）· `L5_details` 69×80×18（14,11,6）。
+- **色板**：亮铝蓝 `AL_B` / 炭黑 / 铜绕组 / 青 `COIL_E(64,196,244)` 与紫电 `COIL_V(152,104,252)` 发光 / 阵营色 `BL(47,143,216)` `BL_L` `BL_D`（`team_color.capture` 掩码，红方 / placeholder 变体自动换色）。查看器：`rigs/coilcannon_rig/coilcannon_viewer.html`（自包含 3D 分层查看器）。
+
+### 36.2 折叠体规格（`stack/fold_unfold.py::SPECS["coilcannon"]`）
+- `game=dict(S=256/(96√2), w=256)`（同约束环 2×2 契约）；`hot=(64,198,248)`, `accent=(91,224,234)`。
+- **slots（按新 rig 重调）**：`L1_base (32,52,4)` · `L2_mount (26,34,5)` · `L4_power (30,34,4)` · `L3_coilgun (30,18,4)` · `L5_details (28,42,2)`（底 32×52 · 总高 19 vox；渲染实测集装箱 bbox ≈ 108×74 px，与约束环箱 111×76 / 聚变箱 110×77 同量级、比运输车小）。
+- **sched**：`L1 spread 1–12` · `L2 ground_rise 3–9 / 7–20` · `L4 ground_rise 4–10 / 9–22` · `L3 spread 14–24` · `L5 spread 23–35`（纯部件运动，无溶解/淡入；末帧 == 静态建筑精灵，差异仅部件接缝描边线 3.43%）。
+- 实测：t=0 折叠体 → t=8 基座铺开（十字四足底）→ t=16 炮座 / 电源舱升起 → t=24 炮身与细部铺开 → t≥36 整座建筑。
+
+### 36.3 资产（`stack/render_units_game_sprites.py` ASSETS + THEORY、`stack/render_unfold_game_frames.py`）
+- 新增 `coilcannon`（kind=rig, rig=`coilcannon_rig`, cells=2, category=`defense`）与 `coilcannon_container`（kind=fold, target=`coilcannon`, foldOf=`coilcannon`）→ 各 6 变体（blue/red/placeholder × intact/damaged）；画布 256×165 anchor (128,101)。
+- `sprites/game_units/coilcannon*{_intact,_intact_red,_intact_placeholder,_damaged,_damaged_red,_damaged_placeholder}.png`；`build/units_game/building_atlas.png` 4012×2212；`building_meta.json` **14 types / 84 sprites**。
+- 展开动画：`anim/unfold_game_coilcannon_frames/f_00..39.png`（40 帧 @14 fps）；`build/units_game/unfold_game_atlas.webp` **4096×11002**（q82 5284 KB）+ `unfold_game_anim_meta.json` 新增 `coilcannon_container.unfold`（frames 40, atlasRect [0,6715,256,165], unfoldTo `coilcannon`）。
+
+### 36.4 游戏补丁 `tools/units_v314_patch.py`（`build_units_game.py` 第 27 步，叠在 v313 之后）
+- 名单：`UNFOLD_TYPES` / `v39IsContainer` / `U.containerTypes` 追加 `coilcannon_container`；`V3_SHORT` → `线圈巨炮` / `线圈巨炮箱`；`FOG_R` → coilcannon 6.0 / 箱 4.5；`BLD_HP_MAX` → **coilcannon 1200 / 箱 600**；isBuilding 名单（2 处）追加 `coilcannon`。
+- 生产表 `PROD` 追加 `{ c: 'coilcannon_container', b: 'coilcannon', zh: '线圈巨炮箱', time: 10.0, tab: 'defense' }`（沿用 v3.11 红警式队列：点卡 → 计时 10 s → 完工自动落在建造场周围 1–8 格 → 选中按 D 展开）。
+- **右栏「防御」页签**：原来只有 `EMPTY` 占位 → `buildCards()` 把 `tab='defense'` 的卡建到 `#defense-grid`（去 `is-empty`）、`ra-n-defense` 计数、卡片悬停 / 点按说明、`syncCards` / `__BUILD.state()` 覆盖 `#ra-body .prod-item`、`DESC.defense` 与默认说明替换为真实文案、页签点击复位说明；版本号 `3.13.0 → 3.14.0`。
+
+### 36.5 自检 / 冒烟（`.scratch/smoke_v314.py`）
+- `ver 3.14.0` · `nBuild 5 / nDef 1 / nVeh 10` · `#build-grid` 5 卡 · `#defense-grid` 1 卡（`coilcannon_container`，canvas 图标已画，`is-empty` 已去）· `prod()` 末项 tab=defense。
+- 切防御页签：`desc.t = 防御 · DEFENSE`，`desc.b` 含「电磁线圈巨炮」；悬停卡 → `线圈巨炮箱 · Coil Cannon Fold-Out Bundle` / `生产 10s … 电磁线圈巨炮（2×2）`。
+- 真实点卡下单 → `job {c: coilcannon_container, dur: 10}` → hurry → 集装箱落地 `hp 600/600 intact` → `unfoldNow` → `coilcannon hp 1200/1200 intact`；全程无 console/page error。截图：`.scratch/v314_01_defense_tab.png` ~ `v314_04_coilcannon_built.png`（已拷入 `shots/`）。

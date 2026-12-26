@@ -32,10 +32,12 @@ COLS = 8
 N = FU.SCHED_LEN
 FPS = FU.GAME_FPS
 SEQ = {"yard": "yard_container", "printer": "printer_container",
-       "fusion": "fusion_container", "ring": "ring_container", "antimatter": "antimatter_container"}
+       "fusion": "fusion_container", "ring": "ring_container", "antimatter": "antimatter_container",
+       "coilcannon": "coilcannon_container"}
 TO = {"yard": "construction_yard", "printer": "printer_factory",
-      "fusion": "fusion_plant", "ring": "confinement_ring", "antimatter": "antimatter_plant"}
-TARGETS = ("yard", "printer", "fusion", "ring", "antimatter")
+      "fusion": "fusion_plant", "ring": "confinement_ring", "antimatter": "antimatter_plant",
+      "coilcannon": "coilcannon"}
+TARGETS = ("yard", "printer", "fusion", "ring", "antimatter", "coilcannon")
 # v3.9：打印厂「逐层打印运输车」序列（游戏内相机 256×210），与 5 条展开序列同图集
 PRINT_SEQ = "printer_factory"
 PRINT_NAME = "print"

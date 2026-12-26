@@ -755,6 +755,10 @@ def main():
     from units_v313_patch import apply_v313
     s = apply_v313(s)
 
+    # ---------- 27) v3.14：2×2 防御建筑「电磁线圈巨炮」（coilcannon）+ 折叠集装箱 coilcannon_container + 防御页签 ----------
+    from units_v314_patch import apply_v314
+    s = apply_v314(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

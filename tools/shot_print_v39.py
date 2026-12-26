@@ -71,7 +71,7 @@ def main():
         })""")
         print("init:", json.dumps({k: info[k] for k in ("ver", "pver", "badge", "empty", "tab")}, ensure_ascii=False))
         print("  roster:", [(u["key"], u["short"], u["time"], u["hp"]) for u in info["roster"]])
-        assert info["ver"].startswith("3.13"), info["ver"]
+        assert info["ver"].startswith("3.14"), info["ver"]
         assert len(info["roster"]) == 9 and [u["key"] for u in info["roster"]] == ["p130", "t100", "lancex", "a7", "p79", "t09", "490m", "c67", "coilgun"], info["roster"]
         # v3.10：载具页签 = v3.9.1 的「运输车」卡 + 7 张已设计载具卡
         assert len(info["items"]) == 10 and info["items"][0]["k"] is None and all(i["ic"] for i in info["items"]), info["items"]
