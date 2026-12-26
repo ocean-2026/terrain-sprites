@@ -1323,3 +1323,27 @@ cd ../../../.. && python3 tools/build_units_game.py && python3 tools/shot_units_
 - **取景留白**：`game=dict(S=256/(96√2), w=256, top_pad=6.0)` → `game_fit` 顶部留白由 1.5px 放宽到 6px（`render_units_game_sprites.rig_layout(..., topPad=6.0)`，`ASSETS["coilcannon"].topPad=6.0`）→ 画布 **256×195**、anchor **(128,130)**，炮口描边不再贴画布上沿（顶行留 5px）。coilcannon / coilcannon_container 同画幅同锚点。
 - **重渲**：`render_units_game_sprites.py` → building_atlas **4012×2242**、`building_meta.json` 14 types / 84 sprites（coilcannon localBBox [25,5,218,178]、container [76,80,181,158]）；`render_unfold_game_frames.py` → coilcannon 40 帧 256×195（first==container diff 0、last==building 2.89%）· `unfold_game_atlas.webp` **4096×11152**（q82 **5288 KB**，coilcannon block y0 6715 · 2048×975）· `unfold_game_anim_meta.json` `sequences.coilcannon_container.unfold.atlasRect = [0,6715,256,195]`。
 - **游戏**：v314_patch 的 `coilcannon_container` 生产卡 / 防御页签 / `BLD_HP_MAX` 1200·600 / FOG_R 6.0·4.5 全部沿用；精灵锚点/高度由 meta 驱动，新画幅 256×195 自动生效。游戏内实测（smoke_v316）：`placeBuilding('coilcannon')` → hp 1200/1200、screen box ≈ 207×158 px、炮管完整（顶行上方留 ~24px 屏内空间），见 `shots/units_game_39_v316_coilcannon_longbarrel.png`。
+
+## 39. v3.17.0（2026-12-26）：电磁线圈巨炮「古斯塔夫」式重做 —— 162 体素身管一体横贯炮架、前后穿出（`coilcannon`）
+
+- **用户反馈**：「还是不好，建议炮管前后穿出，古斯塔夫巨炮也是我们参照的对象」+ 上传古斯塔夫 3D 打印模型 `004零件.3mf`（总长 112 cm / 炮管 75 cm：炮管横贯炮架、炮尾从炮架后方穿出、粗大炮尾 + 长细身管分段）。
+- **新 rig（父代理 `stack/build_coilcannon_rig.py` 重建，`rigs/coilcannon_rig/` + `coilcannon_viewer.html` 已重生成）**：
+  - 画布 **W=240, L=96, H=146**；身管一体横贯炮架：**x 66..228 = 162 体素长**（≈基座直径 77 的 2.1 倍）—— 炮尾 x66..108（r12.5，从双颊板后方穿出，金铜绕组带 + 琥珀尾灯 + 顶部青灯条）→ 穿颊滑筒 x106..136（r9.2，过双颊间隙）→ 粗大复进套筒 x134..156（r13.5 + 青发光环）→ 中段 x152..192（r9.2，3 道青/紫线圈箍）→ 前段细身管 x188..220（r4.8，3 道线圈箍 + 钢箍）→ 双室炮口制退器 x218..228（紫电环 + 黑膛）。**仰角 ELEV=36°，耳轴 (120,60)**。
+  - L2：A 形双颊板加高到 z20..66（耳轴毂 / 齿弧中心 z=60，琥珀信标移到颊顶 z66..68）；为给后穿出的炮尾让位，后配重 / 发电箱压到 z12..22、后电气柜 z12..23。
+  - 各层 bbox/off：L1_base 77×77×10 off[82,10,0] · L2_mount 58×55×61 off[90,21,8] · **L3_coilgun 139×29×108 off[73,34,22]** · L4_power 85×37×19 off[78,30,8] · L5_details 69×80×18 off[86,11,6]；rig center [119.5, 47.5, 0]。
+- **fold 规格**（`fold_unfold.py::SPECS["coilcannon"]`）：`cx=119.5, cy=47.5`；slots：`L1_base (32,52,4,0,0,0)` · `L2_mount (26,34,5,0,1,4)` · `L4_power (30,34,4,-1,1,9)` · **`L3_coilgun (42,16,5,0,-2,13)`**（139 长的巨型长杆折叠片横搭在顶上：降采样塞进 42×16 槽，不压扁、不与 L2（高 61）重叠；槽 z 起点 13 > L2 槽顶 4+5=9）· `L5_details (28,42,2,0,0,18)`；折叠体总高 20 vox；**集装箱 bbox 105×79 px**（localBBox [140,112,245,190]，仍是 2×2 同类 ~110×80 量级）。
+- **画幅加宽 256 → 384 宽（关键改动）**：新炮横跨 162 体素，256 画幅（=128×2）下 rig 右侧 (X−Y)/√2 ≈ 86.3 vox，超出 camera-x 半宽 67.9 vox 约 18 vox（≈35 px）→ 终帧 15 个不透明像素贴 x=255，**炮口被右边界截断**。改为：
+  - `SPECS["coilcannon"]["game"] = dict(S=256/(96√2), w=384, cells=2, top_pad=6.0)`；`game_fit` 里 `cell = g.get("cells", g["w"] // 128)`（宽画幅时 `cells` 单独给，底菱形半高 `half_h = 32*cell` 仍按 2×2 占地 = 64），锚点 x = w/2 = 192。
+  - `render_units_game_sprites.rig_layout(rig, S, cells, top_pad, w_px=None)`：`w = int(w_px) if w_px else 128*cells`；`ASSETS["coilcannon"]["wpx"] = 384`；main 断言 `w == int(a.get("wpx") or 128*cell)`。
+  - 结果画布 **384×227、anchor (192,163)**：coilcannon localBBox **[89,5,322,210]** → 上留 5 px（炮口描边不截）、左留 89、右留 62、下留 17；横向 span 233 px（256 画幅时 193 px）。`coilcannon_container` 同画幅同锚点（localBBox [140,112,245,190]）。
+  - 游戏侧绘制 / 拾取 / `screenOf` / 血条 / 空投降落伞全局都是按 `atlasRect W/H + anchor` 驱动（`_bRight.copy(CAM_R)*W*BLD_S_PX`、`bldScreenOf` 同公式），**无 `W == 128*cells` 假设**，384 宽直接通用；`BLD_S_PX` 不变 → 物理尺度与其它建筑一致，炮管探出 2×2 占地、前后穿出。
+- **重渲**：`render_units_game_sprites.py` → `building_atlas.png` **4020×2303**、`building_meta.json` 84 sprites；`render_unfold_game_frames.py` → coilcannon 40 帧 384×227（first==container diff 0、last==building 2.59% / alpha diff 15）· `unfold_game_atlas.webp` **4096×11312**（q82 **5344.7 KB**，coilcannon block y0 6715 = 3072×1135；`unfold_game_anim_meta.json` sequences.coilcannon_container.unfold frameSize [384,227] frames 40）。
+- **游戏补丁** `tools/units_v317_patch.py`（`build_units_game.py` 第 29 步）：防御页签说明文案补「v3.17 古斯塔夫式：162 体素身管一体横贯炮架，粗大炮尾从双颊板后方穿出、细长炮口前伸，仰角 36°」；版本号 3.16.0 → 3.17.0（11 处）。`tactical_grid_v3.html` 13.27 MB。
+- **自检**（`.scratch/smoke_v317.py` → `SMOKE_V317_OK`）：
+  - 版本 3.17.0 / `__PRINT` 1.2.0 / printFramesReady true / atlas 4020×2303 / anim atlas 4096×11312；
+  - coilcannon 6 变体 + coilcannon_container 6 变体 **全部 rect [384,227] anchor [192,163] 且 localBBox 四边 ≥4 px 留白**（防截断）；
+  - 长炮横向 span 233 px（断言 220..250）；集装箱 bbox 105×78（断言 ≤112×82）；
+  - 游戏内 `placeBuilding('coilcannon', 242, 79)` → hp 1200/1200、size [2,2]；`screenOf` box **310.6×183.6 px**（视口 1440×900 内四边都留白 ≥2 px，不被屏幕裁）；截屏 clip 分析：炮口区（右上）亮/饱和像素比例 0.061/0.023、炮尾区（左侧）0.0015/0.026 → **炮口紫电环与炮尾金铜绕组都真画在屏上**；
+  - 折叠集装箱 `placeBuilding('coilcannon_container')` hp 600/600 → 定帧 `unfoldNow` → 中段截图（UNFOLDING 状态条）→ 播完 `type == 'coilcannon'`；无 pageerror / console error。
+- **截图**：`shots/units_game_45_v317_coilcannon_ingame.png`（游戏内放入：建造场旁整座长炮）、`45b_..._zoom.png`（2× 放大：炮尾金铜绕组 → 颊板 → 复进套筒 → 紫电炮口全程可见）、`45c_..._sheet.png`（intact/container/damaged/container_damaged 四合一）、`46_v317_unfold_mid.png`（展开中段：底座铺开、颊板升起、炮身半举）、`46b_..._unfold_done_zoom.png`（展开完成放大）。
+- **回归**：`tools/shot_print_v39.py`（版本断言 bump 到 3.17）与 `tools/shot_units_game.py`（同）在 v3.17 上复跑通过；`history.md` 追加本轮易错点（宽画幅 atlas / 边界 alpha 自检 / 迷雾半径内才能做亮度断言）。

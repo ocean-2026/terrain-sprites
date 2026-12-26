@@ -763,6 +763,10 @@ def main():
     from units_v316_patch import apply_v316
     s = apply_v316(s)
 
+    # ---------- 29) v3.17.0：线圈巨炮「古斯塔夫式」重做（384 宽画幅 · 162 体素横贯身管前后穿出）+ 版本号 ----------
+    from units_v317_patch import apply_v317
+    s = apply_v317(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 
