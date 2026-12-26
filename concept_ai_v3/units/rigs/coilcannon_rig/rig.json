@@ -1,12 +1,12 @@
 {
   "version": 1,
   "bounds": {
-    "w": 240,
+    "w": 344,
     "l": 96,
-    "h": 146
+    "h": 176
   },
   "center": [
-    119.5,
+    171.5,
     47.5,
     0.0
   ],
@@ -17,12 +17,12 @@
       "l": 77,
       "h": 10,
       "offset": [
-        82.0,
+        134.0,
         10.0,
         0.0
       ],
       "pivot": [
-        120.5,
+        172.5,
         48.5,
         0.0
       ],
@@ -36,22 +36,26 @@
     },
     {
       "name": "L2_mount",
-      "w": 58,
-      "l": 55,
-      "h": 61,
+      "w": 79,
+      "l": 73,
+      "h": 72,
       "offset": [
-        90.0,
-        21.0,
+        130.0,
+        12.0,
         8.0
       ],
       "pivot": [
-        119.0,
-        48.5,
-        8.0
+        172.0,
+        47.5,
+        12.0
       ],
-      "axis": null,
+      "axis": "z",
       "slices": "L2_mount_slices.png",
-      "voxels": 35157,
+      "voxels": 166417,
+      "limits": [
+        -180.0,
+        180.0
+      ],
       "normals": "L2_mount_normals.png",
       "emissive": "L2_mount_emissive.png",
       "materials": "L2_mount_materials.png",
@@ -59,45 +63,55 @@
     },
     {
       "name": "L3_coilgun",
-      "w": 139,
-      "l": 29,
-      "h": 108,
+      "w": 185,
+      "l": 51,
+      "h": 141,
       "offset": [
-        73.0,
-        34.0,
-        22.0
+        129.0,
+        23.0,
+        25.0
       ],
       "pivot": [
-        142.5,
-        48.5,
-        22.0
+        172.0,
+        48.0,
+        60.0
       ],
-      "axis": null,
+      "axis": "y",
       "slices": "L3_coilgun_slices.png",
-      "voxels": 45822,
+      "voxels": 52561,
+      "parent": "L2_mount",
+      "limits": [
+        -14.0,
+        16.0
+      ],
       "normals": "L3_coilgun_normals.png",
       "emissive": "L3_coilgun_emissive.png",
       "materials": "L3_coilgun_materials.png",
-      "team": "L3_coilgun_team.png"
+      "team": "L3_coilgun_team.png",
+      "slide": [
+        -17.798373876248846,
+        0.0,
+        -12.931275550434409
+      ]
     },
     {
       "name": "L4_power",
-      "w": 85,
-      "l": 37,
-      "h": 19,
+      "w": 89,
+      "l": 81,
+      "h": 16,
       "offset": [
-        78.0,
-        30.0,
-        8.0
+        128.0,
+        6.0,
+        6.0
       ],
       "pivot": [
-        120.5,
-        48.5,
-        8.0
+        172.5,
+        46.5,
+        6.0
       ],
       "axis": null,
       "slices": "L4_power_slices.png",
-      "voxels": 20256,
+      "voxels": 35072,
       "normals": "L4_power_normals.png",
       "emissive": "L4_power_emissive.png",
       "materials": "L4_power_materials.png",
@@ -105,26 +119,47 @@
     },
     {
       "name": "L5_details",
-      "w": 69,
-      "l": 80,
-      "h": 18,
+      "w": 87,
+      "l": 91,
+      "h": 16,
       "offset": [
-        86.0,
-        11.0,
-        6.0
+        129.0,
+        5.0,
+        8.0
       ],
       "pivot": [
-        120.5,
-        51.0,
-        6.0
+        172.5,
+        50.5,
+        8.0
       ],
       "axis": null,
       "slices": "L5_details_slices.png",
-      "voxels": 5916,
+      "voxels": 5418,
       "normals": "L5_details_normals.png",
       "emissive": "L5_details_emissive.png",
       "materials": "L5_details_materials.png",
       "team": "L5_details_team.png"
     }
-  ]
+  ],
+  "fx": {
+    "axis": "slide",
+    "recoil": 22.0,
+    "dir": [
+      0.8090169943749475,
+      0.0,
+      0.5877852522924731
+    ],
+    "muzzle": [
+      308.72387204936615,
+      48.0,
+      159.33570763742796
+    ],
+    "coil": [
+      199.5065778087482,
+      48.0,
+      79.98469857794409
+    ],
+    "recoilMs": 70,
+    "returnMs": 830
+  }
 }

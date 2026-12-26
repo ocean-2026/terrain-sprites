@@ -1761,6 +1761,8 @@ def build_rig_viewer(rig_path: Path, out_path: Path, title: str | None = None) -
             ep["initialAngle"] = float(p["initialAngle"])
         if p.get("attach"):
             ep["attach"] = p["attach"]
+        if p.get("slide"):
+            ep["slide"] = p["slide"]
         if not use_atlas:
             ep["slicesUri"] = _file_data_uri(rig_dir / p["slices"])
             if p.get("normals") and (rig_dir / p["normals"]).exists():
@@ -1788,6 +1790,8 @@ def build_rig_viewer(rig_path: Path, out_path: Path, title: str | None = None) -
         "parts": embedded_parts,
         "decals": embedded_decals,
     }
+    if rig.get("fx"):
+        payload["fx"] = rig["fx"]
     if embedded_atlas is not None:
         payload["atlas"] = embedded_atlas
     marker = "/*__EMBEDDED_RIG__*/null"

@@ -767,6 +767,10 @@ def main():
     from units_v317_patch import apply_v317
     s = apply_v317(s)
 
+    # ---------- 30) v3.18.0：线圈巨炮「红警2 法国巨炮」式重做（方形装甲大炮塔 + 186 体素长身管 + 液压俯仰缸；L2 回转 / L3 俯仰枢轴）+ 版本号 ----------
+    from units_v318_patch import apply_v318
+    s = apply_v318(s)
+
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")
 

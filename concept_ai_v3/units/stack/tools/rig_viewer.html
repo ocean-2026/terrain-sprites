@@ -103,6 +103,7 @@
     <input id="rigDirInput" type="file" webkitdirectory multiple hidden />
     <button id="spinBtn" aria-pressed="true" title="Space">Turntable</button>
     <button id="animBtn" aria-pressed="false">Animate hinges</button>
+    <button id="fireBtn" title="F: fire! barrel recoils on its slide axis">🔥 Fire</button>
     <button id="stageBtn" aria-pressed="false">Midnight</button>
     <button id="resetBtn">Reset view</button>
     <button id="snapBtn">Save PNG</button>
@@ -178,6 +179,9 @@ const state = {
   midnight: false,
   spinning: true,
   animHinges: false,
+  fireT: -1,
+  fireDur: 1.05,
+  fx: null,
   parts: [],
   decals: [],
   bounds: { w: 64, l: 64, h: 64 },
@@ -213,6 +217,7 @@ const els = {
   reset: document.getElementById("resetBtn"),
   snap: document.getElementById("snapBtn"),
   record: document.getElementById("recordBtn"),
+  fire: document.getElementById("fireBtn"),
   load: document.getElementById("loadBtn"),
   rigDir: document.getElementById("rigDirInput"),
 };
@@ -366,13 +371,19 @@ function computePartTransforms(parts, center, expK) {
     const ez = p.mid[2] * expK * 0.65;
     const tloc = [px - rp[0] + ex, py - rp[1] + ey, pz - rp[2] + ez];
 
-    let R = Rloc, t = tloc, vis = p.visible;
+    let R = Rloc, t = tloc, vis = p.visible, parR = null;
     if (p.parent && byName.has(p.parent)) {
       const par = solve(byName.get(p.parent));
       vis = vis && par.visible;
+      parR = par.R;
       R = mul3(par.R, Rloc);
       const rt = mulVec3(par.R, tloc[0], tloc[1], tloc[2]);
       t = [rt[0] + par.t[0], rt[1] + par.t[1], rt[2] + par.t[2]];
+    }
+    if (p.slide && p.slideK) {
+      const s0 = p.slide[0] * p.slideK, s1 = p.slide[1] * p.slideK, s2 = p.slide[2] * p.slideK;
+      const sv = parR ? mulVec3(parR, s0, s1, s2) : [s0, s1, s2];
+      t = [t[0] + sv[0], t[1] + sv[1], t[2] + sv[2]];
     }
     const ro = mulVec3(R, p.offset[0], p.offset[1], p.offset[2]);
     const base = [ro[0] + t[0] - rcx, ro[1] + t[1] - rcy, ro[2] + t[2] - rcz];
@@ -542,6 +553,15 @@ function ensureBuffers(aw, ah) {
   emiBuf = new Uint8Array(aw * ah);
 }
 
+// Recoil envelope: fast kick back (0.07s) -> short hold -> smooth return (0.83s)
+function recoilCurve(t) {
+  if (t < 0) return 0;
+  if (t < 0.07) { const u = t / 0.07; return 1 - (1 - u) * (1 - u) * (1 - u); }
+  if (t < 0.12) return 1;
+  if (t < 0.95) { const u = (t - 0.12) / 0.83; return 1 - u * u * (3 - 2 * u); }
+  return 0;
+}
+
 function render(nowSec) {
   const rect = stageEl.getBoundingClientRect();
   const scale = state.scale;
@@ -585,6 +605,8 @@ function render(nowSec) {
   const isSpread = spread > 1.05;
   const spreadZ0 = state.bounds.h * 0.35;
   const Rcam = [ct, -st, 0, st, ct, 0, 0, 0, 1];
+  const rk = state.fireT >= 0 ? recoilCurve(state.fireT) : 0;
+  for (const p of state.parts) if (p.slide) p.slideK = rk;
   const xforms = computePartTransforms(state.parts, state.center, expK);
 
   // 1. Projected Bayer 4x4 ground shadow (recursive parent-child hierarchy)
@@ -858,7 +880,83 @@ function render(nowSec) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bufCv, 0, 0, aw, ah, 0, 0, canvas.width, canvas.height);
-  readoutEl.textContent = `yaw ${Math.round(state.yaw)}° · pitch ${Math.round(state.pitch)}° · ${scale}x`;
+  if (state.fireT >= 0 && state.fx) drawFireFx({ aw, ah, cx, cy, ct, st, squash, lift, cosE, sinE, rcx, rcy, rcz, scale, rk, t: state.fireT });
+  readoutEl.textContent = `yaw ${Math.round(state.yaw)}° · pitch ${Math.round(state.pitch)}° · ${scale}x${state.fireT >= 0 ? " · FIRE recoil " + Math.round(rk * 100) + "%" : ""}`;
+}
+
+// Muzzle-flash + shockwave + coil-glow overlay, in screen pixels (scale x program pixels)
+function drawFireFx({ aw, ah, cx, cy, ct, st, squash, lift, cosE, sinE, rcx, rcy, rcz, scale, rk, t }) {
+  const fx = state.fx;
+  const proj = (wx, wy, wz) => {
+    const vx = wx - rcx, vy = wy - rcy, vz = wz - rcz;
+    const px = ct * vx - st * vy;
+    const py = (st * vx + ct * vy) * squash - vz * lift;
+    return [(cx + px) * scale, (cy + py) * scale];
+  };
+  const D = fx.recoil || 0;
+  const dir = fx.dir || [1, 0, 0];
+  const [mx, my, mz] = fx.muzzle;
+  const [px0, py0] = proj(mx - dir[0] * D * rk, my - dir[1] * D * rk, mz - dir[2] * D * rk);
+  const [tx, ty] = proj(mx + dir[0] * 24 - dir[0] * D * rk, my + dir[1] * 24 - dir[1] * D * rk, mz + dir[2] * 24 - dir[2] * D * rk);
+  let ux = tx - px0, uy = ty - py0;
+  const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  // 1) muzzle flash (0..0.20s): violet corona -> cyan plasma -> white-yellow core, elongated along gun axis
+  if (t < 0.20 && rk > 0.05) {
+    const a = Math.pow(1 - t / 0.20, 1.3);
+    const R = (13 + 19 * (1 - a * 0.4)) * scale;
+    ctx.save();
+    ctx.translate(px0, py0);
+    ctx.rotate(Math.atan2(uy, ux));
+    ctx.scale(1.45, 0.8);
+    let g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, `rgba(255,250,225,${0.80 * a})`);
+    g.addColorStop(0.16, `rgba(255,206,110,${0.78 * a})`);
+    g.addColorStop(0.38, `rgba(96,214,255,${0.66 * a})`);
+    g.addColorStop(0.68, `rgba(150,104,252,${0.52 * a})`);
+    g.addColorStop(1, "rgba(120,80,240,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    // forward plasma tongue
+    g = ctx.createLinearGradient(0, 0, R * 2.6, 0);
+    g.addColorStop(0, `rgba(255,246,214,${0.78 * a})`);
+    g.addColorStop(0.30, `rgba(110,220,255,${0.62 * a})`);
+    g.addColorStop(1, "rgba(150,104,252,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, -R * 0.28); ctx.lineTo(R * 2.6, 0); ctx.lineTo(0, R * 0.28); ctx.closePath(); ctx.fill();
+    // rays
+    for (let k = 0; k < 10; k++) {
+      const an = (k / 10) * Math.PI * 2 + 0.3;
+      const len = R * (k % 2 ? 1.45 : 2.05);
+      ctx.strokeStyle = `rgba(255,232,160,${0.5 * a})`;
+      ctx.lineWidth = Math.max(1, scale * 0.55);
+      ctx.beginPath(); ctx.moveTo(Math.cos(an) * R * 0.3, Math.sin(an) * R * 0.3); ctx.lineTo(Math.cos(an) * len, Math.sin(an) * len); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 2) expanding shock ring drifting forward (0.02..0.5s)
+  if (t >= 0.02 && t < 0.52) {
+    const u = (t - 0.02) / 0.5;
+    const rr = (10 + 62 * u) * scale;
+    const [rx0, ry0] = proj(mx + dir[0] * 58 * u - dir[0] * D * rk, my + dir[1] * 58 * u - dir[1] * D * rk, mz + dir[2] * 58 * u - dir[2] * D * rk);
+    ctx.strokeStyle = `rgba(140,225,255,${0.55 * Math.pow(1 - u, 1.5)})`;
+    ctx.lineWidth = Math.max(1, scale * (1.7 - u));
+    ctx.beginPath(); ctx.ellipse(rx0, ry0, rr, rr * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  // 3) coil block charge glow along barrel (0..0.3s)
+  if (fx.coil && t < 0.30 && rk > 0.1) {
+    const a = Math.pow(1 - t / 0.30, 1.6);
+    const [gx, gy] = proj(fx.coil[0] - dir[0] * D * rk, fx.coil[1], fx.coil[2] - dir[2] * D * rk);
+    const R2 = 34 * scale;
+    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R2);
+    g.addColorStop(0, `rgba(170,228,255,${0.55 * a})`);
+    g.addColorStop(0.5, `rgba(90,200,250,${0.28 * a})`);
+    g.addColorStop(1, "rgba(90,200,250,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(gx, gy, R2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 // Drag-to-orbit 3D + wheel zoom + keyboard Space
@@ -898,6 +996,11 @@ els.spin.addEventListener("click", () => {
 els.anim.addEventListener("click", () => {
   state.animHinges = !state.animHinges;
   els.anim.setAttribute("aria-pressed", String(state.animHinges));
+});
+els.fire.addEventListener("click", () => {
+  state.fireT = 0;
+  state.spinning = false;
+  els.spin.setAttribute("aria-pressed", "false");
 });
 els.stage.addEventListener("click", () => {
   state.midnight = !state.midnight;
@@ -1045,6 +1148,10 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     els.spin.click();
   }
+  if ((e.key === "f" || e.key === "F") && e.target.tagName !== "INPUT" && els.fire) {
+    e.preventDefault();
+    els.fire.click();
+  }
 });
 
 let lastT = performance.now();
@@ -1078,6 +1185,10 @@ function loop(now) {
       }
       if (p.slider) { p.slider.value = Math.round(p.angleDeg); p.sliderOut.textContent = `${Math.round(p.angleDeg)}°`; }
     }
+  }
+  if (state.fireT >= 0) {
+    state.fireT += dt;
+    if (state.fireT > state.fireDur) { state.fireT = -1; for (const p of state.parts) if (p.slide) p.slideK = 0; }
   }
   if (state.parts.length) render(tSec);
   requestAnimationFrame(loop);
@@ -1296,8 +1407,10 @@ function buildDemoRig() {
   };
 }
 
-function applyLoadedRig({ title, bounds, center, parts, decals, metaNote }) {
+function applyLoadedRig({ title, bounds, center, parts, decals, metaNote, fx }) {
   state.title = title || "Articulated Rig";
+  state.fx = fx || null;
+  state.fireT = -1;
   state.bounds = bounds;
   state.center = center;
   state.parts = parts.map((p) => ({
@@ -1368,7 +1481,7 @@ async function loadRigFromFiles(files) {
       if (dImg) decals.push({ ...dm, buf: decodeDecalImage(dImg) });
     }
     const folder = rigFile.webkitRelativePath ? rigFile.webkitRelativePath.split("/")[0] : "Loaded Rig";
-    applyLoadedRig({ title: rig.title || folder, bounds: rig.bounds, center: rig.center, parts, decals });
+    applyLoadedRig({ title: rig.title || folder, bounds: rig.bounds, center: rig.center, parts, decals, fx: rig.fx || null });
   } catch (err) {
     metaText.textContent = `Could not load rig: ${err.message}`;
   } finally {
@@ -1419,6 +1532,7 @@ async function init() {
     title: EMBEDDED_RIG.title || "Articulated Rig",
     bounds: EMBEDDED_RIG.bounds,
     center: EMBEDDED_RIG.center,
+    fx: EMBEDDED_RIG.fx || null,
     parts,
     decals,
   });
