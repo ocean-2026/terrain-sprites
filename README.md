@@ -21,6 +21,7 @@
 
 | 路径 | 说明 |
 | --- | --- |
+| `DESIGN_STYLE.md` | **建筑与单位设计风格指南**：色板 / 阵营色位 / 体素 rig 与等距渲染规格 / 逐座建筑与 9 台载具清单 / 折叠展开与光标交互风格（截至 v3.20.0） |
 | `tactical_grid_original.html` | 用户原版（未改动，留作对照） |
 | `tactical_grid_sprites.html` | v6 单文件演示页（内嵌 base64 图集与脚本；three.js 与原版一样走 unpkg importmap，首次打开需联网） |
 | `build/terrain_atlas.png` | 图集本体：4096×7488 RGBA 透明底，32 列 × 26 行（822 个精灵，末 10 格空）；MD5 `2a7d7b2e6914b9a7080065697f38b0bc`（2,347,132 B） |
