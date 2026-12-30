@@ -353,3 +353,9 @@
 - v338 独立复核子代理复审；gate #38 全量门禁（两次重建 md5 / node --check / Playwright 无错 / ≤20MiB）绿后才覆盖发布 app_17mrkskd8vn。
 - 本轮未做（后续批次）：履带/主动轮滚动循环、开火后坐+炮口焰、阵亡爆炸/残骸；俯仰高低角档位为占位阈值待映射主炮管 limits。
 - 残留：无 `.bak/.tmp/~/.orig`；未 commit/push/发布/回访链接。
+
+## v3.38.0 推送 + 发布（2026-12-30 13:0x，用户拍板：以后每版本/每次更新都推送并发布）
+- 快验全绿：两次重建 md5 一致 `2990c0858dd0396a4fa3b2aa102143d0`；node --check rc=0；Playwright PAGE ERRORS/console.error 0；产物 19,714,201 B（18.80 MiB ≤20MiB）。
+- Git：commit `ece31c8`（v3.38.0，234 文件），已 push `origin/main`（da4fac6..ece31c8）。
+- 在线发布：`lark-cli html +publish --app-id app_17mrkskd8vn`，ok:true，链接不变 https://4mmu3rhg9cmdy.doubao.link/app/app_17mrkskd8vn ；未回访链接。
+- 后续批次遗留（不阻断本次发布）：履带/主动轮滚动、开火后坐+炮口焰、阵亡爆炸残骸；俯仰档位占位阈值待映射 limits；coilgun 长身管等距偏置待实测复核；N1 拾取框/N3 超容量/R1 朝向实测。
