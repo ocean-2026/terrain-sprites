@@ -65,25 +65,23 @@ SPECS = {
         },
     ),
     "printer": dict(
-        rig="printer_factory_rig", cx=47.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
-        title="3D LASER PRINTING FACTORY", sub="FOLDED BUNDLE → 3D LASER PRINTING FACTORY",
-        # v3.11：打印厂改为 3×3 格（w = 128*3 = 384；S 同比例放大 1.5×：底菱形 96√2 vox × S = 384 px）
-        game=dict(S=384.0 / (96.0 * math.sqrt(2.0)), w=384),
+        rig="war_factory_rig", cx=63.5, cy=47.5, hot=(64, 198, 248), accent=(91, 224, 234),
+        title="3D PRINTING FACTORY", sub="FOLDED BUNDLE → 3D PRINTING FACTORY",
+        # v3.36：全封闭 4×3 战车工厂（cuboid）；画幅 w=128*4=512，半高 32*depth=96，S=2.78 与静态精灵一致
+        game=dict(S=2.78, w=512, cells=4, depth=3),
         slots={
             "L1_base":    (30, 54, 3, 0.0, 0.0, 0.0),
-            "L2_frame":   (26, 46, 5, 0.0, 0.0, 3.0),
-            "L3_glass":   (24, 42, 4, 0.0, 2.0, 8.0),
-            "L4_gantry":  (26, 44, 3, 0.0, 0.0, 12.0),
-            "L5_bridge":  (24, 8, 3, 0.0, 6.0, 15.0),
-            "L6_details": (20, 36, 2, 0.0, 0.0, 18.0),
+            "L2_walls":   (26, 46, 5, 0.0, 0.0, 3.0),
+            "L3_roof":    (24, 42, 4, 0.0, 2.0, 8.0),
+            "L4_door":    (16, 12, 4, 0.0, 0.0, 12.0),
+            "L5_details": (20, 36, 2, 0.0, 0.0, 15.0),
         },
         sched={
             "L1_base":    ("spread", 1, 12),
-            "L2_frame":   ("ground_rise", 3, 9, 7, 21),
-            "L3_glass":   ("ground_rise", 5, 11, 10, 24),
-            "L4_gantry":  ("hinge", 13, 18, 30, "x", 90.0, (0.5, 1.0, 0.0)),
-            "L5_bridge":  ("hinge", 19, 23, 34, "y", 90.0, (0.0, 0.5, 0.0)),
-            "L6_details": ("spread", 23, 35),
+            "L2_walls":   ("ground_rise", 3, 9, 7, 21),
+            "L4_door":    ("ground_rise", 5, 11, 10, 24),
+            "L3_roof":    ("hinge", 13, 18, 30, "x", 90.0, (0.5, 1.0, 0.0)),
+            "L5_details": ("spread", 23, 35),
         },
     ),
     # =====================================================================
@@ -601,8 +599,9 @@ def game_fit(target):
     cx, cy = tg["cx"], tg["cy"]
     S = g["S"]
     cell = int(g.get("cells", g["w"] // 128))      # v3.17：宽画幅（如 384 宽 2×2 坐标）时 cells 单独给，底菱形半高仍按占地
+    depth = int(g.get("depth", cell))
     half_w = g["w"] * 0.5
-    half_h = 32 * cell
+    half_h = 32 * depth
     ld = UR.load_rig(RIGS / tg["rig"] / "rig.json")
     mnx, mxx, mny, mxy = voxel_extent(ld)
     a_w0 = (cx - cy) / math.sqrt(2.0)

@@ -27,7 +27,7 @@ from views_to_slices import compute_normals  # noqa: E402
 import print_jobs as PJ  # noqa: E402
 from print_jobs import TARGETS, build_target, build_tank  # noqa: E402
 
-RIG = HERE.parent / "rigs" / "printer_factory_rig" / "rig.json"
+RIG = HERE.parent / "rigs" / "war_factory_rig" / "rig.json"
 W, L, H = 96, 96, 72
 
 # ---- 色板（与 build_printer_factory_rig.py 一致）----
@@ -46,7 +46,7 @@ FPS = 12
 
 # 打印件（坦克）垂直范围
 TZ0, TZ1 = 6, 19
-RIG_CENTER = np.array([47.5, 47.5, 0.0])
+RIG_CENTER = np.array([63.5, 47.5, 0.0])
 
 
 # ============================================================
@@ -368,25 +368,10 @@ class AnimRenderer:
         self.ram_cache, self.chain_cache, self.obj_cache, self.hl_cache = {}, {}, {}, {}
 
     def _load_static(self):
+        # v3.36：全封闭 cuboid 厂房背景 = 整座外壳合并卷（无旧龙门/横梁/扫描网格件）；网格高亮留空。
         rig = load_rig(RIG)
-        parts = [p for p in rig["parts"] if p["name"] != "L5_bridge"]
-        vols = {k: v for k, v in rig["vols"].items() if k != "L5_bridge"}
-        # L4 的青色扫描网格：静态调暗（蓝图格），逐帧由 make_grid_hl 在打印头附近点亮
-        p4 = [p for p in parts if p["name"] == "L4_gantry"][0]
-        v4 = vols["L4_gantry"]
-        ox, oy, oz = int(p4["offset"][0]), int(p4["offset"][1]), int(p4["offset"][2])
-        hh, ll, ww = v4["occ"].shape
-        zz, yy, xx = np.mgrid[0:hh, 0:ll, 0:ww]
-        gx, gy, gz = xx + ox, yy + oy, zz + oz
-        grid = v4["occ"] & (gz == 51) & (gx >= 13) & (gx <= 82) & (gy >= 13) & (gy <= 82)
-        major = grid & (((gx - 13) % 21) <= 1) | grid & (((gy - 13) % 21) <= 1)
-        minor = grid & ~major
-        v4["rgb"][major] = (34, 106, 122)
-        v4["emi"][major] = False
-        v4["rgb"][minor] = (22, 70, 86)
-        v4["emi"][minor] = False
-        self.grid_xy = np.stack([gx[grid], gy[grid]], axis=1).astype(np.float32)
-        return {"bounds": rig["bounds"], "center": rig["center"], "parts": parts, "vols": vols}
+        self.grid_xy = np.zeros((0, 2), dtype=np.float32)
+        return {"bounds": rig["bounds"], "center": rig["center"], "parts": rig["parts"], "vols": rig["vols"]}
 
     def make_grid_hl(self, hx, hy, mode=1.0):
         """扫描网格在打印头附近点亮：十字线（沿 x / 沿 y 各 ±3 格）+ 半径 15 内的格子。"""

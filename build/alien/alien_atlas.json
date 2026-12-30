@@ -55,11 +55,11 @@
  ],
  "heightTint": [
   1.0,
-  1.05,
-  1.1,
-  1.15,
-  1.21,
-  1.28
+  1.03,
+  1.06,
+  1.09,
+  1.12,
+  1.16
  ],
  "image": "alien_atlas.png",
  "glowImage": "alien_atlas_glow.png",

@@ -37,7 +37,7 @@ CX, CY = 32, 128
 SCALE = 2
 MAX_LEVEL = 5
 LIFT = 16                 # 每级抬升（逻辑 px）
-HEIGHT_TINT = {0: 1.0, 1: 1.05, 2: 1.10, 3: 1.15, 4: 1.21, 5: 1.28}
+HEIGHT_TINT = {0: 1.0, 1: 1.03, 2: 1.06, 3: 1.09, 4: 1.12, 5: 1.16}
 COLS, ROWS = 8, 7
 
 _ay, _ax = np.mgrid[0:H, 0:W]
@@ -163,11 +163,11 @@ def pdisc(u0, v0, r):
 # ================================================================
 # 五种材质的俯视周期纹理（返回 td[64,64,3] uint8, em[64,64] bool）
 # ================================================================
-MOSS_BASE = ["#1a1638", "#231d4c", "#2e2560", "#3a2e76"]
-MOSS_TEAL = ["#1c6a72", "#2a938f", "#44c4b2", "#7cf0d8", "#b8fff0"]
-EM_CYAN = (120, 250, 238)
-EM_PINK = (255, 110, 190)
-EM_AMBER = (255, 190, 90)
+MOSS_BASE = ["#1d183d", "#262050", "#312860", "#3d3172"]
+MOSS_TEAL = ["#1c6a72", "#2a8580", "#3dab9c", "#63d2bd", "#9fe6d8"]
+EM_CYAN = (110, 228, 218)
+EM_PINK = (232, 124, 178)
+EM_AMBER = (232, 180, 104)
 
 
 def td_xmoss(variant=0):
@@ -197,14 +197,14 @@ def td_xmoss(variant=0):
     for _ in range(nfl):
         u, v = rng.uniform(6, 58), rng.uniform(6, 58)
         m = pdisc(u, v, 1.7)
-        td[m] = C("#d8489a")
+        td[m] = C("#cf4490")
         m2 = pdisc(u, v, 0.9)
-        td[m2] = (255, 170, 215)
+        td[m2] = (232, 170, 206)
         em |= m2
         for k in range(3):
             a = k * 2.094 + rng.uniform(0, 1)
             m3 = pdisc(u + math.cos(a) * 2.4, v + math.sin(a) * 2.4, 1.0)
-            td[m3] = C("#ff86c0")
+            td[m3] = C("#ef7cb4")
     if variant in (1, 3):
         # 淡紫色细小发光孢子点
         for _ in range(26 if variant == 1 else 14):
@@ -215,7 +215,7 @@ def td_xmoss(variant=0):
     return td, em
 
 
-ASH_BASE = ["#15161d", "#1e2029", "#282b36", "#343744", "#434757"]
+ASH_BASE = ["#181920", "#21232b", "#2b2e38", "#373b47", "#464a57"]
 
 
 def td_xash(variant=0):
@@ -229,9 +229,9 @@ def td_xash(variant=0):
     r2 = np.abs(fbm([s + 5, s + 6], [(8, 0.55), (16, 0.45)]) - 0.5)
     crack = r1 < thr
     hot = r1 < thr * 0.45
-    td[crack] = C("#c2471c")
-    td[r1 < thr * 0.78] = C("#ff8a2a")
-    td[hot] = C("#ffd27a")
+    td[crack] = C("#b0411d")
+    td[r1 < thr * 0.78] = C("#e67a28")
+    td[hot] = C("#eabf6e")
     em |= hot
     # 细裂纹（冷，暗红）
     thin = (r2 < 0.016) & ~crack
@@ -249,12 +249,12 @@ def td_xash(variant=0):
     for _ in range([4, 8, 2, 6][variant % 4]):
         u, v = rng.uniform(0, 64), rng.uniform(0, 64)
         m = pdisc(u, v, 0.8)
-        td[m] = (255, 200, 110)
+        td[m] = (232, 186, 104)
         em |= m
     return td, em
 
 
-CRYS_BASE = ["#15111f", "#1e1830", "#2a2144", "#382c58", "#493a6e"]
+CRYS_BASE = ["#1a1526", "#231d36", "#2e2546", "#3b2f58", "#4a3d6c"]
 
 
 def td_xcrys(variant=0):
@@ -307,7 +307,7 @@ def td_xcrys(variant=0):
     return td, em
 
 
-SAND_BASE = ["#4f2219", "#6d2f20", "#8c3e28", "#a94e30", "#c2603a"]
+SAND_BASE = ["#55261c", "#713223", "#8d412b", "#a64f33", "#bc5e3e"]
 
 
 def td_xsand(variant=0):
@@ -345,7 +345,7 @@ def td_xsand(variant=0):
     return td, em
 
 
-BIO_BASE = ["#132430", "#1b3442", "#254756", "#32606e", "#437c86"]
+BIO_BASE = ["#162834", "#1f3845", "#294a57", "#35616e", "#447b84"]
 
 
 def td_xbio(variant=0):

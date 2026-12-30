@@ -50,11 +50,11 @@ ASSETS = [
          tags=["command", "ally", "4x4", "yard-v2"],
          desc="RA2 盟军建造场（基地）：大跨度圆拱机库 + 卷帘大门 + 翼徽 + 回旋吊机塔 / 格构吊臂 + 方形混凝土基座，占地 4×4 格；"
               "折叠态 = 各层部件收缩成的紧凑折叠体（30×54×20 vox，比运输车还小）。"),
-    dict(type="printer_factory", kind="fold", target="printer", cells=3, sprite_t=39.0,
-         name="3D Laser Printing Factory", nameZh="3D激光打印工厂", short="打印工厂", category="production", kindTag="std",
-         tags=["production", "printer", "3x3", "rig-v3"],
-         desc="开放式方形龙门 3D 激光打印厂（v3.11：占地 3×3 格）：四角格构立柱 + 顶部振镜激光扫描网格 + 中置横梁打印头 + 材料卷轴 / 打印床 + 半透明玻璃墙；"
-              "折叠态 = 立柱 / 龙门 / 玻璃 / 内构折叠收缩成的紧凑折叠体（比运输车还小）。"),
+    dict(type="printer_factory", kind="rig", rig="war_factory_rig", cells=4, depth=3,
+         name="3D Printing Factory", nameZh="3D打印厂", short="打印工厂", category="production", kindTag="std",
+         tags=["production", "printer", "4x3", "rig-v3.36"],
+         desc="全封闭盟军风格战车工厂（4 长 × 3 宽，近立方体）：钢灰钢板外墙 + 阵营蓝腰线 + 高位高窗带 + 可开合平屋顶 + 正面卷帘大门；"
+              "装配期外墙封闭，完工开门、车辆由大门开出到前坪。"),
     dict(type="vehicle_factory", kind="rig", rig="vehicle_factory_rig", cells=2,
          name="Vehicle Assembly Plant", nameZh="载具装配厂", short="装配厂", category="production", kindTag="std",
          tags=["production", "vehicle-factory", "2x2", "rig-v1"],
@@ -82,11 +82,11 @@ ASSETS = [
          tags=["container", "fold-out", "4x4", "unfold"],
          desc="「集装箱」只是叫法：实为整座盟军建造场各层部件折叠收缩后的紧凑体（30×54×20 vox）。放置后自动展开："
               "底座铺开溶解为混凝土基座 → 墙体 / 塔架自地底升起 → 屋顶 / 吊臂 / 细部充气展开。"),
-    dict(type="printer_container", kind="fold", target="printer", cells=3, foldOf="printer_factory",
+    dict(type="printer_container", kind="fold", target="printer", cells=4, depth=3, foldOf="printer_factory",
          name="Printer Fold-Out Bundle", nameZh="打印厂·折叠集装箱", short="打印厂箱", category="production", kindTag="container",
-         tags=["container", "fold-out", "3x3", "unfold"],
-         desc="「集装箱」只是叫法：实为整座 3D 打印厂（3×3）各层部件折叠收缩后的紧凑体（30×54×20 vox，比运输车还小）。放置后自动展开："
-              "底座铺开成打印底板 → 四角立柱 / 玻璃墙自地底升起 → 龙门 / 横梁 / 卷轴打印床充气展开。"),
+         tags=["container", "fold-out", "4x3", "unfold"],
+         desc="「集装箱」只是叫法：实为整座全封闭战车工厂（4×3）各层部件折叠收缩后的紧凑体。放置后自动展开："
+              "基座铺开 → 墙体自地底升起 → 卷帘大门上滑 → 平屋顶翻合 → 细部铺开。"),
     # ---- v3.8：三座能源建筑的折叠集装箱（同一 rig 各层部件折叠收缩后的紧凑体，底 30×54 · 高 18~21 vox）----
     dict(type="fusion_container", kind="fold", target="fusion", cells=2, foldOf="fusion_plant",
          name="Fusion Plant Fold-Out Bundle", nameZh="核聚变站·折叠集装箱", short="聚变站箱", category="power", kindTag="container",
@@ -127,8 +127,8 @@ THEORY = {
         "basis": "大跨度圆拱机库（拱形受力屋面 + 卷帘大门 + 翼徽）+ 回旋吊机塔 / 格构吊臂 + 方形混凝土基座；折叠时各层（基座 / 车库体 / 拱顶 / 塔架 / 吊臂 / 细部）逐层压缩叠放成 30×54×20 vox 的紧凑折叠体，展开即折叠逆过程。",
     },
     "printer_factory": {
-        "zh": "3D 激光打印厂",
-        "basis": "X-Y 龙门 + 振镜扫描平面（顶部青色激光网格）+ 中置横梁打印头 + 材料卷轴 / 待命机械臂 + 半透明恒温玻璃墙；折叠时立柱 / 龙门 / 玻璃 / 内构折叠收缩为紧凑折叠体，展开时墙体自地底升起。",
+        "zh": "3D打印厂（全封闭战车工厂）",
+        "basis": "4 长 × 3 宽近立方体全封闭厂房：钢灰钢板外墙 + 阵营蓝腰线 + 高位青色高窗带 + 可开合平屋顶（天窗 + 滤风筒 + 空调箱）+ 正面拱形卷帘大门；装配期外墙封闭，完工开门、车辆由大门开出到前坪。",
     },
     "vehicle_factory": {
         "zh": "载具装配厂",
@@ -213,14 +213,15 @@ def recolor_rig(ld, mapping):
     return ld
 
 
-def rig_layout(rig_name, S, cells, top_pad=1.5, w_px=None):
+def rig_layout(rig_name, S, cells, depth=None, top_pad=1.5, w_px=None):
     """自然取景窗（体素级包围盒，与 fold_unfold.game_fit 同一公式）：返回 fit,w,h,anchor_x,anchor_y。
-    top_pad：顶部留白 px（v3.16：高炮管建筑给 6px，与 fold_unfold.SPECS[..]['game']['top_pad'] 一致）。"""
+    cells=宽（x 格），depth=深（y 格，默认=cells）。top_pad：顶部留白 px。"""
+    depth = cells if depth is None else depth
     ld = UR.load_rig(RIGS / rig_name / "rig.json")
     mnx, mxx, mny, mxy = FU.voxel_extent(ld)
     cx, cy = float(ld["center"][0]), float(ld["center"][1])
-    w = int(w_px) if w_px else 128 * cells      # v3.17：w_px 允许宽画幅（coilcannon 384 宽，占地仍 cells=2）
-    half_h = 32 * cells
+    w = int(w_px) if w_px else 128 * cells
+    half_h = 32 * depth
     a_w0 = (cx - cy) / math.sqrt(2.0)
     a_wy = ((cx + cy) / math.sqrt(2.0)) * 0.5
     fit = (a_w0 - w * 0.5 / S, a_w0 + w * 0.5 / S, mny - top_pad / S, a_wy + half_h / S)
@@ -311,18 +312,19 @@ def sprite_entry(a, variant, buf, anchor, atlas_rect, state):
     topPx = int(anchor[1] - top_y)
     bbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
     cell = a["cells"]
-    fp_w, fp_h = 128 * cell, 64 * cell
+    depth = int(a.get("depth", cell))
+    fp_w, fp_h = 128 * cell, 64 * depth
     sk = "intact_placeholder" if variant == "placeholder" else ("intact_red" if variant == "red" else "intact")
     if state == "damaged":
         sk = "damaged_placeholder" if variant == "placeholder" else ("damaged_red" if variant == "red" else "damaged")
     return {
         "id": f"{a['type']}_{sk}", "type": a["type"], "name": a["name"], "nameZh": a["nameZh"],
-        "category": a["category"], "size": [cell, cell], "state": state, "stateKey": sk,
+        "category": a["category"], "size": [cell, depth], "state": state, "stateKey": sk,
         "accent": variant, "variant": variant,
         "tags": a["tags"] + [state, f"{variant}-variant", f"{variant}-accent"],
         "atlasRect": [int(atlas_rect[0]), int(atlas_rect[1]), int(W), int(H)],
         "anchor": [int(anchor[0]), int(anchor[1])],
-        "footprint": {"cols": cell, "rows": cell, "w": fp_w, "h": fp_h,
+        "footprint": {"cols": cell, "rows": depth, "w": fp_w, "h": fp_h,
                       "top": [fp_w // 2, int(anchor[1]) - fp_h // 2], "right": [fp_w, int(anchor[1])],
                       "bottom": [fp_w // 2, int(anchor[1]) + fp_h // 2], "left": [0, int(anchor[1])],
                       "center": [fp_w // 2, int(anchor[1])]},
@@ -362,6 +364,7 @@ def main():
 
     for ai, a in enumerate(ASSETS):
         cell = a["cells"]
+        depth = int(a.get("depth", cell))
         if a["kind"] == "fold":
             fit, S, w, h, ax, ay = FU.game_fit(a["target"])
         elif a["kind"] == "unit":
@@ -369,7 +372,7 @@ def main():
             fit, w, h, ax, ay = unit_layout(a["rig"], S, int(a.get("unitPad", 10)))
         else:
             S = float(a.get("S", 2.78 if cell == 4 else S2))
-            fit, w, h, ax, ay = rig_layout(a["rig"], S, cell, float(a.get("topPad", 1.5)), a.get("wpx"))
+            fit, w, h, ax, ay = rig_layout(a["rig"], S, cell, depth, float(a.get("topPad", 1.5)), a.get("wpx"))
             assert w == int(a.get("wpx") or 128 * cell), (a["type"], w)
         print(a["type"], "canvas", w, "x", h, "anchor", (ax, ay), flush=True)
         bufs = {}
@@ -416,7 +419,7 @@ def main():
                 sk = state if v == "blue" else f"{state}_{v}"
                 keys[sk] = f"{a['type']}_{sk}"
         t = {"type": a["type"], "name": a["name"], "nameZh": a["nameZh"], "short": a["short"],
-             "category": a["category"], "size": [a["cells"], a["cells"]], "kind": a["kindTag"],
+             "category": a["category"], "size": [a["cells"], int(a.get("depth", a["cells"]))], "kind": a["kindTag"],
              "tags": a["tags"], "desc": a["desc"], "theory": THEORY.get(a["type"]),
              "teamColorKey": "#e6eaec", "sprites": keys}
         if a.get("foldOf"):

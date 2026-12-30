@@ -182,12 +182,12 @@ def mix(c1, c2, t):
 # ----------------------------------------------------------------------------
 # 材质调色板与俯视纹理（周期 64 → 无缝）
 # ----------------------------------------------------------------------------
-GRASS = ["#2b4a33", "#3a6340", "#48764a", "#588a55", "#6f9f63"]
-SAND = ["#8b7850", "#a5905e", "#bda76f", "#d2bd86", "#e2cf9c"]
-DIRT = ["#46372a", "#5a4734", "#705a43", "#887055", "#9f8668"]
-ROCKG = ["#353940", "#484d55", "#5c626b", "#747b85", "#9198a2"]
-SNOWG = ["#8fa3ba", "#a9bccf", "#c1d2e2", "#d8e5f1", "#edf5fb"]
-WATER = ["#0f334b", "#164560", "#1e5573", "#286a89", "#3a849f", "#63aec0", "#9ed7de"]
+GRASS = ["#2f5736", "#3f7044", "#4f8750", "#639c5e", "#7fb472"]
+SAND = ["#96815a", "#ae9868", "#c6b17e", "#d9c68f", "#e8d7a6"]
+DIRT = ["#4d3a2c", "#614936", "#775c45", "#8f7358", "#a88a6b"]
+ROCKG = ["#3a3f47", "#4e545d", "#636a74", "#7d848e", "#9aa1ab"]
+SNOWG = ["#93a7bd", "#adc0d2", "#c5d5e4", "#dbe7f2", "#eef6fc"]
+WATER = ["#123b52", "#1a4d68", "#235f7c", "#2f7792", "#4693a8", "#6fb8c6", "#a6dbe0"]
 
 
 def grass_td(seed=101):
@@ -385,13 +385,13 @@ def snow_td2(seed=291):
 # 材质定义（顺序即 demo 中的 material id）
 MATERIALS = [
     {"key": "VOID",   "id": 0, "name": "虚空", "color": "#14161b", "walkable": True,  "td": None, "td1": None, "td2": None},
-    {"key": "GRASS",  "id": 1, "name": "草地", "color": "#3a7d44", "walkable": True,  "td": grass_td(101), "td1": grass_td1(111), "td2": grass_td2(121)},
-    {"key": "WATER",  "id": 2, "name": "水域", "color": "#2b5d8a", "walkable": False, "td": None, "td1": None, "td2": None},
-    {"key": "ROCK",   "id": 3, "name": "岩石", "color": "#5a6068", "walkable": True,  "td": rock_td(251), "td1": rock_td1(261), "td2": rock_td2(271)},
+    {"key": "GRASS",  "id": 1, "name": "草地", "color": "#4f8750", "walkable": True,  "td": grass_td(101), "td1": grass_td1(111), "td2": grass_td2(121)},
+    {"key": "WATER",  "id": 2, "name": "水域", "color": "#2f7792", "walkable": False, "td": None, "td1": None, "td2": None},
+    {"key": "ROCK",   "id": 3, "name": "岩石", "color": "#636a74", "walkable": True,  "td": rock_td(251), "td1": rock_td1(261), "td2": rock_td2(271)},
     {"key": "ROAD",   "id": 4, "name": "道路", "color": "#4a4a52", "walkable": True,  "td": None, "td1": None, "td2": None},
-    {"key": "SAND",   "id": 5, "name": "沙地", "color": "#b09a68", "walkable": True,  "td": sand_td(211), "td1": sand_td1(221), "td2": sand_td2(231)},
-    {"key": "DIRT",   "id": 6, "name": "泥土", "color": "#6b563f", "walkable": True,  "td": dirt_td(231), "td1": dirt_td1(241), "td2": dirt_td2(251)},
-    {"key": "SNOW",   "id": 7, "name": "雪地", "color": "#d7e3ef", "walkable": True,  "td": snow_td(271), "td1": snow_td1(281), "td2": snow_td2(291)},
+    {"key": "SAND",   "id": 5, "name": "沙地", "color": "#c6b17e", "walkable": True,  "td": sand_td(211), "td1": sand_td1(221), "td2": sand_td2(231)},
+    {"key": "DIRT",   "id": 6, "name": "泥土", "color": "#775c45", "walkable": True,  "td": dirt_td(231), "td1": dirt_td1(241), "td2": dirt_td2(251)},
+    {"key": "SNOW",   "id": 7, "name": "雪地", "color": "#c5d5e4", "walkable": True,  "td": snow_td(271), "td1": snow_td1(281), "td2": snow_td2(291)},
 ]
 # 各材质 style 1 / 2 俯视纹理（按风格号取；style0 = "td"）
 # v6：variant≥1 用同一生成函数 + 偏移种子生成缓存的新周期纹理（同调色板 / 元素类型）
@@ -418,18 +418,18 @@ STRATA_MATS = ["GRASS", "DIRT", "ROCK", "SAND", "SNOW"]   # 参与 地形=材质
 
 # 峭壁配色（由亮到暗的可抬升地层，按材质）与顶缘“草唇/砂唇/岩唇/雪檐”色
 WALL_PAL = {
-    "GRASS": ["#241c14", "#33281d", "#443527", "#544230", "#65503a"],
-    "DIRT":  ["#221b14", "#30261c", "#413325", "#51402e", "#604c38"],
-    "ROCK":  ["#1f2328", "#2b3037", "#383e47", "#464d57", "#555d69"],
-    "SAND":  ["#6b5c3a", "#817049", "#95815a", "#a99266", "#bda578"],
+    "GRASS": ["#1e3523", "#29462e", "#35573a", "#436947", "#537b57"],
+    "DIRT":  ["#33271d", "#443426", "#564232", "#68503d", "#7a5e48"],
+    "ROCK":  ["#252930", "#32373f", "#40464f", "#505762", "#636b77"],
+    "SAND":  ["#5d4f33", "#71603e", "#86714a", "#9a8256", "#ae9363"],
     # 压实雪 / 冰壁：蓝灰分层（暗→亮）
     "SNOW":  ["#3c4d63", "#4c6079", "#5e758f", "#738ba5", "#8aa2bc"],
 }
 LIP_PAL = {
-    "GRASS": ["#1f3b25", "#2a4f2e", "#356037", "#427240", "#528650"],
-    "DIRT":  ["#3a2d20", "#4a3929", "#5b4633", "#6b543e", "#7c644b"],
-    "ROCK":  ["#545b66", "#646c78", "#757e8b", "#868f9c", "#98a1ae"],
-    "SAND":  ["#a08a5c", "#b29b6a", "#c3ab79", "#d0b988", "#dcc898"],
+    "GRASS": ["#2b5332", "#39663f", "#47784c", "#598a5d", "#6f9d6f"],
+    "DIRT":  ["#5c4734", "#6e543e", "#806148", "#926f53", "#a47d5f"],
+    "ROCK":  ["#5d646f", "#6e7581", "#7f8793", "#9098a4", "#a2aab6"],
+    "SAND":  ["#a6905e", "#baa06c", "#cdad7b", "#dbb98a", "#e7c99a"],
     # 雪檐唇：亮白蓝
     "SNOW":  ["#b6c8da", "#cbdbea", "#dfeaf4", "#eef5fb", "#f9fcff"],
 }

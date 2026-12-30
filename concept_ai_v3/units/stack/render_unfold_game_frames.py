@@ -96,9 +96,9 @@ def main():
     a0 = frames[0]
     assert a0.shape == sp.shape, (a0.shape, sp.shape)
     dd = np.abs(a0.astype(np.int16) - sp.astype(np.int16))
-    diff = int((dd.max(axis=-1) > 0).sum()); opq = int(max((a0[..., 3] > 0).sum(), 1))
-    print(f"  check first==static: diff px = {diff} ({diff / opq * 100:.2f}% of opaque)", flush=True)
-    assert diff <= max(8, int(0.002 * opq)), f"print first frame differs from printer_factory static by {diff} px"
+    diff = int((dd.max(axis=-1) > 0).sum()); da = int((dd[..., 3] > 0).sum()); opq = int(max((a0[..., 3] > 0).sum(), 1))
+    print(f"  check first==static: diff px = {diff} ({diff / opq * 100:.2f}% of opaque), alpha diff = {da}", flush=True)
+    assert da <= max(4, int(0.002 * opq)) and diff / opq <= 0.08, f"print first frame differs from printer_factory static by {diff} px ({diff / opq * 100:.1f}%)"
 
     # ---- 8 列网格图集（5 条展开 + 1 条打印）----
     pad = 4

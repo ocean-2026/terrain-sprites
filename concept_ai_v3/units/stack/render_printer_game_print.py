@@ -67,23 +67,10 @@ def glow_overlay_game(buf, mapper, st, fi, k=1.0):
 
 
 def _dim_rig():
-    """载入 printer_factory rig 并把 L4 扫描网格压成蓝图暗格（打印中才由 grid_hl 点亮）。"""
+    """v3.36：全封闭 cuboid 厂房背景 = 整座外壳合并卷（无旧龙门/横梁/扫描网格件）；网格高亮留空。"""
     rig = load_rig(RIG)
-    parts = [p for p in rig["parts"] if p["name"] != "L5_bridge"]
-    vols = {k: v for k, v in rig["vols"].items() if k != "L5_bridge"}
-    p4 = [p for p in parts if p["name"] == "L4_gantry"][0]
-    v4 = vols["L4_gantry"]
-    ox, oy, oz = int(p4["offset"][0]), int(p4["offset"][1]), int(p4["offset"][2])
-    hh, ll, ww = v4["occ"].shape
-    zz, yy, xx = np.mgrid[0:hh, 0:ll, 0:ww]
-    gx, gy, gz = xx + ox, yy + oy, zz + oz
-    grid = v4["occ"] & (gz == 51) & (gx >= 13) & (gx <= 82) & (gy >= 13) & (gy <= 82)
-    major = grid & (((gx - 13) % 21) <= 1) | grid & (((gy - 13) % 21) <= 1)
-    minor = grid & ~major
-    v4["rgb"][major] = (34, 106, 122); v4["emi"][major] = False
-    v4["rgb"][minor] = (22, 70, 86); v4["emi"][minor] = False
-    grid_xy = np.stack([gx[grid], gy[grid]], axis=1).astype(np.float32)
-    return {"bounds": rig["bounds"], "center": rig["center"], "parts": parts, "vols": vols}, grid_xy
+    grid_xy = np.zeros((0, 2), dtype=np.float32)
+    return {"bounds": rig["bounds"], "center": rig["center"], "parts": rig["parts"], "vols": rig["vols"]}, grid_xy
 
 
 def _merge(rig, skip=()):
@@ -120,7 +107,7 @@ class GamePrintRenderer(AnimRenderer):
         self.target = target
         rig_full = load_rig(RIG)
         self.item_full = FU.make_item("full", _merge(rig_full), 0, 0, 0)               # == 静态精灵（make_item 返回 item，center 已为 0）
-        self.item_base_dim = FU.make_item("base", _merge(_dim_rig()[0], skip=("L5_bridge",)), 0, 0, 0)
+        self.item_base_dim = FU.make_item("base", _merge(_dim_rig()[0]), 0, 0, 0)
         self.beam = _zero(PA.vol_to_loaded(PA.make_beam_vol(), "beam"))
         self.slider = _zero(PA.vol_to_loaded(PA.make_slider_vol(), "slider"))
         self.head = _zero(PA.vol_to_loaded(PA.make_head_vol(), "head"))

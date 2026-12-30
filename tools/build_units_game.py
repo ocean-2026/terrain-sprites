@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 UG = ROOT / "build" / "units_game"
+BUILD = ROOT / "build"
 OUT = ROOT / "tactical_grid_v3.html"
 BASE_REV = "5793d10:tactical_grid_v3_yard.html"
 
@@ -70,6 +71,9 @@ def main():
     a_url = durl(UG / "unfold_game_atlas.webp", "image/webp")
     para_meta = json.dumps(json.loads((UG / "para_meta.json").read_text(encoding="utf-8")), ensure_ascii=False)
     para_url = durl(UG / "para_yard.png", "image/png")
+    # 地形 v6 图集：随 gen_terrain_atlas.py 刷新（贴图 + 材质名义色）
+    terr_url = durl(BUILD / "terrain_atlas.png", "image/png")
+    terr_meta = json.loads((BUILD / "terrain_atlas.json").read_text(encoding="utf-8"))
 
     # ---------- 1) 数据块（各占一整行，行尾 </script>） ----------
     lines = s.split("\n")
@@ -81,7 +85,25 @@ def main():
     repl_prefix("window.__BUILDINGS_ATLAS_URL__ = ", 'window.__BUILDINGS_ATLAS_URL__ = "' + b_url + '";</script>')
     repl_prefix("window.__ANIM_META__ = ", "window.__ANIM_META__ = " + ameta + ";</script>")
     repl_prefix("window.__ANIM_ATLAS_URL__ = ", 'window.__ANIM_ATLAS_URL__ = "' + a_url + '";</script>')
+    repl_prefix("window.__ATLAS_URL__ = ", 'window.__ATLAS_URL__ = "' + terr_url + '";</script>')
     s = "\n".join(lines)
+
+    # 同步地形材质名义色（小地图 / MAT_COLOR）：按 id 覆盖 base-yard ATLAS_META.materials.color
+    _tc = {m["id"]: m["color"] for m in terr_meta["materials"]}
+    _mi = s.find("const ATLAS_META =")
+    assert _mi >= 0, "ATLAS_META anchor"
+    _mj = s.find("{", _mi)
+    _depth = 0; _mk = _mj
+    while _mk < len(s):
+        if s[_mk] == "{": _depth += 1
+        elif s[_mk] == "}":
+            _depth -= 1
+            if _depth == 0: break
+        _mk += 1
+    _tmeta = json.loads(s[_mj:_mk + 1])
+    for _m in _tmeta["materials"]:
+        if _m["id"] in _tc: _m["color"] = _tc[_m["id"]]
+    s = s[:_mj] + json.dumps(_tmeta, ensure_ascii=False, separators=(",", ":")) + s[_mk + 1:]
 
     # ---------- 2) UI 静态文案 ----------
     s = rep(s, "<title>TACTICAL GRID // SMOOTH v3 · ANIM</title>",
@@ -788,6 +810,78 @@ def main():
     # ---------- 34) v3.21.0：两座 1×1 防御塔（激光塔 / 棱镜塔）接入防御栏；无集装箱、直接建造 + 生长式落地 ----------
     from units_v321_patch import apply_v321
     s = apply_v321(s)
+
+    # ---------- 35) v3.22.0：Bullet 投射物类（炮弹平飞爆 / 导弹弹道空爆 + 拦截血量；机枪弹除外） ----------
+    from units_v322_patch import apply_v322
+    s = apply_v322(s)
+
+    # ---------- 36) v3.23.0：远程导弹按距离切换钱学森滑翔弹道（助推爬升 → 高空滑翔 → 末端俯冲） ----------
+    from units_v323_patch import apply_v323
+    s = apply_v323(s)
+
+    # ---------- 37) v3.24.0：战斗闭环（索敌 / 开火 / 命中击毁 / 警戒追击 / Ctrl 强击 / 红方 AI / 棱镜中继） ----------
+    from units_v324_patch import apply_v324
+    s = apply_v324(s)
+
+    # ---------- 38) v3.25.0：对地导弹双家族（ballistic / cruise）+ 导弹车最小射程后退走位 ----------
+    from units_v325_patch import apply_v325
+    s = apply_v325(s)
+
+    # ---------- 39) v3.26.0：棱镜多级链式中继（链头→棱镜逐级延伸，链路记录 / 闪光 / 占位耗电） ----------
+    from units_v326_patch import apply_v326
+    s = apply_v326(s)
+
+    # ---------- 40) v3.27.0：Bug B1 建筑拾取修复（透明像素不再按整张贴图包围盒回退，改占地足迹 + 中心容差） ----------
+    from units_v327_patch import apply_v327
+    s = apply_v327(s)
+
+    # ---------- 41) v3.28.0：D1–D5 完工反馈 / idle 动画 / 去 T 命令 / 去进度 UI / 开出路径核对 ----------
+    from units_v328_patch import apply_v328
+    s = apply_v328(s)
+
+    # ---------- 42) v3.29.0：F1 去选中框 / F2 打印厂 2×2 / F3 左键移动攻击 / F4 行驶朝向动画 / F5 载货口径 / F6 巨炮直建 ----------
+    from units_v329_patch import apply_v329
+    s = apply_v329(s)
+
+    # ---------- 43) v3.30.0：G1 防御塔独立生产线 + 就绪手动部署（完工进 ready，点卡选点建出） ----------
+    from units_v330_patch import apply_v330
+    s = apply_v330(s)
+
+    # ---------- 44) v3.31.0：H1 A* 网格寻路 + 逐段推进 + 动态避让让路 ----------
+    from units_v331_patch import apply_v331
+    s = apply_v331(s)
+
+    # ---------- 45) v3.32.0：H2 战斗 AI 走位接入寻路（追击/后撤走 A*、射程边缘格、显式清路径、段时长按速度） ----------
+    from units_v332_patch import apply_v332
+    s = apply_v332(s)
+
+    # ---------- 46) v3.33.0：Batch A 第一段（C6 伤害档位 / F5 车斗精灵 / C5 中继遮挡 / F6 残留清理） ----------
+    from units_v333_patch import apply_v333
+    s = apply_v333(s)
+
+    # ---------- 47) v3.33.1：Batch A 第二段（D3 运输车统一开出 / v330 双槽位·取消·就绪清单 / C5 持续链光线） ----------
+    from units_v3331_patch import apply_v3331
+    s = apply_v3331(s)
+
+    # ---------- 48) v3.34.0：Batch B（8向寻路+二叉堆 / 多选阵型 / 目标跟踪重规划 / 体积半径字段 / F4 朝向相位 / 去怪诞文案） ----------
+    from units_v334_patch import apply_v334
+    s = apply_v334(s)
+
+    # ---------- 49) v3.35.0：Batch C（导弹尾迹粒子流 / 地形高度采样 / 俯仰角近似 / 电力供需占位 / 胜负判定+最简增援+结束态横幅） ----------
+    from units_v335_patch import apply_v335
+    s = apply_v335(s)
+
+    # ---------- 50) v3.36.0：现场反馈第一批（去常驻蓝框 / 去掉贴图平面整体旋转；装配不外显·进度条·朝向帧后续增量） ----------
+    from units_v336_patch import apply_v336
+    s = apply_v336(s)
+
+    # ---------- 51) v3.37.0：8 向朝向单位图集（heading/阵营/受损选帧，缺帧回退旧单帧） ----------
+    from units_v337_patch import apply_v337
+    s = apply_v337(s)
+
+    # ---------- 52) v3.38.0：分层 BODY/TURRET 双网格（车体 heading/阵营/受损，炮塔 aim 回转+俯仰三档） ----------
+    from units_v338_patch import apply_v338
+    s = apply_v338(s)
 
     OUT.write_text(s, encoding="utf-8")
     print(f"-> {OUT}  {OUT.stat().st_size / 1048576:.2f} MB")

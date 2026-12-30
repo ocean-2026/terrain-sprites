@@ -43,7 +43,7 @@ from gen_alien_atlas import (  # noqa: E402
 # ================================================================
 # 1) 新材质俯视纹理
 # ================================================================
-ICE_BASE = ["#3f6d8e", "#5a8fb4", "#7fb4d4", "#a6d2e8", "#cfecf8"]
+ICE_BASE = ["#46748f", "#5f93b2", "#7eafc9", "#a0c9dd", "#c2dfee"]
 
 
 def td_xice(variant=0):
@@ -88,7 +88,7 @@ def td_xice(variant=0):
     return td, em
 
 
-ROCK_BASE = ["#3b352e", "#4e463c", "#655a4c", "#7d705e", "#988a74"]
+ROCK_BASE = ["#403a32", "#514a3f", "#665b4d", "#7c6f5d", "#928470"]
 
 
 def td_xrock(variant=0):
@@ -117,7 +117,7 @@ def td_xrock(variant=0):
     return td, np.zeros((64, 64), bool)
 
 
-DUST_BASE = ["#6d6552", "#877d66", "#a1957a", "#bdb192", "#d8cca9"]
+DUST_BASE = ["#726a57", "#897f68", "#a0947a", "#b6aa8d", "#cbbf9f"]
 
 
 def td_xdust(variant=0):
@@ -142,7 +142,7 @@ def td_xdust(variant=0):
     return td, np.zeros((64, 64), bool)
 
 
-RUST_BASE = ["#33160f", "#4c2016", "#672d1c", "#833c24", "#a04d2e"]
+RUST_BASE = ["#3a1a12", "#512418", "#6a3120", "#833f27", "#974c30"]
 
 
 def td_xrust(variant=0):
@@ -169,7 +169,7 @@ def td_xrust(variant=0):
     return td, np.zeros((64, 64), bool)
 
 
-BONE_BASE = ["#5a5344", "#786f5c", "#988e77", "#b7ac92", "#d6cbae"]
+BONE_BASE = ["#5f5848", "#7a715e", "#968c75", "#b0a68d", "#c8bda1"]
 
 
 def td_xbone(variant=0):
@@ -203,7 +203,7 @@ def td_xbone(variant=0):
     return td, np.zeros((64, 64), bool)
 
 
-SLAG_BASE = ["#101116", "#1b1d25", "#272a34", "#383c49", "#4e5362"]
+SLAG_BASE = ["#15161c", "#20222a", "#2b2e37", "#3a3e4a", "#4d525f"]
 
 
 def td_xslag(variant=0):
